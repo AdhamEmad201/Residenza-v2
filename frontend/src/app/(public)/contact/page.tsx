@@ -43,7 +43,7 @@ export default function ContactPage() {
       <Container>
         <header className="mb-12 rounded-3xl bg-[#F3EDE2] p-8 sm:p-12">
           <span className="inline-block rounded-full bg-white px-4 py-1 text-xs font-bold text-[#A67C33] shadow-2xs">
-            مكتب سوهاج الإقليمي · تواصل مباشر
+            خدمة رقمية أونلاين · تواصل مباشر
           </span>
           <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-[#131E26] sm:text-5xl">
             نسعد بخدمتكم في محافظة سوهاج
@@ -59,10 +59,10 @@ export default function ContactPage() {
             <div className="rounded-3xl bg-white p-6 shadow-ambient space-y-5">
               <div className="rounded-2xl bg-[#FAF7F2] p-4">
                 <span className="text-xs font-bold text-[#A67C33]">
-                  المقر الإقليمي
+                  نطاق العمل
                 </span>
                 <p className="mt-1 text-sm font-bold text-[#131E26]">
-                  محافظة سوهاج — مدينة سوهاج، حي الشرق، شارع الجمهورية
+                  منصة رقمية أونلاين بالكامل — نخدم جميع مدن ومراكز محافظة سوهاج
                 </p>
               </div>
 
@@ -71,7 +71,7 @@ export default function ContactPage() {
                   مواعيد العمل الرسمية
                 </span>
                 <p className="mt-1 text-sm font-bold text-[#131E26] tabular-nums-west">
-                  السبت إلى الخميس — 10:00 صباحاً حتى 8:00 مساءً
+                  24 ساعة يومياً — طوال أيام الأسبوع
                 </p>
               </div>
 
@@ -79,18 +79,35 @@ export default function ContactPage() {
                 <span className="text-xs font-bold text-[#A67C33]">
                   البريد الإلكتروني
                 </span>
-                <p className="mt-1 font-mono text-sm font-bold text-[#131E26]">
-                  support@residenza.eg
-                </p>
+                <a
+                  href="mailto:residenzarealestate@gmail.com"
+                  className="mt-1 block font-mono text-sm font-bold text-[#131E26] transition hover:text-[#9F7753]"
+                >
+                  residenzarealestate@gmail.com
+                </a>
               </div>
 
               <div className="rounded-2xl bg-[#FAF7F2] p-4">
                 <span className="text-xs font-bold text-[#A67C33]">
                   الهاتف المباشر وواتساب
                 </span>
-                <p className="mt-1 font-mono text-sm font-bold text-[#131E26] tabular-nums-west" dir="ltr">
-                  +20 100 000 0000
-                </p>
+                <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
+                  <a
+                    href="tel:+201557377655"
+                    className="font-mono text-sm font-bold text-[#131E26] tabular-nums-west transition hover:text-[#9F7753]"
+                    dir="ltr"
+                  >
+                    +201557377655
+                  </a>
+                  <a
+                    href="https://wa.me/201557377655"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-full bg-[#136F48] px-3 py-1 text-[11px] font-bold text-white transition hover:bg-[#0F5A3A]"
+                  >
+                    مراسلة واتساب
+                  </a>
+                </div>
               </div>
             </div>
 
