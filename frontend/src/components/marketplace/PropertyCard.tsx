@@ -91,14 +91,14 @@ export function PropertyCard({ property }: PropertyCardProps) {
   return (
     <article
       ref={cardRef}
-      className={`property-card group flex flex-col rounded-3xl border border-[#131E26]/5 bg-white p-3.5 shadow-ambient transition-transform duration-300 ease-out hover:-translate-y-1.5 hover:border-[#C59B4E]/35 ${
+      className={`property-card group flex flex-col rounded-3xl border border-[#131E26]/5 bg-white p-3 shadow-ambient transition-transform duration-300 ease-out hover:-translate-y-1.5 hover:border-[#C59B4E]/35 sm:p-4 ${
         isVisible ? 'reveal-visible' : 'reveal-up'
       }`}
     >
-      {/* Borderless Rounded-2xl 4:3 Photo Frame with Smooth Zoom */}
+      {/* Borderless Rounded-2xl Photo Frame with Smooth Zoom */}
       <Link
         href={`/properties/${property.slug}`}
-        className="bg-nile-luxury relative block aspect-4/3 w-full overflow-hidden rounded-2xl"
+        className="bg-nile-luxury relative block h-44 w-full overflow-hidden rounded-2xl sm:h-auto sm:aspect-4/3"
       >
         {coverUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -205,7 +205,7 @@ export function PropertyCard({ property }: PropertyCardProps) {
             )}
           </div>
 
-          <h3 className="mt-1.5 line-clamp-2 text-lg font-bold leading-snug text-[#403E3D] transition-colors group-hover:text-[#9F7753]">
+          <h3 className="mt-1.5 line-clamp-1 text-base font-bold leading-snug text-[#403E3D] transition-colors group-hover:text-[#9F7753] sm:line-clamp-2 sm:text-lg">
             <Link href={`/properties/${property.slug}`} className="focus:outline-none">
               {property.title_ar}
             </Link>
@@ -283,13 +283,13 @@ export function PropertyCard({ property }: PropertyCardProps) {
             )}
 
           {/* Soft Pill Tags for Area, Bedrooms, Bathrooms */}
-          <div className="flex flex-wrap items-center gap-1.5 pt-1 text-xs tabular-nums-west">
-            <span className="rounded-full bg-[#F3EDE2] px-3 py-1 font-bold text-[#131E26]">
+          <div className="no-scrollbar flex flex-nowrap items-center gap-1.5 overflow-x-auto pt-1 text-xs tabular-nums-west sm:flex-wrap">
+            <span className="shrink-0 whitespace-nowrap rounded-full bg-[#F3EDE2] px-2.5 py-1 font-bold text-[#131E26] sm:px-3">
               {formatAreaSqm(property.area_sqm)}
             </span>
 
             {property.bedrooms !== null && property.bedrooms !== undefined && (
-              <span className="rounded-full bg-[#FAF7F2] px-3 py-1 font-semibold text-[#4A555E]">
+              <span className="shrink-0 whitespace-nowrap rounded-full bg-[#FAF7F2] px-2.5 py-1 font-semibold text-[#4A555E] sm:px-3">
                 {property.bedrooms} غرف
               </span>
             )}

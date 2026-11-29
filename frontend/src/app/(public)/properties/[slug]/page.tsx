@@ -66,8 +66,15 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
     { label: 'غاز طبيعي', active: property.has_natural_gas },
   ];
 
+  const cleanPhone = (property.contact_phone || '').replace(/[^0-9+]/g, '');
+  const cleanWaDigits = (property.contact_whatsapp || property.contact_phone || '').replace(/\D/g, '');
+  const waNumber = cleanWaDigits.startsWith('0') ? `2${cleanWaDigits}` : cleanWaDigits;
+  const waHref = `https://wa.me/${waNumber}?text=${encodeURIComponent(
+    `مرحباً، أستفسر عن العقار: ${property.title_ar} (${property.reference_code})`
+  )}`;
+
   return (
-    <div className="py-10 lg:py-16">
+    <div className="py-6 pb-24 sm:py-10 md:pb-10 lg:py-16">
       <Container>
         {/* Soft Pill Breadcrumb Navigation */}
         <nav
@@ -177,7 +184,7 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
                 المواصفات الفنية للوحدة
               </h2>
 
-              <dl className="mt-6 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3 text-sm tabular-nums-west">
+              <dl className="mt-5 grid grid-cols-3 gap-2 sm:mt-6 sm:grid-cols-2 sm:gap-3.5 lg:grid-cols-3 text-xs sm:text-sm tabular-nums-west">
                 <div className="rounded-2xl bg-[#FAF7F2] p-4">
                   <dt className="text-xs text-[#78828A]">المساحة الإجمالية</dt>
                   <dd className="mt-1 text-base font-extrabold text-[#131E26]">
@@ -365,6 +372,41 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
           </div>
         </div>
       </Container>
+
+      {/* Sticky Compact Mobile Action Bar */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#CEB38F]/50 bg-white/95 px-4 py-3 shadow-ambient-lg backdrop-blur-md md:hidden">
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0 tabular-nums-west">
+            <span className="block text-[10px] font-bold text-[#7D7772]">
+              {TRANSACTION_LABELS[property.transaction_type]}
+            </span>
+            <span className="block truncate text-sm font-extrabold text-[#403E3D]">
+              {formatPriceEgp(property.price_egp)}
+            </span>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2">
+            {waNumber && (
+              <a
+                href={waHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-full bg-[#136F48] px-4 py-2 text-xs font-extrabold text-white shadow-sm"
+              >
+                واتساب
+              </a>
+            )}
+            {cleanPhone && (
+              <a
+                href={`tel:${cleanPhone}`}
+                className="rounded-full bg-[#403E3D] px-4 py-2 text-xs font-extrabold text-[#FAF7F2] shadow-sm"
+              >
+                اتصال
+              </a>
+            )}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

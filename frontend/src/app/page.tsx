@@ -39,9 +39,9 @@ export default async function HomePage() {
   const primaryLocations = sohagRoot?.children?.slice(0, 8) || locationRoots.slice(0, 8);
 
   return (
-    <div className="space-y-24 pb-12">
+    <div className="space-y-10 pb-8 sm:space-y-16 sm:pb-12 lg:space-y-24">
       {/* Full-Bleed Living Luxury Hero Stage + Floating Glassmorphic Search Capsule */}
-      <section className="pt-4 sm:pt-6">
+      <section className="pt-2 sm:pt-6">
         <Container>
           <div className="bg-nile-luxury relative overflow-hidden rounded-3xl shadow-ambient-lg">
             {/* Ken Burns Cinematic Architectural Photograph */}
@@ -58,39 +58,39 @@ export default async function HomePage() {
             </div>
 
             {/* Hero Foreground Typography & Atmosphere */}
-            <div className="relative z-10 px-6 pt-14 pb-28 sm:px-12 sm:pt-20 sm:pb-32 lg:px-16 lg:pt-24">
+            <div className="relative z-10 px-5 pt-6 pb-20 sm:px-12 sm:pt-20 sm:pb-32 lg:px-16 lg:pt-24">
               <div className="max-w-3xl">
-                <div className="inline-flex flex-wrap items-center gap-2 rounded-full bg-[#131E26]/88 px-4 py-1.5 text-xs font-bold text-[#F7EFE0]">
+                <div className="inline-flex flex-wrap items-center gap-2 rounded-full bg-[#131E26]/88 px-3.5 py-1 text-[11px] font-bold text-[#F7EFE0] sm:px-4 sm:py-1.5 sm:text-xs">
                   <span className="h-2 w-2 rounded-full bg-[#22C55E]" aria-hidden="true" />
                   <span>معتمد للنشر — تمت مراجعة البيانات</span>
-                  <span className="text-white/40">•</span>
-                  <span className="text-[#E5C378]">سوهاج وسوهاج الجديدة</span>
+                  <span className="hidden text-white/40 sm:inline">•</span>
+                  <span className="hidden text-[#E5C378] sm:inline">سوهاج وسوهاج الجديدة</span>
                 </div>
 
-                <h1 className="mt-6 text-3xl font-extrabold leading-[1.2] tracking-tight text-white sm:text-5xl lg:text-6xl">
+                <h1 className="mt-4 text-2xl font-extrabold leading-[1.2] tracking-tight text-white sm:mt-6 sm:text-4xl lg:text-6xl">
                   حيث تلتقي فخامة المعمار بصفاء الاستثمار في{' '}
                   <span className="text-[#E5C378]">سوهاج</span>
                 </h1>
 
-                <p className="mt-5 max-w-2xl text-sm leading-relaxed text-white/90 sm:text-lg">
+                <p className="mt-3 line-clamp-2 max-w-2xl text-xs leading-relaxed text-white/90 sm:mt-5 sm:line-clamp-none sm:text-lg">
                   اكتشف نخبة الوحدات السكنية، الفيلات، المقرات الإدارية، والأراضي المعتمدة في مدينة سوهاج ومدينة سوهاج الجديدة بشفافية مالية كاملة تفصل بين سعر الكاش وخطة التقسيط.
                 </p>
 
                 {/* Floating Stat Pills */}
-                <dl className="mt-8 flex flex-wrap items-center gap-3 tabular-nums-west">
-                  <div className="rounded-2xl bg-[#131E26]/88 px-4 py-2.5">
-                    <dt className="text-[11px] text-white/75">عقارات معتمدة</dt>
-                    <dd className="text-xl font-extrabold text-white">
+                <dl className="mt-5 grid grid-cols-2 gap-2.5 tabular-nums-west sm:mt-8 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
+                  <div className="rounded-2xl bg-[#131E26]/88 px-3.5 py-2 sm:px-4 sm:py-2.5">
+                    <dt className="text-[10px] text-white/75 sm:text-[11px]">عقارات معتمدة</dt>
+                    <dd className="text-lg font-extrabold text-white sm:text-xl">
                       {propertiesResult.meta.total}+
                     </dd>
                   </div>
-                  <div className="rounded-2xl bg-[#131E26]/88 px-4 py-2.5">
-                    <dt className="text-[11px] text-white/75">وجهة في سوهاج</dt>
-                    <dd className="text-xl font-extrabold text-[#E5C378]">38</dd>
+                  <div className="rounded-2xl bg-[#131E26]/88 px-3.5 py-2 sm:px-4 sm:py-2.5">
+                    <dt className="text-[10px] text-white/75 sm:text-[11px]">وجهة في سوهاج</dt>
+                    <dd className="text-lg font-extrabold text-[#E5C378] sm:text-xl">38</dd>
                   </div>
-                  <div className="rounded-2xl bg-[#131E26]/88 px-4 py-2.5">
-                    <dt className="text-[11px] text-white/75">نظام التسعير</dt>
-                    <dd className="text-sm font-bold text-white">كاش وتقسيط منفصل</dd>
+                  <div className="col-span-2 rounded-2xl bg-[#131E26]/88 px-3.5 py-2 sm:col-span-1 sm:px-4 sm:py-2.5">
+                    <dt className="text-[10px] text-white/75 sm:text-[11px]">نظام التسعير</dt>
+                    <dd className="text-xs font-bold text-white sm:text-sm">كاش وتقسيط منفصل</dd>
                   </div>
                 </dl>
               </div>
@@ -98,8 +98,8 @@ export default async function HomePage() {
           </div>
 
           {/* Floating Glassmorphic Search Capsule */}
-          <div className="relative z-20 mx-auto -mt-16 max-w-5xl px-2 sm:px-6">
-            <div className="rounded-3xl bg-white/95 p-5 shadow-capsule backdrop-blur-md sm:p-7">
+          <div className="relative z-20 mx-auto -mt-12 max-w-5xl px-1 sm:-mt-16 sm:px-6">
+            <div className="rounded-3xl bg-white/95 p-4 shadow-capsule backdrop-blur-md sm:p-7">
               {/* Quick-Filter Category Pills */}
               <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
                 <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
@@ -147,9 +147,9 @@ export default async function HomePage() {
                 action="/properties"
                 method="GET"
                 aria-label="البحث السريع في سجل العقارات"
-                className="grid grid-cols-1 gap-3 md:grid-cols-12"
+                className="grid grid-cols-2 gap-2.5 md:grid-cols-12 md:gap-3"
               >
-                <div className=" rounded-2xl bg-[#FAF7F2] px-4 py-2.5 md:col-span-4">
+                <div className="col-span-2 rounded-2xl bg-[#FAF7F2] px-4 py-2.5 md:col-span-4">
                   <label
                     htmlFor="hero-q"
                     className="block text-[11px] font-bold text-[#78828A]"
@@ -165,7 +165,7 @@ export default async function HomePage() {
                   />
                 </div>
 
-                <div className="rounded-2xl bg-[#FAF7F2] px-4 py-2.5 md:col-span-3">
+                <div className="col-span-1 rounded-2xl bg-[#FAF7F2] px-3.5 py-2.5 md:col-span-3 md:px-4">
                   <label
                     htmlFor="hero-tx"
                     className="block text-[11px] font-bold text-[#78828A]"
@@ -176,7 +176,7 @@ export default async function HomePage() {
                     id="hero-tx"
                     name="transaction_type"
                     defaultValue=""
-                    className="mt-0.5 w-full bg-transparent text-sm font-bold text-[#131E26] focus:outline-none"
+                    className="mt-0.5 w-full bg-transparent text-xs font-bold text-[#131E26] focus:outline-none sm:text-sm"
                   >
                     <option value="">للبيع والإيجار</option>
                     <option value="sale">للبيع (تملك)</option>
@@ -184,7 +184,7 @@ export default async function HomePage() {
                   </select>
                 </div>
 
-                <div className="rounded-2xl bg-[#FAF7F2] px-4 py-2.5 md:col-span-3">
+                <div className="col-span-1 rounded-2xl bg-[#FAF7F2] px-3.5 py-2.5 md:col-span-3 md:px-4">
                   <label
                     htmlFor="hero-cat"
                     className="block text-[11px] font-bold text-[#78828A]"
@@ -195,7 +195,7 @@ export default async function HomePage() {
                     id="hero-cat"
                     name="category_id"
                     defaultValue=""
-                    className="mt-0.5 w-full bg-transparent text-sm font-bold text-[#131E26] focus:outline-none"
+                    className="mt-0.5 w-full bg-transparent text-xs font-bold text-[#131E26] focus:outline-none sm:text-sm"
                   >
                     <option value="">كل التصنيفات</option>
                     {categories.map((cat) => (
@@ -206,10 +206,10 @@ export default async function HomePage() {
                   </select>
                 </div>
 
-                <div className="flex items-stretch md:col-span-2">
+                <div className="col-span-2 flex items-stretch md:col-span-2">
                   <button
                     type="submit"
-                    className="w-full cursor-pointer rounded-full bg-[#C59B4E] px-6 py-4 text-xs font-extrabold tracking-wide text-white shadow-md transition-all duration-300 hover:bg-[#A67C33] hover:shadow-lg active:scale-[0.98]"
+                    className="w-full cursor-pointer rounded-full bg-[#C59B4E] px-6 py-3.5 text-xs font-extrabold tracking-wide text-white shadow-md transition-all duration-300 hover:bg-[#A67C33] hover:shadow-lg active:scale-[0.98] md:py-4"
                   >
                     ابحث الآن
                   </button>
@@ -241,9 +241,9 @@ export default async function HomePage() {
             </Link>
           </div>
 
-          <div className="mt-10">
+          <div className="mt-6 sm:mt-10">
             {propertiesResult.items.length > 0 ? (
-              <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-8">
                 {propertiesResult.items.map((property) => (
                   <PropertyCard key={property.id} property={property} />
                 ))}
@@ -285,9 +285,9 @@ export default async function HomePage() {
             </Link>
           </div>
 
-          <div className="mt-10">
+          <div className="mt-6 sm:mt-10">
             {companies.length > 0 ? (
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 md:grid md:grid-cols-2 md:gap-6 md:overflow-visible md:pb-0 lg:grid-cols-3">
                 {companies.map((company) => {
                   const coverSrc = company.cover_path
                     ? `${BACKEND_URL}/storage/${company.cover_path.replace(/^\/+/, '')}`
@@ -306,7 +306,7 @@ export default async function HomePage() {
                     <Link
                       key={company.id}
                       href={`/companies/${company.slug}`}
-                      className="group flex flex-col overflow-hidden rounded-3xl bg-white shadow-ambient transition-all duration-300 hover:-translate-y-1 hover:shadow-ambient-lg"
+                      className="group flex min-w-[270px] snap-start flex-col overflow-hidden rounded-3xl bg-white shadow-ambient transition-all duration-300 hover:-translate-y-1 hover:shadow-ambient-lg md:min-w-0"
                     >
                       <div
                         className="relative h-28 w-full overflow-hidden"
@@ -454,7 +454,7 @@ export default async function HomePage() {
             </Link>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="no-scrollbar mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 sm:mt-10 md:grid md:grid-cols-2 md:gap-6 md:overflow-visible md:pb-0 lg:grid-cols-4">
             {primaryLocations.map((loc, idx) => {
               const photoUrl =
                 DESTINATION_IMAGES[idx % DESTINATION_IMAGES.length];
@@ -462,7 +462,7 @@ export default async function HomePage() {
                 <Link
                   key={loc.id}
                   href={`/properties?location_id=${loc.id}`}
-                  className="bg-nile-luxury property-card group relative flex aspect-4/5 flex-col justify-between overflow-hidden rounded-3xl p-6 text-white shadow-ambient transition-transform duration-300 ease-out hover:-translate-y-1.5"
+                  className="bg-nile-luxury property-card group relative flex aspect-4/5 min-w-[220px] snap-start flex-col justify-between overflow-hidden rounded-3xl p-5 text-white shadow-ambient transition-transform duration-300 ease-out hover:-translate-y-1.5 sm:p-6 md:min-w-0"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -504,14 +504,14 @@ export default async function HomePage() {
       </section>
 
       {/* Warm Sand Surface: Sculptural Architectural Categories */}
-      <section className="section-contain bg-[#F3EDE2] py-20">
+      <section className="section-contain bg-[#F3EDE2] py-10 sm:py-16 lg:py-20">
         <Container>
           <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
             <div>
               <span className="inline-block rounded-full bg-white px-3.5 py-1 text-xs font-bold text-[#A67C33] shadow-2xs">
                 التصنيفات العقارية
               </span>
-              <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-[#131E26] sm:text-4xl">
+              <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-[#131E26] sm:text-3xl lg:text-4xl">
                 اختر نوع العقار المناسب لاحتياجك
               </h2>
             </div>
@@ -523,7 +523,7 @@ export default async function HomePage() {
             </Link>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:mt-10 sm:gap-6 md:grid-cols-2">
             {categories.map((category) => (
               <div
                 key={category.id}
@@ -588,8 +588,8 @@ export default async function HomePage() {
               </h2>
             </div>
 
-            <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-3">
-              <div className="rounded-2xl bg-white/[0.08] p-6">
+            <div className="no-scrollbar mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 sm:mt-10 lg:grid lg:grid-cols-3 lg:gap-6 lg:overflow-visible lg:pb-0">
+              <div className="min-w-[270px] snap-start rounded-2xl bg-white/[0.08] p-5 sm:p-6 lg:min-w-0">
                 <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-[#C59B4E] text-sm font-extrabold text-white">
                   01
                 </span>
@@ -601,7 +601,7 @@ export default async function HomePage() {
                 </p>
               </div>
 
-              <div className="rounded-2xl bg-white/[0.08] p-6">
+              <div className="min-w-[270px] snap-start rounded-2xl bg-white/[0.08] p-5 sm:p-6 lg:min-w-0">
                 <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-[#C59B4E] text-sm font-extrabold text-white">
                   02
                 </span>
@@ -613,7 +613,7 @@ export default async function HomePage() {
                 </p>
               </div>
 
-              <div className="rounded-2xl bg-white/[0.08] p-6">
+              <div className="min-w-[270px] snap-start rounded-2xl bg-white/[0.08] p-5 sm:p-6 lg:min-w-0">
                 <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-[#C59B4E] text-sm font-extrabold text-white">
                   03
                 </span>
