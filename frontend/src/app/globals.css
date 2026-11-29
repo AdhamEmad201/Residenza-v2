@@ -162,36 +162,29 @@ body {
   scrollbar-width: none;
 }
 
-/* RESIDENZA Luxury Map (Leaflet + Clean Architectural Theme) */
-.residenza-map-container .leaflet-tile-pane {
-  filter: contrast(1.03) brightness(1.01);
+/* RESIDENZA Luxury Map (MapLibre GL Architectural Theme) */
+.residenza-map-container .maplibregl-ctrl-group {
+  border: 1px solid rgba(206, 179, 143, 0.45) !important;
+  border-radius: 0.85rem !important;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.95) !important;
+  box-shadow: 0 10px 25px -8px rgba(19, 30, 38, 0.14) !important;
 }
 
-.residenza-map-container .leaflet-control-attribution {
+.residenza-map-container .maplibregl-ctrl-group button {
+  width: 34px !important;
+  height: 34px !important;
+  color: #403e3d !important;
+  border-color: rgba(206, 179, 143, 0.3) !important;
+}
+
+.residenza-map-container .maplibregl-ctrl-group button:hover {
+  background-color: #faf7f2 !important;
+}
+
+.residenza-map-container .maplibregl-ctrl-attrib {
   background: rgba(250, 247, 242, 0.85) !important;
   color: #7d7772 !important;
   font-size: 10px !important;
   border-top-start-radius: 0.5rem;
-}
-
-.residenza-map-container .leaflet-bar {
-  border: 1px solid rgba(206, 179, 143, 0.45) !important;
-  border-radius: 0.85rem !important;
-  overflow: hidden;
-  box-shadow: 0 10px 25px -8px rgba(19, 30, 38, 0.14) !important;
-}
-
-.residenza-map-container .leaflet-control-zoom a {
-  background-color: rgba(255, 255, 255, 0.95) !important;
-  color: #403e3d !important;
-  border-color: rgba(206, 179, 143, 0.35) !important;
-  width: 34px !important;
-  height: 34px !important;
-  line-height: 34px !important;
-  font-weight: 700 !important;
-}
-
-.residenza-map-container .leaflet-control-zoom a:hover {
-  background-color: #faf7f2 !important;
-  color: #9f7753 !important;
 }

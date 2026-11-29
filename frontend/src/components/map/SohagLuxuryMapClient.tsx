@@ -1,18 +1,15 @@
 'use client';
 
-import 'leaflet/dist/leaflet.css';
+import 'maplibre-gl/dist/maplibre-gl.css';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import L from 'leaflet';
-import {
-  MapContainer,
+import Map, {
   Marker,
-  TileLayer,
-  ZoomControl,
-  useMap,
-  useMapEvents,
-} from 'react-leaflet';
+  NavigationControl,
+  type MapLayerMouseEvent,
+  type MapRef,
+} from 'react-map-gl/maplibre';
 import { getPublicMapPins } from '@/lib/api/public';
 import { resolveRuntimeUrl } from '@/lib/api/client';
 import { formatPriceEgp } from '@/lib/utils/format';
@@ -24,113 +21,24 @@ import {
   type SohagLuxuryMapProps,
 } from './SohagLuxuryMap';
 
+const MAP_STYLES = {
+  light: 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json',
+  dark: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
+} as const;
+
 function formatCompactPinPrice(price: number | null, txType: string): string {
   if (price === null || Number.isNaN(price) || price <= 0) {
     return txType === 'rent' ? 'إيجار' : 'للبيع';
   }
   if (price >= 1_000_000) {
     const millions = price / 1_000_000;
-    const formatted = millions % 1 === 0 ? millions.toFixed(0) : millions.toFixed(1);
-    return `${formatted} م`;
+    const formatted = millions % 1 === 0 ? millions.toFixed(0) : Number(millions.toFixed(2)).toString();
+    return `${formatted}M`;
   }
   if (price >= 1_000) {
-    return `${Math.round(price / 1_000)} أ`;
+    return `${Math.round(price / 1_000)}K`;
   }
   return `${Math.round(price)}`;
-}
-
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
-}
-
-function createLuxuryPinIcon(
-  label: string,
-  options: { isActive?: boolean; variant?: 'charcoal' | 'bronze' } = {}
-): L.DivIcon {
-  const isActive = Boolean(options.isActive);
-  const bg = isActive || options.variant === 'bronze' ? '#9F7753' : '#403E3D';
-  const textColor = isActive ? '#FFFFFF' : '#FAF7F2';
-  const borderColor = isActive ? '#FAF7F2' : '#CEB38F';
-  const scale = isActive ? 'scale(1.1)' : 'scale(1)';
-  const shadow = isActive
-    ? '0 0 0 4px rgba(159, 119, 83, 0.25), 0 8px 20px rgba(64, 62, 61, 0.28)'
-    : '0 4px 12px rgba(19, 30, 38, 0.22)';
-  const safeLabel = escapeHtml(label);
-
-  return L.divIcon({
-    className: 'residenza-div-icon',
-    html: `
-      <div style="
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: 6px 12px;
-        border-radius: 9999px;
-        background: ${bg};
-        color: ${textColor};
-        border: 1px solid ${borderColor};
-        box-shadow: ${shadow};
-        font-family: var(--font-cairo), system-ui, sans-serif;
-        font-size: 12px;
-        font-weight: 800;
-        line-height: 1;
-        white-space: nowrap;
-        transform: translate(-50%, -100%) ${scale};
-        transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
-        cursor: pointer;
-      ">
-        <span>${safeLabel}</span>
-      </div>
-    `,
-    iconSize: [0, 0],
-    iconAnchor: [0, 0],
-  });
-}
-
-function MapViewportController({
-  target,
-}: {
-  target: { lat: number; lng: number; zoom: number; nonce: number } | null;
-}) {
-  const map = useMap();
-
-  useEffect(() => {
-    if (!target) return;
-    map.flyTo([target.lat, target.lng], target.zoom, { duration: 0.75 });
-  }, [map, target]);
-
-  return null;
-}
-
-function PickerClickHandler({
-  onSelect,
-}: {
-  onSelect: (lat: number, lng: number) => void;
-}) {
-  useMapEvents({
-    click(event) {
-      const lat = Number(event.latlng.lat.toFixed(7));
-      const lng = Number(event.latlng.lng.toFixed(7));
-      onSelect(lat, lng);
-    },
-  });
-
-  return null;
-}
-
-function ShowcaseEmptyClickHandler({ onClear }: { onClear: () => void }) {
-  useMapEvents({
-    click() {
-      onClear();
-    },
-  });
-
-  return null;
 }
 
 export default function SohagLuxuryMapClient({
@@ -144,12 +52,8 @@ export default function SohagLuxuryMapClient({
   heightClassName,
   className = '',
 }: SohagLuxuryMapProps) {
-  const [flyTarget, setFlyTarget] = useState<{
-    lat: number;
-    lng: number;
-    zoom: number;
-    nonce: number;
-  } | null>(null);
+  const mapRef = useRef<MapRef | null>(null);
+  const [mapTheme, setMapTheme] = useState<'light' | 'dark'>('light');
   const [activeJumpId, setActiveJumpId] = useState<string | null>(null);
 
   // Showcase state
@@ -180,7 +84,7 @@ export default function SohagLuxuryMapClient({
   }, [mode, initialPins]);
 
   const areas = useMemo(() => {
-    const map = new Map<number, { id: number; name_ar: string; count: number }>();
+    const map = new globalThis.Map<number, { id: number; name_ar: string; count: number }>();
     for (const pin of pins) {
       if (!pin.area) continue;
       const existing = map.get(pin.area.id);
@@ -206,19 +110,48 @@ export default function SohagLuxuryMapClient({
       ? [Number(latitude), Number(longitude)]
       : null;
 
-  const initialCenter: [number, number] = pickerPosition ?? SOHAG_CENTER;
+  const initialCenter = pickerPosition ?? SOHAG_CENTER;
   const initialZoom = pickerPosition ? 14 : SOHAG_DEFAULT_ZOOM;
   const resolvedHeight = heightClassName ?? (mode === 'picker' ? 'h-[360px]' : 'h-[480px]');
-
   const isInteractivePicker = mode === 'picker' && !readOnly && Boolean(onChange);
-  const pickerIcon = useMemo(
-    () => createLuxuryPinIcon(pinLabel, { isActive: true, variant: 'bronze' }),
-    [pinLabel]
-  );
 
-  const handleQuickJump = (jumpId: string, lat: number, lng: number, zoom: number) => {
-    setActiveJumpId(jumpId);
-    setFlyTarget({ lat, lng, zoom, nonce: Date.now() });
+  const flyToLocation = useCallback((lat: number, lng: number, zoom: number) => {
+    mapRef.current?.flyTo({
+      center: [lng, lat],
+      zoom,
+      duration: 750,
+    });
+  }, []);
+
+  const hideClutteredPoiLayers = useCallback(() => {
+    const map = mapRef.current?.getMap();
+    if (!map) return;
+    const style = map.getStyle();
+    if (!style?.layers) return;
+
+    for (const layer of style.layers) {
+      const id = layer.id.toLowerCase();
+      if (id.includes('poi')) {
+        try {
+          map.setLayoutProperty(layer.id, 'visibility', 'none');
+        } catch {
+          // Ignore locked/non-layout layers
+        }
+      }
+    }
+  }, []);
+
+  const handleMapClick = (event: MapLayerMouseEvent) => {
+    if (isInteractivePicker && onChange) {
+      const lat = Number(event.lngLat.lat.toFixed(7));
+      const lng = Number(event.lngLat.lng.toFixed(7));
+      onChange(lat, lng);
+      return;
+    }
+
+    if (mode === 'showcase') {
+      setSelectedProperty(null);
+    }
   };
 
   const selectedImageUrl = selectedProperty?.primary_image_url
@@ -237,8 +170,11 @@ export default function SohagLuxuryMapClient({
                 <button
                   key={jump.id}
                   type="button"
-                  onClick={() => handleQuickJump(jump.id, jump.lat, jump.lng, jump.zoom)}
-                  className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
+                  onClick={() => {
+                    setActiveJumpId(jump.id);
+                    flyToLocation(jump.lat, jump.lng, jump.zoom);
+                  }}
+                  className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-semibold transition ${
                     isActive
                       ? 'border-[#9F7753] bg-[#9F7753] text-[#FAF7F2]'
                       : 'border-[#CEB38F]/60 bg-white text-[#403E3D] hover:border-[#9F7753] hover:bg-[#F3EAD8]'
@@ -254,7 +190,7 @@ export default function SohagLuxuryMapClient({
             <button
               type="button"
               onClick={() => onChange(null, null)}
-              className="rounded-full border border-rose-300 bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-700 transition hover:bg-rose-100"
+              className="cursor-pointer rounded-full border border-rose-300 bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-700 transition hover:bg-rose-100"
             >
               مسح الموقع
             </button>
@@ -270,14 +206,9 @@ export default function SohagLuxuryMapClient({
               onClick={() => {
                 setSelectedAreaId('all');
                 setSelectedProperty(null);
-                setFlyTarget({
-                  lat: SOHAG_CENTER[0],
-                  lng: SOHAG_CENTER[1],
-                  zoom: SOHAG_DEFAULT_ZOOM,
-                  nonce: Date.now(),
-                });
+                flyToLocation(SOHAG_CENTER[0], SOHAG_CENTER[1], SOHAG_DEFAULT_ZOOM);
               }}
-              className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-bold transition ${
+              className={`shrink-0 cursor-pointer whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-bold transition ${
                 selectedAreaId === 'all'
                   ? 'border-[#CEB38F] bg-[#403E3D] text-[#FAF7F2]'
                   : 'border-[#CEB38F]/50 bg-white text-[#403E3D] hover:bg-[#F3EAD8]'
@@ -294,15 +225,10 @@ export default function SohagLuxuryMapClient({
                   setSelectedProperty(null);
                   const firstInArea = pins.find((p) => p.area?.id === area.id);
                   if (firstInArea) {
-                    setFlyTarget({
-                      lat: firstInArea.latitude,
-                      lng: firstInArea.longitude,
-                      zoom: 13,
-                      nonce: Date.now(),
-                    });
+                    flyToLocation(firstInArea.latitude, firstInArea.longitude, 13);
                   }
                 }}
-                className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-bold transition ${
+                className={`shrink-0 cursor-pointer whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-bold transition ${
                   selectedAreaId === area.id
                     ? 'border-[#CEB38F] bg-[#9F7753] text-[#FAF7F2]'
                     : 'border-[#CEB38F]/50 bg-white text-[#403E3D] hover:bg-[#F3EAD8]'
@@ -319,80 +245,141 @@ export default function SohagLuxuryMapClient({
         </div>
       )}
 
-      <div className="relative overflow-hidden rounded-3xl border border-[#CEB38F]/40 bg-[#FAF7F2] shadow-ambient">
-        <MapContainer
-          center={initialCenter}
-          zoom={initialZoom}
-          zoomControl={false}
-          scrollWheelZoom={mode === 'showcase'}
-          className={`z-0 w-full ${resolvedHeight}`}
+      {/* Map Frame Container */}
+      <div className={`relative w-full overflow-hidden rounded-3xl border border-[#CEB38F]/35 bg-[#FAF7F2] shadow-ambient ${resolvedHeight}`}>
+        <Map
+          ref={mapRef}
+          initialViewState={{
+            latitude: initialCenter[0],
+            longitude: initialCenter[1],
+            zoom: initialZoom,
+          }}
+          mapStyle={MAP_STYLES[mapTheme]}
+          scrollZoom={mode === 'showcase'}
+          onLoad={hideClutteredPoiLayers}
+          onStyleData={hideClutteredPoiLayers}
+          onClick={handleMapClick}
+          style={{ width: '100%', height: '100%' }}
         >
-          <TileLayer
-            attribution="Tiles &copy; Esri"
-            url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}"
-          />
-          <ZoomControl position="bottomleft" />
+          <NavigationControl position="bottom-left" showCompass={false} />
 
-          <MapViewportController target={flyTarget} />
-
-          {isInteractivePicker && onChange && (
-            <PickerClickHandler onSelect={(lat, lng) => onChange(lat, lng)} />
-          )}
-
-          {mode === 'showcase' && (
-            <ShowcaseEmptyClickHandler onClear={() => setSelectedProperty(null)} />
-          )}
-
+          {/* Picker Mode Bespoke SVG Teardrop Pin */}
           {mode === 'picker' && pickerPosition && (
             <Marker
-              position={pickerPosition}
-              icon={pickerIcon}
+              latitude={pickerPosition[0]}
+              longitude={pickerPosition[1]}
+              anchor="bottom"
               draggable={isInteractivePicker}
-              eventHandlers={{
-                dragend(event) {
-                  if (!isInteractivePicker || !onChange) return;
-                  const marker = event.target as L.Marker;
-                  const pos = marker.getLatLng();
-                  onChange(Number(pos.lat.toFixed(7)), Number(pos.lng.toFixed(7)));
-                },
+              onDragEnd={(event) => {
+                if (!isInteractivePicker || !onChange) return;
+                onChange(
+                  Number(event.lngLat.lat.toFixed(7)),
+                  Number(event.lngLat.lng.toFixed(7))
+                );
               }}
-            />
+            >
+              <div className="flex flex-col items-center drop-shadow-lg" title={pinLabel}>
+                <svg
+                  width="36"
+                  height="44"
+                  viewBox="0 0 36 44"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  aria-label={pinLabel}
+                >
+                  <path
+                    d="M18 0C8.05887 0 0 8.05887 0 18C0 29.25 18 44 18 44C18 44 36 29.25 36 18C36 8.05887 27.9411 0 18 0Z"
+                    fill="#9F7753"
+                  />
+                  <circle cx="18" cy="17.5" r="7" fill="#FAF7F2" />
+                </svg>
+              </div>
+            </Marker>
           )}
 
+          {/* Showcase Mode 2-Part Architectural Price Pins */}
           {mode === 'showcase' &&
             filteredPins.map((pin) => {
               const isSelected = selectedProperty?.id === pin.id;
               const priceLabel = formatCompactPinPrice(pin.price_egp, pin.transaction_type);
-              const icon = createLuxuryPinIcon(priceLabel, {
-                isActive: isSelected,
-                variant: 'charcoal',
-              });
 
               return (
                 <Marker
                   key={pin.id}
-                  position={[pin.latitude, pin.longitude]}
-                  icon={icon}
-                  zIndexOffset={isSelected ? 500 : 0}
-                  eventHandlers={{
-                    click() {
-                      setSelectedProperty(pin);
-                      setFlyTarget({
-                        lat: pin.latitude,
-                        lng: pin.longitude,
-                        zoom: 13,
-                        nonce: Date.now(),
-                      });
-                    },
+                  latitude={pin.latitude}
+                  longitude={pin.longitude}
+                  anchor="bottom"
+                  style={{ zIndex: isSelected ? 50 : 10 }}
+                  onClick={(e) => {
+                    e.originalEvent.stopPropagation();
+                    setSelectedProperty(pin);
+                    flyToLocation(pin.latitude, pin.longitude, 13.5);
                   }}
-                />
+                >
+                  <div
+                    className={`flex cursor-pointer flex-col items-center transition-transform duration-200 ${
+                      isSelected ? 'scale-110' : 'hover:scale-105'
+                    }`}
+                  >
+                    {/* Compact Architectural Price Pill */}
+                    <div
+                      dir="ltr"
+                      className={`rounded-full px-3 py-1 text-xs font-extrabold tracking-tight shadow-md transition-colors duration-200 tabular-nums-west ${
+                        isSelected
+                          ? 'border border-[#FAF7F2] bg-[#9F7753] text-white'
+                          : 'border border-[#CEB38F] bg-[#1C1B1A] text-white hover:border-white'
+                      }`}
+                    >
+                      {priceLabel}
+                    </div>
+
+                    {/* Tiny Downward Pointer Triangle */}
+                    <div
+                      className={`h-0 w-0 border-x-[5px] border-t-[6px] border-x-transparent transition-colors duration-200 ${
+                        isSelected ? 'border-t-[#9F7753]' : 'border-t-[#1C1B1A]'
+                      }`}
+                    />
+
+                    {/* Glowing Bronze Anchor Dot */}
+                    <span className="mt-0.5 h-2.5 w-2.5 rounded-full bg-[#9F7753] ring-4 ring-[#9F7753]/30" />
+                  </div>
+                </Marker>
               );
             })}
-        </MapContainer>
+        </Map>
 
-        {/* Sleek Floating Horizontal Preview Card (Zero Leaflet Popup) */}
+        {/* Subtle Inner Vignette */}
+        <div className="pointer-events-none absolute inset-0 rounded-3xl ring-1 ring-inset ring-black/5" />
+
+        {/* Day / Night Map Theme Toggle Pill (Top-Left visually in RTL) */}
+        <div className="absolute end-3 top-3 z-20 flex items-center rounded-full border border-[#CEB38F]/50 bg-white/90 p-1 shadow-md backdrop-blur-md">
+          <button
+            type="button"
+            onClick={() => setMapTheme('light')}
+            className={`cursor-pointer rounded-full px-3 py-1 text-[11px] font-bold transition ${
+              mapTheme === 'light'
+                ? 'bg-[#403E3D] text-[#FAF7F2]'
+                : 'text-[#5C5855] hover:text-[#403E3D]'
+            }`}
+          >
+            نهاري
+          </button>
+          <button
+            type="button"
+            onClick={() => setMapTheme('dark')}
+            className={`cursor-pointer rounded-full px-3 py-1 text-[11px] font-bold transition ${
+              mapTheme === 'dark'
+                ? 'bg-[#9F7753] text-white'
+                : 'text-[#5C5855] hover:text-[#403E3D]'
+            }`}
+          >
+            ليلي
+          </button>
+        </div>
+
+        {/* Sleek Floating Horizontal Preview Card */}
         {mode === 'showcase' && selectedProperty && (
-          <div className="absolute inset-x-4 bottom-4 z-[1000] rounded-2xl border border-[#CEB38F]/30 bg-white/95 p-3 shadow-ambient-lg backdrop-blur-md transition-all duration-200 sm:inset-x-auto sm:start-4 sm:w-[400px]">
+          <div className="absolute inset-x-4 bottom-4 z-30 rounded-2xl border border-[#CEB38F]/30 bg-white/95 p-3 shadow-ambient-lg backdrop-blur-md transition-all duration-200 sm:inset-x-auto sm:start-4 sm:w-[400px]">
             <div className="flex items-center gap-3">
               {/* Thumbnail */}
               <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-[#F3EAD8]">
@@ -456,7 +443,7 @@ export default function SohagLuxuryMapClient({
         )}
 
         {mode === 'showcase' && !loadingPins && filteredPins.length === 0 && (
-          <div className="pointer-events-none absolute inset-0 z-[400] flex items-center justify-center bg-[#FAF7F2]/75 p-6 text-center backdrop-blur-[2px]">
+          <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-[#FAF7F2]/75 p-6 text-center backdrop-blur-[2px]">
             <div className="max-w-sm rounded-2xl border border-[#CEB38F]/50 bg-white px-6 py-5 shadow-ambient">
               <p className="text-sm font-bold text-[#403E3D]">
                 لا توجد عقارات محددة على الخريطة في هذا النطاق حاليًا
