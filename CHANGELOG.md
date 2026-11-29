@@ -1,5 +1,19 @@
 # RESIDENZA Changelog
 
+## [v2.3.0] - 2026-11-29 — Interactive Sohag Luxury Map & Contact Updates
+- **Added (Backend)**:
+  - Migration `2026_11_29_000001_add_coordinates_to_properties_table` adding nullable `latitude` and `longitude` (`decimal(10, 7)`) columns to `properties`.
+  - Updated `Property` model (`$fillable`, `float` casts, `MATERIAL_EDIT_FIELDS`, and `flushMapPinsCache()` on save/delete/restore and `PropertyImage` changes).
+  - Updated `PublicPropertyResource`, `PortalPropertyResource`, `AdminPropertyResource`, `StorePropertyRequest`, `UpdatePropertyRequest`, and `AdminUpdatePropertyRequest` with `latitude` (`between:-90,90`) and `longitude` (`between:-180,180`).
+  - Added cached public endpoint `GET /api/v1/properties/map-pins` (`60s` TTL) returning approved, available properties with coordinates, area, category, company, and primary image URL (`59/59` PHPUnit tests, `529` assertions passing).
+- **Added (Frontend)**:
+  - Installed `leaflet`, `react-leaflet`, and `@types/leaflet` with `ssr: false` dynamic loading (`SohagLuxuryMap` & `SohagLuxuryMapClient`).
+  - Styled CartoDB Positron tiles with warm ivory/sepia filter, charcoal/bronze `#CEB38F`-bordered pulse pins, and Arabic RTL popup cards.
+  - Built **Picker Mode** (Sohag quick-jump pills for سوهاج الجديدة، الكوامل، مدينة سوهاج، أخميم, click/drag pin, and `"مسح الموقع"`) and **Showcase Mode** (live `/api/v1/properties/map-pins` fetch, area filter bar, and empty-state fallback).
+  - Wired into `PropertyForm` (`/portal/properties/new`, `/portal/properties/[id]/edit`), Property Detail (`/properties/[slug]` with conditional `"الموقع على الخريطة"` + `"فتح في خرائط جوجل للملاحة"`), and Homepage (`/` `"استكشف خريطة عقارات سوهاج"`).
+- **Changed (Frontend)**:
+  - Updated `/contact` page to reflect online-only operations, 24/7 availability, `residenzarealestate@gmail.com`, and `+201557377655` (phone & WhatsApp).
+
 ## [v2.2.0] - 2026-11-22 — Admin Control Room & Business Analytics
 - **Added (Backend)**:
   - Database migrations for `users.last_seen_at`, `users.is_active`, company plans/quotas (`plan_tier`, `max_properties`, `plan_expires_at`), property/company click counters (`views_count`, `whatsapp_clicks`, `phone_clicks`), and tables `admin_audit_logs`, `areas`, `property_reports`, `buyer_requests`, and `site_settings`.

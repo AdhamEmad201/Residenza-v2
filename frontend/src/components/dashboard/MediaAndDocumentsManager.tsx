@@ -14,6 +14,7 @@ import { BACKEND_URL, ApiError } from '@/lib/api/client';
 import { DOCUMENT_TYPE_LABELS, DocumentTypeBadge } from './StatusBadges';
 import { Select } from '@/components/ui/Select';
 import { Button } from '@/components/ui/Button';
+import { compressPropertyImages } from '@/lib/utils/imageCompression';
 
 export interface MediaAndDocumentsManagerProps {
   propertyId: number;
@@ -56,16 +57,17 @@ export function MediaAndDocumentsManager({
       setErrorMessage('الحد الأقصى للرفع هو 15 صورة للعقار.');
       return;
     }
-    for (const f of selectedImages) {
-      if (f.size > 5 * 1024 * 1024) {
-        setErrorMessage(`حجم الصورة (${f.name}) يتجاوز الحد الأقصى المسموح (5MB).`);
-        return;
-      }
-    }
-
-    setBusyMessage('جارٍ رفع صور العقار...');
+    setBusyMessage('جارٍ ضغط ورفع صور العقار...');
     try {
-      await uploadPortalPropertyImages(propertyId, selectedImages);
+      const compressed = await compressPropertyImages(selectedImages);
+      for (const f of compressed) {
+        if (f.size > 10 * 1024 * 1024) {
+          setErrorMessage(`حجم الصورة (${f.name}) يتجاوز الحد الأقصى المسموح (10MB).`);
+          setBusyMessage(null);
+          return;
+        }
+      }
+      await uploadPortalPropertyImages(propertyId, compressed);
       setSelectedImages([]);
       await onUpdated();
     } catch (error) {

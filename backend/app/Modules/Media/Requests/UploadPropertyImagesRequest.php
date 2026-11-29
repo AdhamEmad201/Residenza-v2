@@ -23,10 +23,10 @@ class UploadPropertyImagesRequest extends FormRequest
             'images.*' => [
                 'required',
                 'file',
-                'mimes:jpg,jpeg,png,webp',
+                'image',
+                'mimes:jpeg,png,jpg,webp',
                 'mimetypes:image/jpeg,image/png,image/webp',
-                'max:5120',
-                'dimensions:min_width=300,min_height=300,max_width=6000,max_height=6000',
+                'max:10240',
             ],
         ];
     }

@@ -52,6 +52,7 @@ export interface PortalPropertyPayload {
   longitude?: number | null;
   contact_phone?: string;
   contact_whatsapp?: string;
+  images?: File[];
 }
 
 export interface PortalPropertiesQuery {
@@ -96,9 +97,44 @@ export async function getPortalProperty(
   return api.get<PortalProperty>(`/portal/properties/${propertyId}`);
 }
 
+function buildPropertyFormData(
+  payload: Partial<PortalPropertyPayload>,
+  isPatch = false
+): FormData {
+  const formData = new FormData();
+  if (isPatch) {
+    formData.append('_method', 'PATCH');
+  }
+
+  for (const [key, value] of Object.entries(payload)) {
+    if (key === 'images' || value === undefined || value === null) {
+      continue;
+    }
+    if (typeof value === 'boolean') {
+      formData.append(key, value ? '1' : '0');
+    } else {
+      formData.append(key, String(value));
+    }
+  }
+
+  if (payload.images && payload.images.length > 0) {
+    for (const file of payload.images) {
+      formData.append('images[]', file);
+    }
+  }
+
+  return formData;
+}
+
 export async function createPortalProperty(
   payload: PortalPropertyPayload
 ): Promise<ApiResponse<PortalProperty>> {
+  if (payload.images && payload.images.length > 0) {
+    return api.post<PortalProperty>(
+      '/portal/properties',
+      buildPropertyFormData(payload, false)
+    );
+  }
   return api.post<PortalProperty>('/portal/properties', payload);
 }
 
@@ -106,6 +142,12 @@ export async function updatePortalProperty(
   propertyId: number | string,
   payload: Partial<PortalPropertyPayload>
 ): Promise<ApiResponse<PortalProperty>> {
+  if (payload.images && payload.images.length > 0) {
+    return api.post<PortalProperty>(
+      `/portal/properties/${propertyId}`,
+      buildPropertyFormData(payload, true)
+    );
+  }
   return api.put<PortalProperty>(`/portal/properties/${propertyId}`, payload);
 }
 

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import type {
   Category,
   FacadeType,
@@ -26,6 +26,7 @@ import { Select, SelectOption } from '@/components/ui/Select';
 import { Button } from '@/components/ui/Button';
 import { ApiError } from '@/lib/api/client';
 import { SohagLuxuryMap } from '@/components/map/SohagLuxuryMap';
+import { compressPropertyImages } from '@/lib/utils/imageCompression';
 
 export interface PropertyFormProps {
   mode: 'portal-create' | 'portal-edit' | 'admin-create' | 'admin-edit';
@@ -195,6 +196,58 @@ export function PropertyForm({
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [selectedImages, setSelectedImages] = useState<File[]>([]);
+  const [imagePreviews, setImagePreviews] = useState<string[]>([]);
+  const [isCompressingImages, setIsCompressingImages] = useState<boolean>(false);
+  const [imageError, setImageError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const urls = selectedImages.map((file) => URL.createObjectURL(file));
+    setImagePreviews(urls);
+    return () => {
+      urls.forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, [selectedImages]);
+
+  const handleSelectImages = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    setImageError(null);
+    const files = Array.from(event.target.files ?? []);
+    event.target.value = '';
+    if (files.length === 0) return;
+
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+    for (const file of files) {
+      if (!allowedTypes.includes(file.type)) {
+        setImageError(`صيغة الملف (${file.name}) غير مدعومة. يُسمح فقط بـ JPG أو PNG أو WEBP.`);
+        return;
+      }
+    }
+
+    if (selectedImages.length + files.length > 15) {
+      setImageError('الحد الأقصى للصور المرفقة هو 15 صورة للعقار الواحد.');
+      return;
+    }
+
+    setIsCompressingImages(true);
+    try {
+      const compressed = await compressPropertyImages(files);
+      for (const file of compressed) {
+        if (file.size > 10 * 1024 * 1024) {
+          setImageError(`حجم الصورة (${file.name}) لا يزال أكبر من 10MB بعد الضغط.`);
+          return;
+        }
+      }
+      setSelectedImages((prev) => [...prev, ...compressed].slice(0, 15));
+    } catch {
+      setImageError('تعذر تجهيز الصور المختارة. يرجى اختيار صور صالحة.');
+    } finally {
+      setIsCompressingImages(false);
+    }
+  };
+
+  const handleRemoveSelectedImage = (index: number) => {
+    setSelectedImages((prev) => prev.filter((_, idx) => idx !== index));
+  };
 
   const categoryOptions = flattenCategories(categories);
   const locationOptions = flattenLocations(locations);
@@ -292,11 +345,13 @@ export function PropertyForm({
       longitude: latitude !== null && longitude !== null ? longitude : null,
       contact_phone: contactPhone.trim() || undefined,
       contact_whatsapp: contactWhatsapp.trim() || undefined,
+      images: selectedImages.length > 0 ? selectedImages : undefined,
     };
 
     setIsSubmitting(true);
     try {
       await onSubmit(payload);
+      setSelectedImages([]);
     } catch (error) {
       if (error instanceof ApiError) {
         setGeneralError(error.message);
@@ -782,6 +837,72 @@ export function PropertyForm({
             </div>
           )}
         </div>
+
+        {/* Section 6: Property Images Upload (Client-side compressed) */}
+        {(mode === 'portal-create' || mode === 'portal-edit') && (
+          <div className="space-y-4 rounded-3xl border border-[#CEB38F]/50 bg-[#FAF7F2]/60 p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span className="block text-sm font-bold text-[#403E3D]">
+                  صور العقار (اختياري — حتى 15 صورة)
+                </span>
+                <span className="block text-xs text-[#5C5855]">
+                  يتم ضغط الصور تلقائياً قبل الرفع (JPG, PNG, WEBP — حتى 10MB للصورة).
+                </span>
+              </div>
+
+              <label className="cursor-pointer rounded-full border border-[#CEB38F] bg-white px-5 py-2 text-xs font-bold text-[#403E3D] shadow-2xs transition hover:bg-[#9F7753] hover:text-white">
+                {isCompressingImages ? 'جاري تجهيز الصور...' : '+ اختيار صور العقار'}
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  multiple
+                  disabled={isCompressingImages || isSubmitting}
+                  onChange={(e) => void handleSelectImages(e)}
+                  className="hidden"
+                />
+              </label>
+            </div>
+
+            {imageError && (
+              <p className="rounded-xl bg-red-50 px-4 py-2 text-xs font-bold text-red-700">
+                {imageError}
+              </p>
+            )}
+
+            {(fieldErrors.images?.[0] || fieldErrors['images.0']?.[0]) && (
+              <p className="rounded-xl bg-red-50 px-4 py-2 text-xs font-bold text-red-700">
+                {fieldErrors.images?.[0] || fieldErrors['images.0']?.[0]}
+              </p>
+            )}
+
+            {imagePreviews.length > 0 && (
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-5">
+                {imagePreviews.map((src, idx) => (
+                  <div
+                    key={`${src}-${idx}`}
+                    className="group relative aspect-4/3 overflow-hidden rounded-2xl border border-[#CEB38F]/60 bg-white"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={src}
+                      alt={`معاينة صورة ${idx + 1}`}
+                      className="h-full w-full object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveSelectedImage(idx)}
+                      aria-label="إزالة الصورة"
+                      className="absolute end-1.5 top-1.5 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-[#403E3D]/85 text-xs font-bold text-white transition hover:bg-red-600"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Submit Actions */}

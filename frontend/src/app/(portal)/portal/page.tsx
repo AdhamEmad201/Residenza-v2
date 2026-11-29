@@ -9,6 +9,7 @@ import type {
 } from '@/types/api';
 import {
   deletePortalProperty,
+  getMyCompany,
   getPortalProperties,
   resubmitPortalProperty,
   submitPortalProperty,
@@ -24,6 +25,11 @@ import { PAYMENT_METHOD_LABELS, TRANSACTION_LABELS } from '@/lib/api/public';
 import { formatAreaSqm, formatPriceEgp } from '@/lib/utils/format';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ApiError } from '@/lib/api/client';
+import { useAuth } from '@/lib/auth/AuthContext';
+import {
+  PropertyPosterModal,
+  type PosterCompanyInfo,
+} from '@/components/portal/PropertyPosterModal';
 
 const STATUS_TABS: Array<{ value: ModerationStatus | ''; label: string }> = [
   { value: '', label: 'الكل' },
@@ -35,6 +41,7 @@ const STATUS_TABS: Array<{ value: ModerationStatus | ''; label: string }> = [
 ];
 
 export default function PortalDashboardPage() {
+  const { user } = useAuth();
   const [properties, setProperties] = useState<PortalProperty[]>([]);
   const [total, setTotal] = useState(0);
   const [modFilter, setModFilter] = useState<ModerationStatus | ''>('');
@@ -42,6 +49,8 @@ export default function PortalDashboardPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [actionFeedback, setActionFeedback] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [posterProperty, setPosterProperty] = useState<PortalProperty | null>(null);
+  const [companyInfo, setCompanyInfo] = useState<PosterCompanyInfo | null>(null);
 
   const loadProperties = useCallback(async () => {
     setIsLoading(true);
@@ -66,6 +75,31 @@ export default function PortalDashboardPage() {
   useEffect(() => {
     void loadProperties();
   }, [loadProperties]);
+
+  useEffect(() => {
+    let active = true;
+    void getMyCompany()
+      .then((res) => {
+        if (!active) return;
+        const company = res.data;
+        if (company) {
+          setCompanyInfo({
+            name: company.name,
+            logo_url: company.logo_url ?? company.logo_path,
+          });
+        } else if (user?.company_name) {
+          setCompanyInfo({ name: user.company_name, logo_url: null });
+        }
+      })
+      .catch(() => {
+        if (active && user?.company_name) {
+          setCompanyInfo({ name: user.company_name, logo_url: null });
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [user]);
 
   const handleQuickSubmit = async (id: number, isResubmit = false) => {
     setActionFeedback(null);
@@ -324,6 +358,14 @@ export default function PortalDashboardPage() {
                         معاينة الإعلان العام &#8592;
                       </Link>
                     )}
+
+                  <button
+                    type="button"
+                    onClick={() => setPosterProperty(prop)}
+                    className="cursor-pointer rounded-full border border-[#CEB38F] bg-[#FAF7F2] px-4 py-2 text-xs font-bold text-[#403E3D] transition hover:bg-[#9F7753] hover:text-white"
+                  >
+                    تحميل بوستر للنشر
+                  </button>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2.5">
@@ -365,6 +407,12 @@ export default function PortalDashboardPage() {
           actionHref="/portal/properties/new"
         />
       )}
+
+      <PropertyPosterModal
+        property={posterProperty}
+        company={companyInfo}
+        onClose={() => setPosterProperty(null)}
+      />
     </div>
   );
 }

@@ -154,4 +154,12 @@ Full schema, API endpoint, quota, and Artisan command documentation is maintaine
 - **Agency Storefronts (`v2.1`)**: Public directory (`GET /api/v1/companies`, `/companies`), branded agency storefronts (`GET /api/v1/companies/{slug}`, `/companies/[slug]`), and agency branding dashboard (`/dashboard/company`, `/api/v1/my-company`).
 - **Admin Control Room (`v2.2`)**: Protected `/api/v1/admin/*` endpoints (`overview`, `properties`, `moderate`, `users`, `companies`, `areas`, `reports`, `buyer-requests`, `site-settings`, `audit-logs`, `export/{type}`), public lead/click tracking (`POST /api/v1/track/click`, `POST /api/v1/properties/{id}/report`, `POST /api/v1/buyer-requests`, `GET /api/v1/site-config`), `TrackUserActivity` middleware, company property quotas, and `php artisan residenza:make-admin {email}`.
 
+---
+
+## 8. Interactive Sohag Luxury Map (`v2.3`)
+
+- **Backend Coordinates & Map Pins**: Optional `latitude` / `longitude` (`decimal(10, 7)`) on `properties`, validated in `StorePropertyRequest` / `UpdatePropertyRequest` / `AdminUpdatePropertyRequest`, and exposed via cached `GET /api/v1/properties/map-pins` (`60s` TTL with automatic cache invalidation on property/image updates).
+- **Frontend `SohagLuxuryMap`**: Dynamic (`ssr: false`) Leaflet + CartoDB Positron map with warm ivory/sepia styling, custom RTL popups, **Picker Mode** in `PropertyForm` (`/portal/properties/new`, `/portal/properties/[id]/edit`), conditional read-only map + Google Maps navigation on `/properties/[slug]`, and **Showcase Mode** on the Homepage (`/`).
+- **Automated Verification**: `php artisan test` (`59 passed, 529 assertions`), `npx tsc --noEmit` (`0 errors`), and `npm run build` (`20/20` routes).
+
 

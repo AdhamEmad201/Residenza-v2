@@ -20,7 +20,7 @@ class PropertyMediaService
 {
     public const MAX_IMAGES_PER_PROPERTY = 15;
     public const MAX_DOCUMENTS_PER_PROPERTY = 5;
-    public const MAX_IMAGE_SIZE_BYTES = 5242880; // 5 MB
+    public const MAX_IMAGE_SIZE_BYTES = 10485760; // 10 MB
     public const MAX_DOCUMENT_SIZE_BYTES = 10485760; // 10 MB
 
     private const ALLOWED_IMAGE_MIMES = [
@@ -61,14 +61,14 @@ class PropertyMediaService
             $size = (int) $file->getSize();
             if ($size <= 0 || $size > self::MAX_IMAGE_SIZE_BYTES) {
                 throw ValidationException::withMessages([
-                    "images.{$index}" => ['حجم الصورة يجب ألا يتجاوز 5 ميجابايت.'],
+                    "images.{$index}" => ['حجم الصورة يجب ألا يتجاوز 10 ميجابايت.'],
                 ]);
             }
 
             $dimensions = @getimagesize($file->getRealPath());
-            if ($dimensions === false || $dimensions[0] < 300 || $dimensions[1] < 300 || $dimensions[0] > 6000 || $dimensions[1] > 6000) {
+            if ($dimensions === false || $dimensions[0] < 100 || $dimensions[1] < 100 || $dimensions[0] > 8000 || $dimensions[1] > 8000) {
                 throw ValidationException::withMessages([
-                    "images.{$index}" => ['أبعاد الصورة يجب أن تكون بين 300×300 و 6000×6000 بكسل.'],
+                    "images.{$index}" => ['أبعاد الصورة غير صالحة (يجب أن تكون بين 100×100 و 8000×8000 بكسل).'],
                 ]);
             }
 

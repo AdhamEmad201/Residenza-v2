@@ -63,6 +63,8 @@ class StorePropertyRequest extends FormRequest
             'longitude' => ['nullable', 'numeric', 'between:-180,180'],
             'contact_phone' => ['nullable', 'string', 'regex:/^01[0125][0-9]{8}$/'],
             'contact_whatsapp' => ['nullable', 'string', 'regex:/^01[0125][0-9]{8}$/'],
+            'images' => ['nullable', 'array', 'max:15'],
+            'images.*' => ['file', 'image', 'mimes:jpeg,png,jpg,webp', 'max:10240'],
         ];
     }
 

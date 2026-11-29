@@ -16,17 +16,9 @@ export interface PropertyCardProps {
   property: PublicProperty;
 }
 
-const CURATED_FALLBACK_IMAGES = [
-  'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80',
-  'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=800&q=80',
-  'https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?auto=format&fit=crop&w=800&q=80',
-  'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=800&q=80',
-];
-
-function resolveImageUrl(
-  image?: { url?: string; file_path?: string } | null,
-  propertyId = 1
-): string {
+const resolveImageUrl = (
+  image?: { url?: string; file_path?: string } | null
+): string | null => {
   if (image?.url) {
     return image.url.startsWith('http')
       ? image.url
@@ -35,8 +27,8 @@ function resolveImageUrl(
   if (image?.file_path) {
     return `${BACKEND_URL}/storage/${image.file_path.replace(/^\/+/, '')}`;
   }
-  return CURATED_FALLBACK_IMAGES[Math.abs(propertyId) % CURATED_FALLBACK_IMAGES.length];
-}
+  return null;
+};
 
 function resolveCompanyLogoUrl(company?: {
   logo_url?: string | null;
@@ -83,7 +75,7 @@ export function PropertyCard({ property }: PropertyCardProps) {
 
   const primaryImage =
     property.images?.find((img) => img.is_primary) || property.images?.[0] || null;
-  const coverUrl = resolveImageUrl(primaryImage, property.id);
+  const coverUrl = resolveImageUrl(primaryImage);
   const companyLogoUrl = resolveCompanyLogoUrl(property.company);
 
   const isDualPrice =
@@ -108,14 +100,34 @@ export function PropertyCard({ property }: PropertyCardProps) {
         href={`/properties/${property.slug}`}
         className="bg-nile-luxury relative block aspect-4/3 w-full overflow-hidden rounded-2xl"
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={coverUrl}
-          alt={property.title_ar}
-          loading="lazy"
-          decoding="async"
-          className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-        />
+        {coverUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={coverUrl}
+            alt={property.title_ar}
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+          />
+        ) : (
+          <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-[#F3EAD8] to-[#E9DBC2] text-[#7D7772]">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              className="h-10 w-10 text-[#9F7753]"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"
+              />
+            </svg>
+            <span className="text-xs font-bold text-[#5C5855]">لا توجد صور مرفوعة</span>
+          </div>
+        )}
 
         {/* Warm Bottom Scrim for Contrast */}
         <div className="bg-card-scrim pointer-events-none absolute inset-0" />

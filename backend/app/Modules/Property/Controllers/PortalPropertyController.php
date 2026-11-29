@@ -7,6 +7,7 @@ namespace App\Modules\Property\Controllers;
 use App\Enums\AvailabilityStatus;
 use App\Enums\ModerationStatus;
 use App\Http\Controllers\Controller;
+use App\Modules\Media\Services\PropertyMediaService;
 use App\Modules\Property\Models\Property;
 use App\Modules\Property\Requests\StorePropertyRequest;
 use App\Modules\Property\Requests\UpdateAvailabilityRequest;
@@ -22,6 +23,10 @@ use Symfony\Component\HttpFoundation\Response;
 
 class PortalPropertyController extends Controller
 {
+    public function __construct(
+        private readonly PropertyMediaService $mediaService
+    ) {}
+
     public function index(Request $request): JsonResponse
     {
         $query = Property::query()
@@ -60,8 +65,9 @@ class PortalPropertyController extends Controller
     {
         $user = $request->user();
         $data = $request->validated();
-        $shouldSubmit = (bool) ($data['submit'] ?? true);
-        unset($data['submit']);
+        $shouldSubmit = filter_var($data['submit'] ?? true, FILTER_VALIDATE_BOOLEAN);
+        $uploadedImages = $request->file('images', []);
+        unset($data['submit'], $data['images']);
 
         $company = $user->company()->first();
         if ($company) {
@@ -97,6 +103,10 @@ class PortalPropertyController extends Controller
             ? Property::submitNew($data, $user)
             : Property::createDraft($data, $user);
 
+        if (is_array($uploadedImages) && count($uploadedImages) > 0) {
+            $this->mediaService->uploadImages($property, $uploadedImages);
+        }
+
         $property->load(['category', 'location', 'images', 'documents', 'moderationLogs']);
 
         return ApiResponse::success(
@@ -124,6 +134,8 @@ class PortalPropertyController extends Controller
 
         $user = $request->user();
         $data = $request->validated();
+        $uploadedImages = $request->file('images', []);
+        unset($data['images']);
         $company = $user->company()->first();
         if ($company) {
             if (! $user->isAdmin()) {
@@ -151,6 +163,17 @@ class PortalPropertyController extends Controller
         }
 
         $updated = $property->updateByOwner($data, $user);
+
+        if (is_array($uploadedImages) && count($uploadedImages) > 0) {
+            $this->mediaService->uploadImages($updated, $uploadedImages);
+            if ($updated->moderation_status === ModerationStatus::Approved) {
+                $updated->resetModerationForMediaEdit(
+                    $user,
+                    'إعادة للمراجعة تلقائياً بعد إضافة صور جديدة للعقار'
+                );
+            }
+        }
+
         $updated->load(['category', 'location', 'images', 'documents', 'moderationLogs']);
 
         return ApiResponse::success(

@@ -31,5 +31,14 @@ class AdminUserSeeder extends Seeder
                 'status' => UserStatus::Active,
             ]
         );
+
+        $ownerAccount = User::query()->where('email', 'adhammemadd201@gmail.com')->first();
+        if ($ownerAccount) {
+            $ownerAccount->role = UserRole::Admin;
+            $ownerAccount->account_type = AccountType::Admin;
+            $ownerAccount->status = UserStatus::Active;
+            $ownerAccount->is_active = true;
+            $ownerAccount->save();
+        }
     }
 }

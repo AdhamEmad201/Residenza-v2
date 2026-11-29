@@ -1,8 +1,8 @@
 # RESIDENZA — PROJECT STATE
 
 > **Document Role**: Live tracker of project phase, Foundation Quality Gate verification, completed milestones, pending tasks, and documented assumptions.  
-> **Current Stage**: RESIDENZA `v2.2` COMPLETE — `FND-01`–`FND-04`, `DOM-01`, `DOM-02`, `UI-01`, `UI-02`, `v2.1` (Agency Storefronts & Companies Directory), `v2.2` (Admin Control Room & Business Analytics) — **`ALL PHASES APPROVED & COMPLETE`** (Date: 2026-11-22)  
-> **Last Updated**: 2026-11-22  
+> **Current Stage**: RESIDENZA `v2.3` COMPLETE — `FND-01`–`FND-04`, `DOM-01`, `DOM-02`, `UI-01`, `UI-02`, `v2.1` (Agency Storefronts & Companies Directory), `v2.2` (Admin Control Room & Business Analytics), `v2.3` (Interactive Sohag Luxury Map & Contact Updates) — **`ALL PHASES APPROVED & COMPLETE`** (Date: 2026-11-29)  
+> **Last Updated**: 2026-11-29  
 
 ---
 
@@ -141,5 +141,11 @@ Per Architectural Quality Gate rules, no item is marked complete without live ex
   - [x] `/admin/leads-reports` — Buyer requests routing to companies + visitor property reports resolution.
   - [x] `/admin/settings` — Dynamic Sohag areas manager, announcement bar & hero banner editor (blocking SVG uploads), and paginated Admin Audit Log table.
 - [x] **Artisan Command & Verification**: Added `php artisan residenza:make-admin {email}`; verified `57 passed (497 assertions)` in PHPUnit, `0 errors` in `tsc --noEmit`, and `3/3 PASS` in `verify-foundation.mjs`.
+
+### 4.3 v2.3 — Interactive Sohag Luxury Map & Contact Updates (Completed 2026-11-29)
+- [x] **Optional Property Coordinates & Map-Pins API (Backend)**: Added nullable `latitude` & `longitude` (`decimal(10, 7)`) to `properties`, updated `Property` model/requests/resources, and added cached `GET /api/v1/properties/map-pins` (`60s` TTL, auto-invalidated on property/image save/delete/restore).
+- [x] **SohagLuxuryMap Component (Frontend)**: Built SSR-safe (`ssr: false`) Leaflet + CartoDB Positron map with warm ivory/sepia styling, charcoal/bronze pulse pins, Arabic RTL popups, **Picker Mode** (quick-jump pills + click/drag + clear), and **Showcase Mode** (live map-pins + area filter).
+- [x] **UI Touchpoints & Contact Updates**: Wired into `PropertyForm` (collapsible optional picker), `/properties/[slug]` (conditional map + Google Maps navigation button), Homepage (`/` `"استكشف خريطة عقارات سوهاج"`), and updated `/contact` details (online-only, 24/7, `residenzarealestate@gmail.com`, `+201557377655`).
+- [x] **Verification**: Verified `59 passed (529 assertions)` in PHPUnit, `0 errors` in `npx tsc --noEmit`, and clean `npm run build` (`20/20` routes).
 
 - **Total Authorized Files in FND-04**: Exactly 19 files. Zero files outside this boundary were touched.
