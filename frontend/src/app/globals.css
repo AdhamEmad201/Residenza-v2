@@ -154,9 +154,9 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* RESIDENZA Luxury Map (Leaflet + CartoDB Positron Warm Ivory Theme) */
+/* RESIDENZA Luxury Map (Leaflet + Warm Ivory Theme) */
 .residenza-map-container .leaflet-tile-pane {
-  filter: sepia(14%) saturate(85%) brightness(101%) contrast(98%);
+  filter: sepia(22%) saturate(65%) brightness(102%) contrast(95%);
 }
 
 .residenza-map-container .leaflet-control-attribution {
