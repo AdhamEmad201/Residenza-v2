@@ -8,8 +8,8 @@ import L from 'leaflet';
 import {
   MapContainer,
   Marker,
-  Popup,
   TileLayer,
+  ZoomControl,
   useMap,
   useMapEvents,
 } from 'react-leaflet';
@@ -48,37 +48,47 @@ function escapeHtml(value: string): string {
     .replaceAll("'", '&#39;');
 }
 
-function createLuxuryPinIcon(label: string, variant: 'charcoal' | 'bronze' = 'charcoal'): L.DivIcon {
-  const bg = variant === 'bronze' ? '#9F7753' : '#403E3D';
+function createLuxuryPinIcon(
+  label: string,
+  options: { isActive?: boolean; variant?: 'charcoal' | 'bronze' } = {}
+): L.DivIcon {
+  const isActive = Boolean(options.isActive);
+  const bg = isActive || options.variant === 'bronze' ? '#9F7753' : '#403E3D';
+  const textColor = isActive ? '#FFFFFF' : '#FAF7F2';
+  const borderColor = isActive ? '#FAF7F2' : '#CEB38F';
+  const scale = isActive ? 'scale(1.1)' : 'scale(1)';
+  const shadow = isActive
+    ? '0 0 0 4px rgba(159, 119, 83, 0.25), 0 8px 20px rgba(64, 62, 61, 0.28)'
+    : '0 4px 12px rgba(19, 30, 38, 0.22)';
   const safeLabel = escapeHtml(label);
 
   return L.divIcon({
     className: 'residenza-div-icon',
     html: `
-      <div class="residenza-pin-pill" style="
+      <div style="
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 4px;
-        padding: 5px 11px;
+        padding: 6px 12px;
         border-radius: 9999px;
         background: ${bg};
-        color: #FAF7F2;
-        border: 1.5px solid #CEB38F;
+        color: ${textColor};
+        border: 1px solid ${borderColor};
+        box-shadow: ${shadow};
         font-family: var(--font-cairo), system-ui, sans-serif;
         font-size: 12px;
-        font-weight: 700;
+        font-weight: 800;
+        line-height: 1;
         white-space: nowrap;
-        transform: translate(-50%, -100%);
+        transform: translate(-50%, -100%) ${scale};
+        transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
         cursor: pointer;
       ">
-        <span style="width:6px;height:6px;border-radius:9999px;background:#CEB38F;display:inline-block;"></span>
         <span>${safeLabel}</span>
       </div>
     `,
     iconSize: [0, 0],
     iconAnchor: [0, 0],
-    popupAnchor: [0, -34],
   });
 }
 
@@ -113,6 +123,16 @@ function PickerClickHandler({
   return null;
 }
 
+function ShowcaseEmptyClickHandler({ onClear }: { onClear: () => void }) {
+  useMapEvents({
+    click() {
+      onClear();
+    },
+  });
+
+  return null;
+}
+
 export default function SohagLuxuryMapClient({
   mode,
   latitude = null,
@@ -136,6 +156,7 @@ export default function SohagLuxuryMapClient({
   const [pins, setPins] = useState<PropertyMapPin[]>(initialPins ?? []);
   const [loadingPins, setLoadingPins] = useState<boolean>(mode === 'showcase' && !initialPins);
   const [selectedAreaId, setSelectedAreaId] = useState<number | 'all'>('all');
+  const [selectedProperty, setSelectedProperty] = useState<PropertyMapPin | null>(null);
 
   useEffect(() => {
     if (mode !== 'showcase') return;
@@ -190,18 +211,22 @@ export default function SohagLuxuryMapClient({
   const resolvedHeight = heightClassName ?? (mode === 'picker' ? 'h-[360px]' : 'h-[480px]');
 
   const isInteractivePicker = mode === 'picker' && !readOnly && Boolean(onChange);
-  const pickerIcon = useMemo(() => createLuxuryPinIcon(pinLabel, 'bronze'), [pinLabel]);
+  const pickerIcon = useMemo(
+    () => createLuxuryPinIcon(pinLabel, { isActive: true, variant: 'bronze' }),
+    [pinLabel]
+  );
 
   const handleQuickJump = (jumpId: string, lat: number, lng: number, zoom: number) => {
     setActiveJumpId(jumpId);
     setFlyTarget({ lat, lng, zoom, nonce: Date.now() });
   };
 
+  const selectedImageUrl = selectedProperty?.primary_image_url
+    ? resolveRuntimeUrl(selectedProperty.primary_image_url)
+    : null;
+
   return (
-    <div
-      dir="rtl"
-      className={`residenza-map-container space-y-3 ${className}`}
-    >
+    <div dir="rtl" className={`residenza-map-container space-y-3 ${className}`}>
       {isInteractivePicker && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#CEB38F]/40 bg-[#FAF7F2] px-3.5 py-2.5">
           <div className="flex flex-wrap items-center gap-2">
@@ -239,11 +264,12 @@ export default function SohagLuxuryMapClient({
 
       {mode === 'showcase' && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#CEB38F]/40 bg-[#FAF7F2] px-4 py-3">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-0.5 sm:flex-wrap">
             <button
               type="button"
               onClick={() => {
                 setSelectedAreaId('all');
+                setSelectedProperty(null);
                 setFlyTarget({
                   lat: SOHAG_CENTER[0],
                   lng: SOHAG_CENTER[1],
@@ -251,7 +277,7 @@ export default function SohagLuxuryMapClient({
                   nonce: Date.now(),
                 });
               }}
-              className={`rounded-full border px-3.5 py-1.5 text-xs font-bold transition ${
+              className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-bold transition ${
                 selectedAreaId === 'all'
                   ? 'border-[#CEB38F] bg-[#403E3D] text-[#FAF7F2]'
                   : 'border-[#CEB38F]/50 bg-white text-[#403E3D] hover:bg-[#F3EAD8]'
@@ -265,6 +291,7 @@ export default function SohagLuxuryMapClient({
                 type="button"
                 onClick={() => {
                   setSelectedAreaId(area.id);
+                  setSelectedProperty(null);
                   const firstInArea = pins.find((p) => p.area?.id === area.id);
                   if (firstInArea) {
                     setFlyTarget({
@@ -275,7 +302,7 @@ export default function SohagLuxuryMapClient({
                     });
                   }
                 }}
-                className={`rounded-full border px-3.5 py-1.5 text-xs font-bold transition ${
+                className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-bold transition ${
                   selectedAreaId === area.id
                     ? 'border-[#CEB38F] bg-[#9F7753] text-[#FAF7F2]'
                     : 'border-[#CEB38F]/50 bg-white text-[#403E3D] hover:bg-[#F3EAD8]'
@@ -292,10 +319,11 @@ export default function SohagLuxuryMapClient({
         </div>
       )}
 
-      <div className="relative overflow-hidden rounded-2xl border border-[#CEB38F]/50 bg-[#F3EAD8]/40 shadow-ambient">
+      <div className="relative overflow-hidden rounded-3xl border border-[#CEB38F]/40 bg-[#FAF7F2] shadow-ambient">
         <MapContainer
           center={initialCenter}
           zoom={initialZoom}
+          zoomControl={false}
           scrollWheelZoom={mode === 'showcase'}
           className={`z-0 w-full ${resolvedHeight}`}
         >
@@ -303,13 +331,16 @@ export default function SohagLuxuryMapClient({
             attribution="Tiles &copy; Esri"
             url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}"
           />
+          <ZoomControl position="bottomleft" />
 
           <MapViewportController target={flyTarget} />
 
           {isInteractivePicker && onChange && (
-            <PickerClickHandler
-              onSelect={(lat, lng) => onChange(lat, lng)}
-            />
+            <PickerClickHandler onSelect={(lat, lng) => onChange(lat, lng)} />
+          )}
+
+          {mode === 'showcase' && (
+            <ShowcaseEmptyClickHandler onClear={() => setSelectedProperty(null)} />
           )}
 
           {mode === 'picker' && pickerPosition && (
@@ -330,74 +361,99 @@ export default function SohagLuxuryMapClient({
 
           {mode === 'showcase' &&
             filteredPins.map((pin) => {
+              const isSelected = selectedProperty?.id === pin.id;
               const priceLabel = formatCompactPinPrice(pin.price_egp, pin.transaction_type);
-              const icon = createLuxuryPinIcon(
-                priceLabel,
-                pin.transaction_type === 'rent' ? 'bronze' : 'charcoal'
-              );
-              const imageUrl = pin.primary_image_url
-                ? resolveRuntimeUrl(pin.primary_image_url)
-                : null;
+              const icon = createLuxuryPinIcon(priceLabel, {
+                isActive: isSelected,
+                variant: 'charcoal',
+              });
 
               return (
                 <Marker
                   key={pin.id}
                   position={[pin.latitude, pin.longitude]}
                   icon={icon}
-                >
-                  <Popup className="residenza-luxury-popup" closeButton>
-                    <div dir="rtl" className="overflow-hidden rounded-2xl bg-white text-start shadow-ambient">
-                      <div className="relative h-32 w-full bg-[#F3EAD8]">
-                        {imageUrl ? (
-                          <img
-                            src={imageUrl}
-                            alt={pin.title_ar}
-                            className="h-full w-full object-cover"
-                          />
-                        ) : (
-                          <div className="flex h-full w-full items-center justify-center text-xs font-semibold text-[#7D7772]">
-                            ريزيدنزا العقارية
-                          </div>
-                        )}
-                        {pin.category?.name_ar && (
-                          <span className="absolute end-2.5 top-2.5 rounded-full border border-[#CEB38F]/60 bg-[#403E3D]/90 px-2.5 py-0.5 text-[11px] font-bold text-[#FAF7F2]">
-                            {pin.category.name_ar}
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="space-y-2 p-3.5">
-                        <h4 className="line-clamp-1 text-sm font-bold text-[#403E3D]">
-                          {pin.title_ar}
-                        </h4>
-
-                        {pin.area?.name_ar && (
-                          <p className="text-xs font-medium text-[#5C5855]">
-                            {pin.area.name_ar}
-                          </p>
-                        )}
-
-                        <div className="flex items-center justify-between gap-2 pt-1">
-                          <span className="tabular-nums-west text-sm font-extrabold text-[#9F7753]">
-                            {pin.price_egp !== null
-                              ? formatPriceEgp(pin.price_egp)
-                              : 'السعر عند التواصل'}
-                          </span>
-
-                          <Link
-                            href={`/properties/${pin.slug}`}
-                            className="inline-flex items-center gap-1 rounded-lg bg-[#403E3D] px-2.5 py-1.5 text-[11px] font-bold text-[#FAF7F2] transition hover:bg-[#9F7753]"
-                          >
-                            عرض التفاصيل ←
-                          </Link>
-                        </div>
-                      </div>
-                    </div>
-                  </Popup>
-                </Marker>
+                  zIndexOffset={isSelected ? 500 : 0}
+                  eventHandlers={{
+                    click() {
+                      setSelectedProperty(pin);
+                      setFlyTarget({
+                        lat: pin.latitude,
+                        lng: pin.longitude,
+                        zoom: 13,
+                        nonce: Date.now(),
+                      });
+                    },
+                  }}
+                />
               );
             })}
         </MapContainer>
+
+        {/* Sleek Floating Horizontal Preview Card (Zero Leaflet Popup) */}
+        {mode === 'showcase' && selectedProperty && (
+          <div className="absolute inset-x-4 bottom-4 z-[1000] rounded-2xl border border-[#CEB38F]/30 bg-white/95 p-3 shadow-ambient-lg backdrop-blur-md transition-all duration-200 sm:inset-x-auto sm:start-4 sm:w-[400px]">
+            <div className="flex items-center gap-3">
+              {/* Thumbnail */}
+              <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-[#F3EAD8]">
+                {selectedImageUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={selectedImageUrl}
+                    alt={selectedProperty.title_ar}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center text-[10px] font-bold text-[#9F7753]">
+                    ريزيدنزا
+                  </div>
+                )}
+
+                {selectedProperty.category?.name_ar && (
+                  <span className="absolute start-1.5 top-1.5 rounded-full bg-[#403E3D]/90 px-2 py-0.5 text-[10px] font-bold text-[#FAF7F2]">
+                    {selectedProperty.category.name_ar}
+                  </span>
+                )}
+              </div>
+
+              {/* Compact Details Stack */}
+              <div className="min-w-0 flex-1 space-y-1">
+                <div className="flex items-start justify-between gap-2">
+                  <h4 className="line-clamp-1 text-sm font-extrabold text-[#403E3D]">
+                    {selectedProperty.title_ar}
+                  </h4>
+                  <button
+                    type="button"
+                    aria-label="إغلاق المعاينة"
+                    onClick={() => setSelectedProperty(null)}
+                    className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#FAF7F2] text-xs font-bold text-[#5C5855] transition hover:bg-[#403E3D] hover:text-white"
+                  >
+                    ×
+                  </button>
+                </div>
+
+                <p className="line-clamp-1 text-xs text-[#5C5855]">
+                  {selectedProperty.area?.name_ar || 'محافظة سوهاج'}
+                </p>
+
+                <div className="flex items-center justify-between gap-2 pt-1.5">
+                  <span className="tabular-nums-west text-sm font-black text-[#9F7753]">
+                    {selectedProperty.price_egp !== null
+                      ? formatPriceEgp(selectedProperty.price_egp)
+                      : 'السعر عند التواصل'}
+                  </span>
+
+                  <Link
+                    href={`/properties/${selectedProperty.slug}`}
+                    className="shrink-0 rounded-full bg-[#403E3D] px-3.5 py-1.5 text-xs font-bold !text-[#FAF7F2] transition hover:bg-[#9F7753]"
+                  >
+                    التفاصيل ←
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
 
         {mode === 'showcase' && !loadingPins && filteredPins.length === 0 && (
           <div className="pointer-events-none absolute inset-0 z-[400] flex items-center justify-center bg-[#FAF7F2]/75 p-6 text-center backdrop-blur-[2px]">
