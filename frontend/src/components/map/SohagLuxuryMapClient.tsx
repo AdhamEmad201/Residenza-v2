@@ -10,6 +10,7 @@ import Map, {
   type MapLayerMouseEvent,
   type MapRef,
 } from 'react-map-gl/maplibre';
+import type { StyleSpecification } from 'maplibre-gl';
 import { getPublicMapPins } from '@/lib/api/public';
 import { resolveRuntimeUrl } from '@/lib/api/client';
 import { formatPriceEgp } from '@/lib/utils/format';
@@ -21,10 +22,76 @@ import {
   type SohagLuxuryMapProps,
 } from './SohagLuxuryMap';
 
-const MAP_STYLES = {
-  light: 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json',
-  dark: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
-} as const;
+const LIGHT_MAP_STYLE: StyleSpecification = {
+  version: 8,
+  sources: {
+    'esri-light-base': {
+      type: 'raster',
+      tiles: [
+        'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+      ],
+      tileSize: 256,
+      attribution: 'Tiles &copy; Esri',
+    },
+    'esri-light-ref': {
+      type: 'raster',
+      tiles: [
+        'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
+      ],
+      tileSize: 256,
+    },
+  },
+  layers: [
+    {
+      id: 'esri-light-base-layer',
+      type: 'raster',
+      source: 'esri-light-base',
+      paint: {
+        'raster-contrast': 0.04,
+        'raster-brightness-min': 0.03,
+      },
+    },
+    {
+      id: 'esri-light-ref-layer',
+      type: 'raster',
+      source: 'esri-light-ref',
+      paint: {
+        'raster-opacity': 0.85,
+      },
+    },
+  ],
+};
+
+const DARK_MAP_STYLE: StyleSpecification = {
+  version: 8,
+  sources: {
+    'esri-street-dark': {
+      type: 'raster',
+      tiles: [
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+      ],
+      tileSize: 256,
+      attribution: 'Tiles &copy; Esri',
+    },
+  },
+  layers: [
+    {
+      id: 'esri-street-dark-layer',
+      type: 'raster',
+      source: 'esri-street-dark',
+      paint: {
+        'raster-saturation': -0.82,
+        'raster-brightness-max': 0.36,
+        'raster-contrast': 0.35,
+      },
+    },
+  ],
+};
+
+const MAP_STYLES: Record<'light' | 'dark', StyleSpecification> = {
+  light: LIGHT_MAP_STYLE,
+  dark: DARK_MAP_STYLE,
+};
 
 function formatCompactPinPrice(price: number | null, txType: string): string {
   if (price === null || Number.isNaN(price) || price <= 0) {
@@ -123,23 +190,48 @@ export default function SohagLuxuryMapClient({
     });
   }, []);
 
-  const hideClutteredPoiLayers = useCallback(() => {
-    const map = mapRef.current?.getMap();
-    if (!map) return;
-    const style = map.getStyle();
-    if (!style?.layers) return;
+  const fitPinsBounds = useCallback((pinsToFit: PropertyMapPin[]) => {
+    const map = mapRef.current;
+    if (!map || pinsToFit.length === 0) return;
 
-    for (const layer of style.layers) {
-      const id = layer.id.toLowerCase();
-      if (id.includes('poi')) {
-        try {
-          map.setLayoutProperty(layer.id, 'visibility', 'none');
-        } catch {
-          // Ignore locked/non-layout layers
-        }
-      }
+    if (pinsToFit.length === 1) {
+      map.flyTo({
+        center: [pinsToFit[0].longitude, pinsToFit[0].latitude],
+        zoom: 13.5,
+        duration: 750,
+      });
+      return;
     }
+
+    let minLng = pinsToFit[0].longitude;
+    let maxLng = pinsToFit[0].longitude;
+    let minLat = pinsToFit[0].latitude;
+    let maxLat = pinsToFit[0].latitude;
+
+    for (const pin of pinsToFit) {
+      if (pin.longitude < minLng) minLng = pin.longitude;
+      if (pin.longitude > maxLng) maxLng = pin.longitude;
+      if (pin.latitude < minLat) minLat = pin.latitude;
+      if (pin.latitude > maxLat) maxLat = pin.latitude;
+    }
+
+    map.fitBounds(
+      [
+        [minLng, minLat],
+        [maxLng, maxLat],
+      ],
+      {
+        padding: { top: 64, bottom: 96, left: 48, right: 48 },
+        maxZoom: 14,
+        duration: 750,
+      }
+    );
   }, []);
+
+  useEffect(() => {
+    if (mode !== 'showcase' || filteredPins.length === 0) return;
+    fitPinsBounds(filteredPins);
+  }, [mode, filteredPins, fitPinsBounds]);
 
   const handleMapClick = (event: MapLayerMouseEvent) => {
     if (isInteractivePicker && onChange) {
@@ -256,8 +348,11 @@ export default function SohagLuxuryMapClient({
           }}
           mapStyle={MAP_STYLES[mapTheme]}
           scrollZoom={mode === 'showcase'}
-          onLoad={hideClutteredPoiLayers}
-          onStyleData={hideClutteredPoiLayers}
+          onLoad={() => {
+            if (mode === 'showcase' && filteredPins.length > 0) {
+              fitPinsBounds(filteredPins);
+            }
+          }}
           onClick={handleMapClick}
           style={{ width: '100%', height: '100%' }}
         >
