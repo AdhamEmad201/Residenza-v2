@@ -72,7 +72,7 @@ export function Header() {
           {/* Official RESIDENZA Brand SVG Identity */}
           <Link
             href="/"
-            className="group flex items-center gap-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9F7753]"
+            className="group flex shrink-0 items-center gap-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9F7753]"
           >
             <Image
               src="/images/residenza-logo.svg"
@@ -87,7 +87,7 @@ export function Header() {
           {/* Floating Pill Navigation */}
           <nav
             aria-label="القائمة الرئيسية"
-            className="hidden items-center gap-1 rounded-full bg-[#F3EAD8]/90 p-1.5 lg:flex"
+            className="hidden items-center gap-0.5 rounded-full bg-[#F3EAD8]/90 p-1.5 lg:flex xl:gap-1"
           >
             {NAV_ITEMS.map((item) => {
               const isActive =
@@ -98,7 +98,7 @@ export function Header() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`rounded-full px-4 py-2 text-xs font-bold transition-all duration-200 ${
+                  className={`whitespace-nowrap rounded-full px-2.5 py-2 text-xs font-bold transition-all duration-200 xl:px-3.5 ${
                     isActive
                       ? 'bg-[#403E3D] text-white shadow-xs'
                       : 'text-[#5C5855] hover:bg-white/75 hover:text-[#403E3D]'
@@ -111,12 +111,14 @@ export function Header() {
           </nav>
 
           {/* Desktop Auth Pill Actions */}
-          <div className="hidden items-center gap-3 lg:flex">
+          <div className="hidden shrink-0 items-center gap-2 lg:flex">
             {!isLoading && isAuthenticated && user ? (
-              <div className="flex items-center gap-3">
-                <div className="rounded-full bg-[#F3EAD8] px-4 py-1.5 text-start">
-                  <p className="text-xs font-bold text-[#403E3D]">{user.name}</p>
-                  <p className="text-[10px] font-semibold text-[#8A6346]">
+              <div className="flex items-center gap-2">
+                <div className="hidden rounded-full bg-[#F3EAD8] px-3.5 py-1.5 text-start 2xl:block">
+                  <p className="max-w-[120px] truncate whitespace-nowrap text-xs font-bold text-[#403E3D]">
+                    {user.name}
+                  </p>
+                  <p className="whitespace-nowrap text-[10px] font-semibold text-[#8A6346]">
                     {ACCOUNT_TYPE_LABELS[user.account_type] || 'عضو مسجل'}
                   </p>
                 </div>
@@ -124,7 +126,7 @@ export function Header() {
                 {user.role === 'admin' && (
                   <Link
                     href="/admin"
-                    className="rounded-full bg-[#F3EAD8] px-4 py-2.5 text-xs font-bold text-[#8A6346] transition-all hover:bg-[#9F7753] hover:text-white"
+                    className="whitespace-nowrap rounded-full bg-[#F3EAD8] px-3.5 py-2 text-xs font-bold text-[#8A6346] transition-all hover:bg-[#9F7753] hover:text-white"
                   >
                     لوحة الإدارة
                   </Link>
@@ -132,7 +134,7 @@ export function Header() {
 
                 <Link
                   href="/portal"
-                  className="rounded-full bg-[#403E3D] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition-all hover:bg-[#2F2D2C] active:scale-[0.98]"
+                  className="whitespace-nowrap rounded-full bg-[#403E3D] px-4 py-2 text-xs font-bold text-white shadow-sm transition-all hover:bg-[#2F2D2C] active:scale-[0.98]"
                 >
                   بوابة حسابي
                 </Link>
@@ -141,22 +143,22 @@ export function Header() {
                   type="button"
                   onClick={handleLogout}
                   disabled={isLoggingOut}
-                  className="cursor-pointer rounded-full px-3 py-2 text-xs font-bold text-[#7D7772] transition hover:bg-red-50 hover:text-red-700 disabled:opacity-50"
+                  className="cursor-pointer whitespace-nowrap rounded-full px-2.5 py-2 text-xs font-bold text-[#7D7772] transition hover:bg-red-50 hover:text-red-700 disabled:opacity-50"
                 >
                   {isLoggingOut ? 'جارٍ الخروج...' : 'خروج'}
                 </button>
               </div>
             ) : (
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-2">
                 <Link
                   href="/login"
-                  className="rounded-full px-4 py-2.5 text-xs font-bold text-[#403E3D] transition-all hover:bg-[#F3EAD8]"
+                  className="whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-bold text-[#403E3D] transition-all hover:bg-[#F3EAD8]"
                 >
                   تسجيل الدخول
                 </Link>
                 <Link
                   href="/register"
-                  className="rounded-full bg-[#9F7753] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition-all duration-300 hover:bg-[#8A6346] hover:shadow-md active:scale-[0.98]"
+                  className="whitespace-nowrap rounded-full bg-[#9F7753] px-4 py-2 text-xs font-bold text-white shadow-sm transition-all duration-300 hover:bg-[#8A6346] hover:shadow-md active:scale-[0.98]"
                 >
                   أضف عقارك
                 </Link>
