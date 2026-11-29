@@ -33,6 +33,17 @@ class PropertyImage extends Model
         ];
     }
 
+    protected static function booted(): void
+    {
+        static::saved(function () {
+            Property::flushMapPinsCache();
+        });
+
+        static::deleted(function () {
+            Property::flushMapPinsCache();
+        });
+    }
+
     public function property(): BelongsTo
     {
         return $this->belongsTo(Property::class, 'property_id');

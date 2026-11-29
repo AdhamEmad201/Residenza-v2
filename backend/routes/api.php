@@ -68,6 +68,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/categories', [TaxonomyController::class, 'categories']);
         Route::get('/locations', [TaxonomyController::class, 'locations']);
         Route::get('/properties', [PublicPropertyController::class, 'index']);
+        Route::get('/properties/map-pins', [PublicPropertyController::class, 'mapPins']);
         Route::get('/properties/{slug}', [PublicPropertyController::class, 'show']);
         Route::get('/companies', [CompanyController::class, 'index']);
         Route::get('/companies/{slug}', [CompanyController::class, 'show']);

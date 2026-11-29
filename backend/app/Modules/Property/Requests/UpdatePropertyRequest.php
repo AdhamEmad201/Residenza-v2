@@ -59,6 +59,8 @@ class UpdatePropertyRequest extends FormRequest
             'has_water_meter' => ['sometimes', 'boolean'],
             'has_natural_gas' => ['sometimes', 'boolean'],
             'address_details_ar' => ['sometimes', 'string', 'min:5', 'max:300'],
+            'latitude' => ['sometimes', 'nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['sometimes', 'nullable', 'numeric', 'between:-180,180'],
             'contact_phone' => ['sometimes', 'string', 'regex:/^01[0125][0-9]{8}$/'],
             'contact_whatsapp' => ['sometimes', 'string', 'regex:/^01[0125][0-9]{8}$/'],
         ];

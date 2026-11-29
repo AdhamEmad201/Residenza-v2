@@ -16,10 +16,61 @@ use App\Support\ApiResponse;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class PublicPropertyController extends Controller
 {
+    public function mapPins(): JsonResponse
+    {
+        $pins = Cache::remember(Property::MAP_PINS_CACHE_KEY, 60, function (): array {
+            $properties = Property::query()
+                ->publicMarketplace()
+                ->whereNotNull('latitude')
+                ->whereNotNull('longitude')
+                ->with([
+                    'location:id,name_ar',
+                    'category:id,name_ar',
+                    'company:id,name,is_verified',
+                    'images',
+                ])
+                ->orderByDesc('is_featured')
+                ->orderByDesc('published_at')
+                ->orderByDesc('id')
+                ->get();
+
+            return $properties->map(function (Property $property): array {
+                $primaryImage = $property->images->firstWhere('is_primary', true)
+                    ?? $property->images->first();
+
+                return [
+                    'id' => $property->id,
+                    'slug' => $property->slug,
+                    'reference_code' => $property->reference_code,
+                    'title_ar' => $property->title_ar,
+                    'price_egp' => $property->price_egp !== null ? (float) $property->price_egp : null,
+                    'transaction_type' => $property->transaction_type?->value ?? $property->transaction_type,
+                    'latitude' => (float) $property->latitude,
+                    'longitude' => (float) $property->longitude,
+                    'area' => $property->location ? [
+                        'id' => $property->location->id,
+                        'name_ar' => $property->location->name_ar,
+                    ] : null,
+                    'category' => $property->category ? [
+                        'name_ar' => $property->category->name_ar,
+                    ] : null,
+                    'company' => $property->company ? [
+                        'name_ar' => $property->company->name,
+                        'is_verified' => (bool) $property->company->is_verified,
+                    ] : null,
+                    'primary_image_url' => $primaryImage?->url,
+                ];
+            })->values()->all();
+        });
+
+        return ApiResponse::success($pins, 'تم جلب نقاط الخريطة بنجاح');
+    }
+
     public function index(Request $request): JsonResponse
     {
         $query = Property::query()

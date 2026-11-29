@@ -34,6 +34,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
@@ -43,6 +44,13 @@ use LogicException;
 class Property extends Model
 {
     use HasFactory, SoftDeletes;
+
+    public const MAP_PINS_CACHE_KEY = 'properties:map-pins:v1';
+
+    public static function flushMapPinsCache(): void
+    {
+        Cache::forget(self::MAP_PINS_CACHE_KEY);
+    }
 
     public const MATERIAL_EDIT_FIELDS = [
         'category_id',
@@ -72,6 +80,8 @@ class Property extends Model
         'has_water_meter',
         'has_natural_gas',
         'address_details_ar',
+        'latitude',
+        'longitude',
         'contact_phone',
         'contact_whatsapp',
     ];
@@ -108,6 +118,8 @@ class Property extends Model
         'has_water_meter',
         'has_natural_gas',
         'address_details_ar',
+        'latitude',
+        'longitude',
         'contact_phone',
         'contact_whatsapp',
         'availability_status',
@@ -131,6 +143,8 @@ class Property extends Model
             'insurance_deposit_egp' => 'decimal:2',
             'area_sqm' => 'decimal:2',
             'street_width_meters' => 'decimal:2',
+            'latitude' => 'float',
+            'longitude' => 'float',
             'bedrooms' => 'integer',
             'bathrooms' => 'integer',
             'floor_level' => 'integer',
@@ -262,6 +276,18 @@ class Property extends Model
                     throw new InvalidArgumentException("building_year must be between 1800 and {$maxYear}.");
                 }
             }
+        });
+
+        static::saved(function () {
+            self::flushMapPinsCache();
+        });
+
+        static::deleted(function () {
+            self::flushMapPinsCache();
+        });
+
+        static::restored(function () {
+            self::flushMapPinsCache();
         });
     }
 

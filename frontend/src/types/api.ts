@@ -158,6 +158,8 @@ export interface Property {
   has_water_meter: boolean;
   has_natural_gas: boolean;
   address_details_ar: string;
+  latitude?: number | null;
+  longitude?: number | null;
   contact_phone: string;
   contact_whatsapp: string;
   moderation_status: ModerationStatus;
@@ -183,6 +185,29 @@ export interface PublicPropertyOwnerDisplay {
   name: string;
   account_type: AccountType;
   company_name?: string | null;
+}
+
+export interface PropertyMapPin {
+  id: number;
+  slug: string;
+  reference_code: string;
+  title_ar: string;
+  price_egp: number | null;
+  transaction_type: TransactionType;
+  latitude: number;
+  longitude: number;
+  area: {
+    id: number;
+    name_ar: string;
+  } | null;
+  category: {
+    name_ar: string;
+  } | null;
+  company: {
+    name_ar: string;
+    is_verified: boolean;
+  } | null;
+  primary_image_url: string | null;
 }
 
 export interface PublicProperty {
@@ -214,6 +239,8 @@ export interface PublicProperty {
   has_water_meter: boolean;
   has_natural_gas: boolean;
   address_details_ar: string;
+  latitude?: number | null;
+  longitude?: number | null;
   contact_phone: string;
   contact_whatsapp: string;
   availability_status: AvailabilityStatus;
@@ -265,6 +292,8 @@ export interface PortalProperty {
   has_water_meter: boolean;
   has_natural_gas: boolean;
   address_details_ar: string;
+  latitude?: number | null;
+  longitude?: number | null;
   contact_phone: string;
   contact_whatsapp: string;
   moderation_status: ModerationStatus;

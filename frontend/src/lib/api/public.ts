@@ -10,6 +10,7 @@ import type {
   Location,
   LocationType,
   PaymentMethod,
+  PropertyMapPin,
   PropertyReportItem,
   PropertyType,
   PublicProperty,
@@ -274,6 +275,15 @@ export async function getPublicSiteConfig(): Promise<SiteConfigData | null> {
     return res.data ?? null;
   } catch {
     return null;
+  }
+}
+
+export async function getPublicMapPins(): Promise<PropertyMapPin[]> {
+  try {
+    const res = await fetchPublicEndpoint<PropertyMapPin[]>('/properties/map-pins');
+    return res.data ?? [];
+  } catch {
+    return [];
   }
 }
 

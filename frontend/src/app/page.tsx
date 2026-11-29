@@ -12,6 +12,7 @@ import { BACKEND_URL } from '@/lib/api/client';
 import { PropertyCard } from '@/components/marketplace/PropertyCard';
 import { BuyerRequestBanner } from '@/components/marketplace/BuyerRequestModal';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { SohagLuxuryMap } from '@/components/map/SohagLuxuryMap';
 
 export const dynamic = 'force-dynamic';
 
@@ -395,6 +396,38 @@ export default async function HomePage() {
                 </Link>
               </div>
             )}
+          </div>
+        </Container>
+      </section>
+
+      {/* Interactive Luxury Sohag Real Estate Map Showcase */}
+      <section className="section-contain">
+        <Container>
+          <div className="rounded-3xl border border-[#CEB38F]/40 bg-white p-6 shadow-ambient sm:p-10">
+            <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+              <div>
+                <span className="inline-block rounded-full bg-[#F3EAD8] px-3.5 py-1 text-xs font-bold text-[#9F7753]">
+                  خريطة ريزيدنزا التفاعلية
+                </span>
+                <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-[#403E3D] sm:text-4xl">
+                  استكشف خريطة عقارات سوهاج
+                </h2>
+                <p className="mt-2 max-w-2xl text-sm text-[#5C5855]">
+                  تصفح العقارات والمشروعات المعتمدة مباشرة على خريطة محافظة سوهاج حسب المنطقة والسعر.
+                </p>
+              </div>
+
+              <Link
+                href="/properties"
+                className="rounded-full bg-[#403E3D] px-6 py-3 text-xs font-bold text-[#FAF7F2] shadow-sm transition hover:bg-[#9F7753]"
+              >
+                تصفح كل الإعلانات &#8592;
+              </Link>
+            </div>
+
+            <div className="mt-8">
+              <SohagLuxuryMap mode="showcase" heightClassName="h-[460px]" />
+            </div>
           </div>
         </Container>
       </section>

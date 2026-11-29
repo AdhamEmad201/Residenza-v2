@@ -14,6 +14,7 @@ import { formatAreaSqm, formatDateAr, formatPriceEgp } from '@/lib/utils/format'
 import { PropertyGallery } from '@/components/marketplace/PropertyGallery';
 import { PricingBreakdown } from '@/components/marketplace/PricingBreakdown';
 import { ContactCtaCard } from '@/components/marketplace/ContactCtaCard';
+import { SohagLuxuryMap } from '@/components/map/SohagLuxuryMap';
 
 export const dynamic = 'force-dynamic';
 
@@ -316,6 +317,46 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
                 {property.description_ar}
               </div>
             </section>
+
+            {/* Conditional Luxury Location Map Card */}
+            {property.latitude !== null &&
+              property.latitude !== undefined &&
+              property.longitude !== null &&
+              property.longitude !== undefined && (
+                <section className="rounded-3xl border border-[#CEB38F]/40 bg-white p-7 shadow-ambient">
+                  <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                      <span className="text-xs font-bold text-[#9F7753]">
+                        الموقع الجغرافي الدقيق
+                      </span>
+                      <h2 className="mt-1 text-xl font-bold text-[#403E3D]">
+                        الموقع على الخريطة
+                      </h2>
+                    </div>
+
+                    <a
+                      href={`https://www.google.com/maps/search/?api=1&query=${property.latitude},${property.longitude}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 rounded-full border border-[#CEB38F] bg-[#403E3D] px-5 py-2.5 text-xs font-bold text-[#FAF7F2] shadow-sm transition hover:bg-[#9F7753]"
+                    >
+                      <span>فتح في خرائط جوجل للملاحة</span>
+                      <span aria-hidden="true">&#8599;</span>
+                    </a>
+                  </div>
+
+                  <div className="mt-5">
+                    <SohagLuxuryMap
+                      mode="picker"
+                      readOnly
+                      latitude={property.latitude}
+                      longitude={property.longitude}
+                      pinLabel={property.location?.name_ar || 'موقع العقار'}
+                      heightClassName="h-[340px]"
+                    />
+                  </div>
+                </section>
+              )}
           </div>
 
           {/* Sticky Publisher & Contact CTA Column (4 cols) */}

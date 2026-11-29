@@ -53,6 +53,8 @@ class AdminPropertyResource extends JsonResource
             'has_water_meter' => (bool) $this->has_water_meter,
             'has_natural_gas' => (bool) $this->has_natural_gas,
             'address_details_ar' => $this->address_details_ar,
+            'latitude' => $this->latitude !== null ? (float) $this->latitude : null,
+            'longitude' => $this->longitude !== null ? (float) $this->longitude : null,
             'contact_phone' => $this->contact_phone,
             'contact_whatsapp' => $this->contact_whatsapp,
             'moderation_status' => $this->moderation_status?->value ?? $this->moderation_status,

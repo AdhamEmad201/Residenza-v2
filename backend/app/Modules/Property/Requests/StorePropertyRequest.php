@@ -59,6 +59,8 @@ class StorePropertyRequest extends FormRequest
             'has_water_meter' => ['sometimes', 'boolean'],
             'has_natural_gas' => ['sometimes', 'boolean'],
             'address_details_ar' => ['required', 'string', 'min:5', 'max:300'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
             'contact_phone' => ['nullable', 'string', 'regex:/^01[0125][0-9]{8}$/'],
             'contact_whatsapp' => ['nullable', 'string', 'regex:/^01[0125][0-9]{8}$/'],
         ];

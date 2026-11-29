@@ -12,6 +12,7 @@ use App\Enums\PropertyType;
 use App\Enums\TransactionType;
 use App\Enums\UserStatus;
 use App\Models\User;
+use App\Modules\Company\Models\Company;
 use App\Modules\Media\Models\PropertyDocument;
 use App\Modules\Media\Models\PropertyImage;
 use App\Modules\Property\Models\Property;
@@ -214,6 +215,128 @@ class PublicTaxonomyAndMarketplaceTest extends TestCase
         $sortDesc = $this->getJson('/api/v1/properties?sort=price_desc');
         $sortDesc->assertOk();
         $this->assertSame([$p2->id, $p1->id], collect($sortDesc->json('data'))->pluck('id')->all());
+    }
+
+    public function test_map_pins_endpoint_and_coordinates_validation_with_cache_invalidation(): void
+    {
+        $owner = User::factory()->company()->create(['status' => UserStatus::Active]);
+        $admin = User::factory()->admin()->create(['status' => UserStatus::Active]);
+        $category = Category::where('slug', 'apartment')->firstOrFail();
+        $location = Location::where('slug', 'hayy-sharq')->firstOrFail();
+
+        $company = new Company([
+            'name' => 'شركة سوهاج العقارية',
+            'slug' => 'sohag-realty',
+        ]);
+        $company->user_id = $owner->id;
+        $company->is_verified = true;
+        $company->save();
+
+        // 1. Approved + Available with coordinates -> included in map-pins
+        $withCoords = $this->createProperty($owner, $category, $location, [
+            'company_id' => $company->id,
+            'title_ar' => 'شقة على الخريطة بحي الشرق',
+            'price_egp' => 1850000.00,
+            'latitude' => 26.5569500,
+            'longitude' => 31.6947800,
+            'moderation_status' => ModerationStatus::Approved,
+            'availability_status' => AvailabilityStatus::Available,
+            'published_at' => now()->subHour(),
+        ]);
+
+        PropertyImage::create([
+            'property_id' => $withCoords->id,
+            'disk' => 'public',
+            'file_path' => 'properties/map/pin.jpg',
+            'mime_type' => 'image/jpeg',
+            'file_size_bytes' => 102400,
+            'is_primary' => true,
+            'sort_order' => 0,
+        ]);
+
+        // 2. Approved + Available without coordinates -> excluded
+        $this->createProperty($owner, $category, $location, [
+            'title_ar' => 'شقة بدون إحداثيات',
+            'latitude' => null,
+            'longitude' => null,
+            'moderation_status' => ModerationStatus::Approved,
+            'availability_status' => AvailabilityStatus::Available,
+            'published_at' => now()->subHour(),
+        ]);
+
+        // 3. Pending with coordinates -> excluded until approved
+        $pendingWithCoords = $this->createProperty($owner, $category, $location, [
+            'title_ar' => 'شقة قيد المراجعة بإحداثيات',
+            'latitude' => 26.5600000,
+            'longitude' => 31.7000000,
+            'moderation_status' => ModerationStatus::PendingReview,
+            'availability_status' => AvailabilityStatus::Available,
+            'published_at' => null,
+        ]);
+
+        $res = $this->getJson('/api/v1/properties/map-pins');
+        $res->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $withCoords->id)
+            ->assertJsonPath('data.0.slug', $withCoords->slug)
+            ->assertJsonPath('data.0.reference_code', $withCoords->reference_code)
+            ->assertJsonPath('data.0.title_ar', 'شقة على الخريطة بحي الشرق')
+            ->assertJsonPath('data.0.transaction_type', 'sale')
+            ->assertJsonPath('data.0.area.id', $location->id)
+            ->assertJsonPath('data.0.area.name_ar', $location->name_ar)
+            ->assertJsonPath('data.0.category.name_ar', $category->name_ar)
+            ->assertJsonPath('data.0.company.name_ar', 'شركة سوهاج العقارية')
+            ->assertJsonPath('data.0.company.is_verified', true);
+
+        $pin = $res->json('data.0');
+        $this->assertEqualsWithDelta(26.55695, $pin['latitude'], 0.000001);
+        $this->assertEqualsWithDelta(31.69478, $pin['longitude'], 0.000001);
+        $this->assertNotNull($pin['primary_image_url']);
+
+        // Cache invalidation on property approval
+        $pendingWithCoords->approve($admin, 'موافقة لإظهارها على الخريطة');
+
+        $resAfterApprove = $this->getJson('/api/v1/properties/map-pins');
+        $resAfterApprove->assertOk()->assertJsonCount(2, 'data');
+
+        // Store & Update validation for coordinates
+        $this->actingAs($owner)
+            ->postJson('/api/v1/portal/properties', [
+                'category_id' => $category->id,
+                'location_id' => $location->id,
+                'transaction_type' => 'sale',
+                'payment_method' => 'cash',
+                'title_ar' => 'عقار بإحداثيات غير صالحة',
+                'description_ar' => 'وصف تفصيلي للعقار التجريبي في سوهاج',
+                'price_egp' => 1000000,
+                'area_sqm' => 100,
+                'address_details_ar' => 'شارع الجمهورية - سوهاج',
+                'latitude' => 95.5,
+                'longitude' => 190.0,
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['latitude', 'longitude']);
+
+        $storeValid = $this->actingAs($owner)
+            ->postJson('/api/v1/portal/properties', [
+                'submit' => false,
+                'category_id' => $category->id,
+                'location_id' => $location->id,
+                'transaction_type' => 'sale',
+                'payment_method' => 'cash',
+                'title_ar' => 'عقار بإحداثيات صحيحة',
+                'description_ar' => 'وصف تفصيلي للعقار التجريبي في سوهاج',
+                'price_egp' => 1000000,
+                'area_sqm' => 100,
+                'address_details_ar' => 'شارع الجمهورية - سوهاج',
+                'latitude' => 26.5591,
+                'longitude' => 31.6957,
+            ]);
+
+        $storeValid->assertCreated();
+        $this->assertEqualsWithDelta(26.5591, $storeValid->json('data.latitude'), 0.00001);
+        $this->assertEqualsWithDelta(31.6957, $storeValid->json('data.longitude'), 0.00001);
     }
 
     /**

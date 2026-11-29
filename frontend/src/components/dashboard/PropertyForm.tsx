@@ -25,6 +25,7 @@ import { Input } from '@/components/ui/Input';
 import { Select, SelectOption } from '@/components/ui/Select';
 import { Button } from '@/components/ui/Button';
 import { ApiError } from '@/lib/api/client';
+import { SohagLuxuryMap } from '@/components/map/SohagLuxuryMap';
 
 export interface PropertyFormProps {
   mode: 'portal-create' | 'portal-edit' | 'admin-create' | 'admin-edit';
@@ -168,6 +169,22 @@ export function PropertyForm({
   const [addressDetailsAr, setAddressDetailsAr] = useState<string>(
     initialData?.address_details_ar || ''
   );
+  const [latitude, setLatitude] = useState<number | null>(
+    initialData?.latitude !== undefined && initialData?.latitude !== null
+      ? Number(initialData.latitude)
+      : null
+  );
+  const [longitude, setLongitude] = useState<number | null>(
+    initialData?.longitude !== undefined && initialData?.longitude !== null
+      ? Number(initialData.longitude)
+      : null
+  );
+  const [isMapOpen, setIsMapOpen] = useState<boolean>(
+    initialData?.latitude !== undefined &&
+      initialData?.latitude !== null &&
+      initialData?.longitude !== undefined &&
+      initialData?.longitude !== null
+  );
   const [contactPhone, setContactPhone] = useState<string>(
     initialData?.contact_phone || defaultPhone
   );
@@ -271,6 +288,8 @@ export function PropertyForm({
       has_water_meter: hasWaterMeter,
       has_natural_gas: hasNaturalGas,
       address_details_ar: addressDetailsAr.trim(),
+      latitude: latitude !== null && longitude !== null ? latitude : null,
+      longitude: latitude !== null && longitude !== null ? longitude : null,
       contact_phone: contactPhone.trim() || undefined,
       contact_whatsapp: contactWhatsapp.trim() || undefined,
     };
@@ -718,6 +737,50 @@ export function PropertyForm({
             onChange={(e) => setContactWhatsapp(e.target.value)}
             error={fieldErrors.contact_whatsapp?.[0]}
           />
+        </div>
+
+        {/* Section 5: Optional Map Coordinates Picker */}
+        <div className="overflow-hidden rounded-3xl border border-[#CEB38F]/50 bg-[#FAF7F2]/60">
+          <button
+            type="button"
+            onClick={() => setIsMapOpen((prev) => !prev)}
+            className="flex w-full items-center justify-between gap-3 px-5 py-4 text-start transition hover:bg-[#F3EAD8]/60"
+          >
+            <div className="space-y-0.5">
+              <span className="block text-sm font-bold text-[#403E3D]">
+                تحديد الموقع على الخريطة (اختياري)
+              </span>
+              <span className="block text-xs text-[#5C5855]">
+                {latitude !== null && longitude !== null
+                  ? `تم تحديد الإحداثيات بنجاح (${latitude.toFixed(5)}, ${longitude.toFixed(5)})`
+                  : 'أضف نقطة العقار على خريطة سوهاج لظهوره في الخريطة التفاعلية وتسهيل الوصول إليه'}
+              </span>
+            </div>
+
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#CEB38F]/60 bg-white px-3.5 py-1.5 text-xs font-bold text-[#9F7753]">
+              {isMapOpen ? 'إخفاء الخريطة' : 'فتح الخريطة'}
+            </span>
+          </button>
+
+          {isMapOpen && (
+            <div className="border-t border-[#CEB38F]/40 bg-white p-4 sm:p-5">
+              <SohagLuxuryMap
+                mode="picker"
+                latitude={latitude}
+                longitude={longitude}
+                onChange={(lat, lng) => {
+                  setLatitude(lat);
+                  setLongitude(lng);
+                }}
+                heightClassName="h-[360px]"
+              />
+              {(fieldErrors.latitude?.[0] || fieldErrors.longitude?.[0]) && (
+                <p className="mt-2 text-xs font-semibold text-red-700">
+                  {fieldErrors.latitude?.[0] || fieldErrors.longitude?.[0]}
+                </p>
+              )}
+            </div>
+          )}
         </div>
       </div>
 

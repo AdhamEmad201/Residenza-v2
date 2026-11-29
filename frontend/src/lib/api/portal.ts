@@ -48,6 +48,8 @@ export interface PortalPropertyPayload {
   has_water_meter?: boolean;
   has_natural_gas?: boolean;
   address_details_ar: string;
+  latitude?: number | null;
+  longitude?: number | null;
   contact_phone?: string;
   contact_whatsapp?: string;
 }
