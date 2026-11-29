@@ -101,40 +101,42 @@ export default async function HomePage() {
           <div className="relative z-20 mx-auto -mt-16 max-w-5xl px-2 sm:px-6">
             <div className="rounded-3xl bg-white/95 p-5 shadow-capsule backdrop-blur-md sm:p-7">
               {/* Quick-Filter Category Pills */}
-              <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-bold text-[#78828A] me-1">
+              <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+                <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+                  <span className="text-xs font-bold text-[#78828A] sm:me-1">
                     تصفح سريع:
                   </span>
-                  <Link
-                    href="/properties?property_type=residential"
-                    className="rounded-full bg-[#FAF7F2] px-4 py-1.5 text-xs font-bold text-[#131E26] transition-all hover:bg-[#131E26] hover:text-white"
-                  >
-                    شقق وفيلات سكنية
-                  </Link>
-                  <Link
-                    href="/properties?property_type=commercial"
-                    className="rounded-full bg-[#FAF7F2] px-4 py-1.5 text-xs font-bold text-[#131E26] transition-all hover:bg-[#131E26] hover:text-white"
-                  >
-                    محلات ومقرات تجارية
-                  </Link>
-                  <Link
-                    href="/properties?property_type=administrative"
-                    className="rounded-full bg-[#FAF7F2] px-4 py-1.5 text-xs font-bold text-[#131E26] transition-all hover:bg-[#131E26] hover:text-white"
-                  >
-                    مكاتب وعيادات إدارية
-                  </Link>
-                  <Link
-                    href="/properties?property_type=land"
-                    className="rounded-full bg-[#FAF7F2] px-4 py-1.5 text-xs font-bold text-[#131E26] transition-all hover:bg-[#131E26] hover:text-white"
-                  >
-                    أراضي استثمارية
-                  </Link>
+                  <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+                    <Link
+                      href="/properties?property_type=residential"
+                      className="rounded-full bg-[#FAF7F2] px-3 py-2 text-center text-xs font-bold text-[#131E26] transition-all hover:bg-[#131E26] hover:text-white sm:px-4 sm:py-1.5"
+                    >
+                      شقق وفيلات سكنية
+                    </Link>
+                    <Link
+                      href="/properties?property_type=commercial"
+                      className="rounded-full bg-[#FAF7F2] px-3 py-2 text-center text-xs font-bold text-[#131E26] transition-all hover:bg-[#131E26] hover:text-white sm:px-4 sm:py-1.5"
+                    >
+                      محلات ومقرات تجارية
+                    </Link>
+                    <Link
+                      href="/properties?property_type=administrative"
+                      className="rounded-full bg-[#FAF7F2] px-3 py-2 text-center text-xs font-bold text-[#131E26] transition-all hover:bg-[#131E26] hover:text-white sm:px-4 sm:py-1.5"
+                    >
+                      مكاتب وعيادات إدارية
+                    </Link>
+                    <Link
+                      href="/properties?property_type=land"
+                      className="rounded-full bg-[#FAF7F2] px-3 py-2 text-center text-xs font-bold text-[#131E26] transition-all hover:bg-[#131E26] hover:text-white sm:px-4 sm:py-1.5"
+                    >
+                      أراضي استثمارية
+                    </Link>
+                  </div>
                 </div>
 
                 <Link
                   href="/properties?payment_method=cash_or_installment"
-                  className="rounded-full bg-[#F7EFE0] px-3.5 py-1.5 text-xs font-bold text-[#8E6722] transition hover:bg-[#C59B4E] hover:text-white"
+                  className="w-full rounded-full bg-[#F7EFE0] px-3.5 py-2 text-center text-xs font-bold text-[#8E6722] transition hover:bg-[#C59B4E] hover:text-white sm:w-auto sm:py-1.5"
                 >
                   متاح تقسيط مرن
                 </Link>
