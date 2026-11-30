@@ -62,6 +62,20 @@ const nextConfig: NextConfig = {
             key: "Permissions-Policy",
             value: "camera=(), microphone=(), geolocation=()",
           },
+          {
+            key: "Content-Security-Policy",
+            value: [
+              "default-src 'self'",
+              "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
+              "style-src 'self' 'unsafe-inline'",
+              "img-src 'self' data: blob: https://server.arcgisonline.com https://tile.openstreetmap.org https://*.openstreetmap.org https://images.unsplash.com https://*.onrender.com",
+              "font-src 'self' data:",
+              "connect-src 'self' https://server.arcgisonline.com https://tile.openstreetmap.org https://*.openstreetmap.org https://tiles.openfreemap.org https://wa.me",
+              "worker-src 'self' blob:",
+              "child-src 'self' blob:",
+              "frame-ancestors 'none'",
+            ].join("; "),
+          },
         ],
       },
     ];

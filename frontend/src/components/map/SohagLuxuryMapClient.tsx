@@ -10,7 +10,11 @@ import Map, {
   type MapLayerMouseEvent,
   type MapRef,
 } from 'react-map-gl/maplibre';
-import type { StyleSpecification } from 'maplibre-gl';
+import { setWorkerUrl, type StyleSpecification } from 'maplibre-gl';
+
+if (typeof window !== 'undefined') {
+  setWorkerUrl('/maplibre-gl-worker.mjs');
+}
 import { getPublicMapPins } from '@/lib/api/public';
 import { resolveRuntimeUrl } from '@/lib/api/client';
 import { formatPriceEgp } from '@/lib/utils/format';
