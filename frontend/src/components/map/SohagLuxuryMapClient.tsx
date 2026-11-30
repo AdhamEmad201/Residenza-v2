@@ -33,6 +33,7 @@ const SATELLITE_MAP_STYLE: StyleSpecification = {
         'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
       ],
       tileSize: 256,
+      maxzoom: 16,
       attribution: 'Tiles &copy; Esri',
     },
     'esri-labels-overlay': {
@@ -41,6 +42,7 @@ const SATELLITE_MAP_STYLE: StyleSpecification = {
         'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
       ],
       tileSize: 256,
+      maxzoom: 16,
     },
   },
   layers: [
@@ -394,6 +396,7 @@ export default function SohagLuxuryMapClient({
             bearing: mapTheme === '3d' ? -12 : 0,
           }}
           mapStyle={MAP_STYLES[mapTheme]}
+          maxZoom={18}
           scrollZoom={mode === 'showcase'}
           onLoad={() => {
             applyArchitectural3DStyle();
