@@ -22,41 +22,39 @@ import {
   type SohagLuxuryMapProps,
 } from './SohagLuxuryMap';
 
-const LIGHT_MAP_STYLE: StyleSpecification = {
+type MapThemeMode = '3d' | 'satellite' | 'dark';
+
+const SATELLITE_MAP_STYLE: StyleSpecification = {
   version: 8,
   sources: {
-    'esri-light-base': {
+    'esri-world-imagery': {
       type: 'raster',
       tiles: [
-        'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
       ],
       tileSize: 256,
       attribution: 'Tiles &copy; Esri',
     },
-    'esri-light-ref': {
+    'esri-labels-overlay': {
       type: 'raster',
       tiles: [
-        'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
+        'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
       ],
       tileSize: 256,
     },
   },
   layers: [
     {
-      id: 'esri-light-base-layer',
+      id: 'esri-world-imagery-layer',
       type: 'raster',
-      source: 'esri-light-base',
-      paint: {
-        'raster-contrast': 0.04,
-        'raster-brightness-min': 0.03,
-      },
+      source: 'esri-world-imagery',
     },
     {
-      id: 'esri-light-ref-layer',
+      id: 'esri-labels-overlay-layer',
       type: 'raster',
-      source: 'esri-light-ref',
+      source: 'esri-labels-overlay',
       paint: {
-        'raster-opacity': 0.85,
+        'raster-opacity': 0.78,
       },
     },
   ],
@@ -88,8 +86,9 @@ const DARK_MAP_STYLE: StyleSpecification = {
   ],
 };
 
-const MAP_STYLES: Record<'light' | 'dark', StyleSpecification> = {
-  light: LIGHT_MAP_STYLE,
+const MAP_STYLES: Record<MapThemeMode, string | StyleSpecification> = {
+  '3d': 'https://tiles.openfreemap.org/styles/liberty',
+  satellite: SATELLITE_MAP_STYLE,
   dark: DARK_MAP_STYLE,
 };
 
@@ -120,7 +119,7 @@ export default function SohagLuxuryMapClient({
   className = '',
 }: SohagLuxuryMapProps) {
   const mapRef = useRef<MapRef | null>(null);
-  const [mapTheme, setMapTheme] = useState<'light' | 'dark'>('light');
+  const [mapTheme, setMapTheme] = useState<MapThemeMode>('3d');
   const [activeJumpId, setActiveJumpId] = useState<string | null>(null);
 
   // Showcase state
@@ -232,6 +231,52 @@ export default function SohagLuxuryMapClient({
     if (mode !== 'showcase' || filteredPins.length === 0) return;
     fitPinsBounds(filteredPins);
   }, [mode, filteredPins, fitPinsBounds]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    map.easeTo({
+      pitch: mapTheme === '3d' ? 45 : 0,
+      bearing: mapTheme === '3d' ? -12 : 0,
+      duration: 550,
+    });
+  }, [mapTheme]);
+
+  const applyArchitectural3DStyle = useCallback(() => {
+    if (mapTheme !== '3d') return;
+    const map = mapRef.current?.getMap();
+    if (!map) return;
+    const style = map.getStyle();
+    if (!style?.layers) return;
+
+    for (const layer of style.layers) {
+      const id = layer.id.toLowerCase();
+      if (id.includes('poi')) {
+        try {
+          map.setLayoutProperty(layer.id, 'visibility', 'none');
+        } catch {
+          // Ignore non-layout layers
+        }
+        continue;
+      }
+
+      if (layer.type === 'fill-extrusion' || id.includes('building-3d')) {
+        try {
+          map.setPaintProperty(layer.id, 'fill-extrusion-color', '#E6DFD3');
+          map.setPaintProperty(layer.id, 'fill-extrusion-opacity', 0.92);
+        } catch {
+          // Ignore incompatible layer
+        }
+      } else if (id === 'building' && layer.type === 'fill') {
+        try {
+          map.setPaintProperty(layer.id, 'fill-color', '#EFE9DE');
+          map.setPaintProperty(layer.id, 'fill-outline-color', '#D4C8B4');
+        } catch {
+          // Ignore incompatible layer
+        }
+      }
+    }
+  }, [mapTheme]);
 
   const handleMapClick = (event: MapLayerMouseEvent) => {
     if (isInteractivePicker && onChange) {
@@ -345,14 +390,18 @@ export default function SohagLuxuryMapClient({
             latitude: initialCenter[0],
             longitude: initialCenter[1],
             zoom: initialZoom,
+            pitch: mapTheme === '3d' ? 45 : 0,
+            bearing: mapTheme === '3d' ? -12 : 0,
           }}
           mapStyle={MAP_STYLES[mapTheme]}
           scrollZoom={mode === 'showcase'}
           onLoad={() => {
+            applyArchitectural3DStyle();
             if (mode === 'showcase' && filteredPins.length > 0) {
               fitPinsBounds(filteredPins);
             }
           }}
+          onStyleData={applyArchitectural3DStyle}
           onClick={handleMapClick}
           style={{ width: '100%', height: '100%' }}
         >
@@ -446,30 +495,33 @@ export default function SohagLuxuryMapClient({
         {/* Subtle Inner Vignette */}
         <div className="pointer-events-none absolute inset-0 rounded-3xl ring-1 ring-inset ring-black/5" />
 
-        {/* Day / Night Map Theme Toggle Pill (Top-Left visually in RTL) */}
-        <div className="absolute end-3 top-3 z-20 flex items-center rounded-full border border-[#CEB38F]/50 bg-white/90 p-1 shadow-md backdrop-blur-md">
-          <button
-            type="button"
-            onClick={() => setMapTheme('light')}
-            className={`cursor-pointer rounded-full px-3 py-1 text-[11px] font-bold transition ${
-              mapTheme === 'light'
-                ? 'bg-[#403E3D] text-[#FAF7F2]'
-                : 'text-[#5C5855] hover:text-[#403E3D]'
-            }`}
-          >
-            نهاري
-          </button>
-          <button
-            type="button"
-            onClick={() => setMapTheme('dark')}
-            className={`cursor-pointer rounded-full px-3 py-1 text-[11px] font-bold transition ${
-              mapTheme === 'dark'
-                ? 'bg-[#9F7753] text-white'
-                : 'text-[#5C5855] hover:text-[#403E3D]'
-            }`}
-          >
-            ليلي
-          </button>
+        {/* 3-Mode Architectural / Satellite / Dark Switcher (Top-Left visually in RTL) */}
+        <div className="absolute end-3 top-3 z-20 flex items-center gap-0.5 rounded-full border border-[#CEB38F]/50 bg-white/95 p-1 shadow-md backdrop-blur-md">
+          {(
+            [
+              { id: '3d', label: 'معماري 3D' },
+              { id: 'satellite', label: 'قمر صناعي' },
+              { id: 'dark', label: 'ليلي' },
+            ] as const
+          ).map((item) => {
+            const active = mapTheme === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setMapTheme(item.id)}
+                className={`cursor-pointer rounded-full px-3 py-1 text-[11px] font-bold transition ${
+                  active
+                    ? item.id === 'dark'
+                      ? 'bg-[#9F7753] text-white'
+                      : 'bg-[#403E3D] text-[#FAF7F2]'
+                    : 'text-[#5C5855] hover:text-[#403E3D]'
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
         </div>
 
         {/* Sleek Floating Horizontal Preview Card */}
