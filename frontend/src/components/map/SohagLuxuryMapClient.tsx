@@ -24,6 +24,50 @@ import {
 
 type MapThemeMode = '3d' | 'satellite' | 'dark';
 
+const ARCHITECTURAL_3D_STYLE: StyleSpecification = {
+  version: 8,
+  sources: {
+    'esri-architectural-base': {
+      type: 'raster',
+      tiles: [
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+      ],
+      tileSize: 256,
+      maxzoom: 17,
+      attribution: 'Tiles &copy; Esri | 3D &copy; OpenFreeMap',
+    },
+    'openfreemap-buildings': {
+      type: 'vector',
+      url: 'https://tiles.openfreemap.org/planet',
+    },
+  },
+  layers: [
+    {
+      id: 'esri-architectural-base-layer',
+      type: 'raster',
+      source: 'esri-architectural-base',
+      paint: {
+        'raster-saturation': -0.55,
+        'raster-brightness-min': 0.06,
+        'raster-contrast': 0.04,
+      },
+    },
+    {
+      id: 'openfreemap-buildings-3d',
+      type: 'fill-extrusion',
+      source: 'openfreemap-buildings',
+      'source-layer': 'building',
+      minzoom: 14,
+      paint: {
+        'fill-extrusion-color': '#E5DDD0',
+        'fill-extrusion-opacity': 0.85,
+        'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 12],
+        'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
+      },
+    },
+  ],
+};
+
 const SATELLITE_MAP_STYLE: StyleSpecification = {
   version: 8,
   sources: {
@@ -88,8 +132,8 @@ const DARK_MAP_STYLE: StyleSpecification = {
   ],
 };
 
-const MAP_STYLES: Record<MapThemeMode, string | StyleSpecification> = {
-  '3d': 'https://tiles.openfreemap.org/styles/liberty',
+const MAP_STYLES: Record<MapThemeMode, StyleSpecification> = {
+  '3d': ARCHITECTURAL_3D_STYLE,
   satellite: SATELLITE_MAP_STYLE,
   dark: DARK_MAP_STYLE,
 };
@@ -237,46 +281,25 @@ export default function SohagLuxuryMapClient({
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
+    const currentZoom = map.getZoom();
+    const shouldTilt = mapTheme === '3d' && currentZoom >= 13;
     map.easeTo({
-      pitch: mapTheme === '3d' ? 45 : 0,
-      bearing: mapTheme === '3d' ? -12 : 0,
+      pitch: shouldTilt ? 35 : 0,
+      bearing: shouldTilt ? -12 : 0,
       duration: 550,
     });
   }, [mapTheme]);
 
-  const applyArchitectural3DStyle = useCallback(() => {
+  const sync3DPitchWithZoom = useCallback(() => {
     if (mapTheme !== '3d') return;
-    const map = mapRef.current?.getMap();
+    const map = mapRef.current;
     if (!map) return;
-    const style = map.getStyle();
-    if (!style?.layers) return;
-
-    for (const layer of style.layers) {
-      const id = layer.id.toLowerCase();
-      if (id.includes('poi')) {
-        try {
-          map.setLayoutProperty(layer.id, 'visibility', 'none');
-        } catch {
-          // Ignore non-layout layers
-        }
-        continue;
-      }
-
-      if (layer.type === 'fill-extrusion' || id.includes('building-3d')) {
-        try {
-          map.setPaintProperty(layer.id, 'fill-extrusion-color', '#E6DFD3');
-          map.setPaintProperty(layer.id, 'fill-extrusion-opacity', 0.92);
-        } catch {
-          // Ignore incompatible layer
-        }
-      } else if (id === 'building' && layer.type === 'fill') {
-        try {
-          map.setPaintProperty(layer.id, 'fill-color', '#EFE9DE');
-          map.setPaintProperty(layer.id, 'fill-outline-color', '#D4C8B4');
-        } catch {
-          // Ignore incompatible layer
-        }
-      }
+    const zoom = map.getZoom();
+    const currentPitch = map.getPitch();
+    if (zoom >= 13 && currentPitch < 10) {
+      map.easeTo({ pitch: 35, bearing: -12, duration: 450 });
+    } else if (zoom < 13 && currentPitch > 5) {
+      map.easeTo({ pitch: 0, bearing: 0, duration: 450 });
     }
   }, [mapTheme]);
 
@@ -392,19 +415,18 @@ export default function SohagLuxuryMapClient({
             latitude: initialCenter[0],
             longitude: initialCenter[1],
             zoom: initialZoom,
-            pitch: mapTheme === '3d' ? 45 : 0,
-            bearing: mapTheme === '3d' ? -12 : 0,
+            pitch: mapTheme === '3d' && initialZoom >= 13 ? 35 : 0,
+            bearing: mapTheme === '3d' && initialZoom >= 13 ? -12 : 0,
           }}
           mapStyle={MAP_STYLES[mapTheme]}
           maxZoom={18}
           scrollZoom={mode === 'showcase'}
           onLoad={() => {
-            applyArchitectural3DStyle();
             if (mode === 'showcase' && filteredPins.length > 0) {
               fitPinsBounds(filteredPins);
             }
           }}
-          onStyleData={applyArchitectural3DStyle}
+          onZoomEnd={sync3DPitchWithZoom}
           onClick={handleMapClick}
           style={{ width: '100%', height: '100%' }}
         >
