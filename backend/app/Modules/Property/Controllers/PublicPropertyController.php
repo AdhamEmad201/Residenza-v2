@@ -50,6 +50,14 @@ class PublicPropertyController extends Controller
                     'title_ar' => $property->title_ar,
                     'price_egp' => $property->price_egp !== null ? (float) $property->price_egp : null,
                     'transaction_type' => $property->transaction_type?->value ?? $property->transaction_type,
+                    'payment_option' => $property->payment_option ?? match ($property->payment_method?->value ?? $property->payment_method) {
+                        'installment' => 'installments',
+                        'cash_or_installment' => 'both',
+                        default => 'cash',
+                    },
+                    'down_payment_egp' => $property->down_payment_egp !== null ? (float) $property->down_payment_egp : null,
+                    'installment_years' => $property->installment_years,
+                    'installment_frequency' => $property->installment_frequency,
                     'latitude' => (float) $property->latitude,
                     'longitude' => (float) $property->longitude,
                     'area' => $property->location ? [

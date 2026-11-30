@@ -23,6 +23,32 @@ class UpdatePropertyRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        $updates = [];
+
+        if ($this->filled('payment_option') && ! $this->filled('payment_method')) {
+            $updates['payment_method'] = match ($this->input('payment_option')) {
+                'installments' => PaymentMethod::Installment->value,
+                'both' => PaymentMethod::CashOrInstallment->value,
+                'cash' => PaymentMethod::Cash->value,
+                default => null,
+            };
+        }
+
+        if ($this->filled('installment_years') && ! $this->filled('installment_period_months')) {
+            $updates['installment_period_months'] = (int) $this->input('installment_years') * 12;
+        }
+
+        if ($this->input('payment_option') === 'both' && ! $this->filled('installment_price_egp') && $this->filled('price_egp')) {
+            $updates['installment_price_egp'] = $this->input('price_egp');
+        }
+
+        if ($updates !== []) {
+            $this->merge($updates);
+        }
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -36,6 +62,7 @@ class UpdatePropertyRequest extends FormRequest
             'location_id' => ['sometimes', 'integer', Rule::exists('locations', 'id')->where('is_active', true)],
             'transaction_type' => ['sometimes', 'string', Rule::enum(TransactionType::class)],
             'payment_method' => ['sometimes', 'nullable', 'string', Rule::enum(PaymentMethod::class)],
+            'payment_option' => ['sometimes', 'nullable', 'string', Rule::in(['cash', 'installments', 'both'])],
             'rental_period' => ['sometimes', 'nullable', 'string', Rule::enum(RentalPeriod::class)],
             'title_ar' => ['sometimes', 'string', 'min:5', 'max:200'],
             'description_ar' => ['sometimes', 'string', 'min:10', 'max:10000'],
@@ -43,6 +70,8 @@ class UpdatePropertyRequest extends FormRequest
             'installment_price_egp' => ['sometimes', 'nullable', 'numeric', 'gt:0', 'max:999999999999.99'],
             'down_payment_egp' => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:999999999999.99'],
             'installment_period_months' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:360'],
+            'installment_years' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:30'],
+            'installment_frequency' => ['sometimes', 'nullable', 'string', Rule::in(['monthly', 'quarterly', 'semi_annual'])],
             'insurance_deposit_egp' => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:999999999999.99'],
             'area_sqm' => ['sometimes', 'numeric', 'gt:0', 'max:99999999.99'],
             'bedrooms' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:50'],

@@ -13,14 +13,21 @@ export interface PricingBreakdownProps {
 
 export function PricingBreakdown({ property }: PricingBreakdownProps) {
   const isRent = property.transaction_type === 'rent';
+  const paymentOption =
+    property.payment_option ||
+    (property.payment_method === 'installment'
+      ? 'installments'
+      : property.payment_method === 'cash_or_installment'
+        ? 'both'
+        : 'cash');
+
   const isDualSale =
     !isRent &&
-    property.payment_method === 'cash_or_installment' &&
-    Boolean(property.installment_price_egp);
+    paymentOption === 'both' &&
+    Boolean(property.installment_price_egp) &&
+    property.installment_price_egp !== property.price_egp;
   const isInstallmentSupported =
-    !isRent &&
-    (property.payment_method === 'installment' ||
-      property.payment_method === 'cash_or_installment');
+    !isRent && (paymentOption === 'installments' || paymentOption === 'both');
 
   const downPaymentValue =
     property.down_payment_egp !== null && property.down_payment_egp !== undefined
@@ -31,15 +38,37 @@ export function PricingBreakdown({ property }: PricingBreakdownProps) {
     ? parseFloat(property.installment_price_egp)
     : parseFloat(property.price_egp);
 
-  const estimatedMonthly =
-    isInstallmentSupported &&
-    property.installment_period_months &&
-    property.installment_period_months > 0 &&
-    !isNaN(totalInstallmentBase)
+  const remainingAmount =
+    !isNaN(totalInstallmentBase) && downPaymentValue !== null
+      ? Math.max(0, totalInstallmentBase - downPaymentValue)
+      : null;
+
+  const years =
+    property.installment_years ||
+    (property.installment_period_months
+      ? Math.max(1, Math.round(property.installment_period_months / 12))
+      : null);
+
+  const frequency = property.installment_frequency || 'monthly';
+  const periodsPerYear =
+    frequency === 'quarterly' ? 4 : frequency === 'semi_annual' ? 2 : 12;
+  const totalPeriods = years
+    ? years * periodsPerYear
+    : property.installment_period_months || 0;
+
+  const frequencyLabel =
+    frequency === 'quarterly'
+      ? 'كل 3 أشهر'
+      : frequency === 'semi_annual'
+        ? 'كل 6 أشهر'
+        : 'شهرياً';
+
+  const estimatedInstallment =
+    isInstallmentSupported && totalPeriods > 0 && !isNaN(totalInstallmentBase)
       ? Math.max(
           0,
           (totalInstallmentBase - (downPaymentValue && downPaymentValue > 0 ? downPaymentValue : 0)) /
-            property.installment_period_months
+            totalPeriods
         )
       : null;
 
@@ -137,40 +166,46 @@ export function PricingBreakdown({ property }: PricingBreakdownProps) {
         </div>
       )}
 
-      {/* Installment Schedule Breakdown (OD-05 = A) */}
+      {/* Installment Schedule Breakdown (خطة السداد) */}
       {isInstallmentSupported && (
-        <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3 tabular-nums-west">
-          <div className="rounded-2xl bg-[#FAF7F2] p-4">
-            <span className="block text-[11px] font-bold text-[#78828A]">مقدم التعاقد</span>
-            <span className="mt-1 block text-base font-extrabold text-[#131E26]">
-              {downPaymentValue === null
-                ? 'غير محدد (بالاتفاق)'
-                : downPaymentValue === 0
-                  ? 'بدون مقدم (0 ج.م)'
-                  : formatPriceEgp(downPaymentValue)}
-            </span>
-          </div>
+        <div className="mt-5 space-y-3">
+          <h3 className="text-sm font-extrabold text-[#403E3D]">خطة السداد</h3>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 tabular-nums-west">
+            <div className="rounded-2xl bg-[#FAF7F2] p-4">
+              <span className="block text-[11px] font-bold text-[#78828A]">مقدم التعاقد</span>
+              <span className="mt-1 block text-base font-extrabold text-[#131E26]">
+                {downPaymentValue === null
+                  ? 'بالاتفاق'
+                  : downPaymentValue === 0
+                    ? 'بدون مقدم (0 ج.م)'
+                    : formatPriceEgp(downPaymentValue)}
+              </span>
+            </div>
 
-          <div className="rounded-2xl bg-[#FAF7F2] p-4">
-            <span className="block text-[11px] font-bold text-[#78828A]">فترة التقسيط</span>
-            <span className="mt-1 block text-base font-extrabold text-[#131E26]">
-              {property.installment_period_months
-                ? `${property.installment_period_months} شهر (${(
-                    property.installment_period_months / 12
-                  ).toFixed(1).replace(/\.0$/, '')} سنة)`
-                : 'تُحدد بالاتفاق'}
-            </span>
-          </div>
+            <div className="rounded-2xl bg-[#FAF7F2] p-4">
+              <span className="block text-[11px] font-bold text-[#78828A]">المبلغ المتبقي</span>
+              <span className="mt-1 block text-base font-extrabold text-[#131E26]">
+                {remainingAmount !== null ? formatPriceEgp(remainingAmount) : 'حسب الاتفاق'}
+              </span>
+            </div>
 
-          <div className="rounded-2xl bg-[#F7EFE0]/70 p-4">
-            <span className="block text-[11px] font-bold text-[#8E6722]">
-              القسط الشهري التقديري
-            </span>
-            <span className="mt-1 block text-base font-extrabold text-[#A67C33]">
-              {estimatedMonthly !== null
-                ? `${formatPriceEgp(Math.round(estimatedMonthly))} / شهرياً`
-                : 'حسب جدول الدفعات'}
-            </span>
+            <div className="rounded-2xl bg-[#FAF7F2] p-4">
+              <span className="block text-[11px] font-bold text-[#78828A]">مدة التقسيط</span>
+              <span className="mt-1 block text-base font-extrabold text-[#131E26]">
+                {years ? `${years} سنوات` : property.installment_period_months ? `${property.installment_period_months} شهر` : 'بالاتفاق'}
+              </span>
+            </div>
+
+            <div className="rounded-2xl bg-[#F7EFE0]/70 p-4">
+              <span className="block text-[11px] font-bold text-[#8E6722]">
+                القسط التقديري
+              </span>
+              <span className="mt-1 block text-base font-extrabold text-[#A67C33]">
+                {estimatedInstallment !== null
+                  ? `${formatPriceEgp(Math.round(estimatedInstallment))} / ${frequencyLabel}`
+                  : 'حسب جدول الدفعات'}
+              </span>
+            </div>
           </div>
         </div>
       )}

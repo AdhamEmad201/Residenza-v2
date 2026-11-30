@@ -57,11 +57,14 @@ class Property extends Model
         'location_id',
         'transaction_type',
         'payment_method',
+        'payment_option',
         'rental_period',
         'price_egp',
         'installment_price_egp',
         'down_payment_egp',
         'installment_period_months',
+        'installment_years',
+        'installment_frequency',
         'insurance_deposit_egp',
         'title_ar',
         'description_ar',
@@ -95,11 +98,14 @@ class Property extends Model
         'location_id',
         'transaction_type',
         'payment_method',
+        'payment_option',
         'rental_period',
         'price_egp',
         'installment_price_egp',
         'down_payment_egp',
         'installment_period_months',
+        'installment_years',
+        'installment_frequency',
         'insurance_deposit_egp',
         'title_ar',
         'description_ar',
@@ -151,6 +157,7 @@ class Property extends Model
             'total_floors' => 'integer',
             'building_year' => 'integer',
             'installment_period_months' => 'integer',
+            'installment_years' => 'integer',
             'has_elevator' => 'boolean',
             'has_electricity_meter' => 'boolean',
             'has_water_meter' => 'boolean',
@@ -184,6 +191,31 @@ class Property extends Model
             $txType = $property->transaction_type instanceof TransactionType ? $property->transaction_type->value : (string) $property->transaction_type;
 
             if ($txType === TransactionType::Sale->value) {
+                if ($property->payment_method === null && $property->payment_option !== null) {
+                    $property->payment_method = match ($property->payment_option) {
+                        'installments' => PaymentMethod::Installment,
+                        'both' => PaymentMethod::CashOrInstallment,
+                        default => PaymentMethod::Cash,
+                    };
+                }
+
+                if ($property->payment_method !== null) {
+                    $pmVal = $property->payment_method instanceof PaymentMethod ? $property->payment_method->value : (string) $property->payment_method;
+                    if (! $property->isDirty('payment_option') || $property->payment_option === null) {
+                        $property->payment_option = match ($pmVal) {
+                            PaymentMethod::Installment->value => 'installments',
+                            PaymentMethod::CashOrInstallment->value => 'both',
+                            default => 'cash',
+                        };
+                    }
+                }
+
+                if ($property->installment_years !== null && $property->installment_period_months === null) {
+                    $property->installment_period_months = (int) $property->installment_years * 12;
+                } elseif ($property->installment_period_months !== null && $property->installment_years === null) {
+                    $property->installment_years = max(1, min(30, (int) round(((int) $property->installment_period_months) / 12)));
+                }
+
                 if ($property->payment_method === null) {
                     throw new InvalidArgumentException('Sale properties require a valid payment_method.');
                 }

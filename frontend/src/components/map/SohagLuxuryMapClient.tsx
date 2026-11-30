@@ -514,9 +514,30 @@ export default function SohagLuxuryMapClient({
                   </button>
                 </div>
 
-                <p className="line-clamp-1 text-xs text-[#5C5855]">
-                  {selectedProperty.area?.name_ar || 'محافظة سوهاج'}
-                </p>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="line-clamp-1 text-xs text-[#5C5855]">
+                    {selectedProperty.area?.name_ar || 'محافظة سوهاج'}
+                  </p>
+                  {selectedProperty.transaction_type === 'sale' && (
+                    <span className="shrink-0 rounded-full bg-[#F3EAD8] px-2 py-0.5 text-[10px] font-bold text-[#9F7753]">
+                      {selectedProperty.payment_option === 'installments'
+                        ? selectedProperty.installment_years
+                          ? `تقسيط حتى ${selectedProperty.installment_years} سنوات`
+                          : 'تقسيط'
+                        : selectedProperty.payment_option === 'both'
+                          ? 'كاش أو تقسيط'
+                          : 'كاش'}
+                    </span>
+                  )}
+                </div>
+
+                {selectedProperty.payment_option === 'installments' &&
+                  selectedProperty.down_payment_egp !== null &&
+                  selectedProperty.down_payment_egp !== undefined && (
+                    <p className="tabular-nums-west text-[11px] font-bold text-[#5C5855]">
+                      مقدم {formatPriceEgp(selectedProperty.down_payment_egp)}
+                    </p>
+                  )}
 
                 <div className="flex items-center justify-between gap-2 pt-1.5">
                   <span className="tabular-nums-west text-sm font-black text-[#9F7753]">

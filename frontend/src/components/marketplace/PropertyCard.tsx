@@ -78,10 +78,36 @@ export function PropertyCard({ property }: PropertyCardProps) {
   const coverUrl = resolveImageUrl(primaryImage);
   const companyLogoUrl = resolveCompanyLogoUrl(property.company);
 
+  const resolvedPaymentOption =
+    property.payment_option ||
+    (property.payment_method === 'installment'
+      ? 'installments'
+      : property.payment_method === 'cash_or_installment'
+        ? 'both'
+        : 'cash');
+
+  const yearsBadge =
+    property.installment_years ||
+    (property.installment_period_months
+      ? Math.max(1, Math.round(property.installment_period_months / 12))
+      : null);
+
+  const paymentBadgeText =
+    property.transaction_type === 'rent'
+      ? TRANSACTION_LABELS.rent
+      : resolvedPaymentOption === 'installments'
+        ? yearsBadge
+          ? `تقسيط حتى ${yearsBadge} سنوات`
+          : 'تقسيط'
+        : resolvedPaymentOption === 'both'
+          ? 'كاش أو تقسيط'
+          : 'كاش';
+
   const isDualPrice =
     property.transaction_type === 'sale' &&
-    property.payment_method === 'cash_or_installment' &&
-    Boolean(property.installment_price_egp);
+    resolvedPaymentOption === 'both' &&
+    Boolean(property.installment_price_egp) &&
+    property.installment_price_egp !== property.price_egp;
 
   const downPaymentNumber =
     property.down_payment_egp !== null && property.down_payment_egp !== undefined
@@ -139,11 +165,14 @@ export function PropertyCard({ property }: PropertyCardProps) {
             معتمد للنشر
           </span>
 
-          <span className="rounded-full bg-[#131E26]/88 px-3 py-1 text-[11px] font-bold text-white">
-            {TRANSACTION_LABELS[property.transaction_type]}
-            {property.payment_method
-              ? ` · ${PAYMENT_METHOD_LABELS[property.payment_method]}`
-              : ''}
+          <span
+            className={`rounded-full px-3 py-1 text-[11px] font-bold ${
+              resolvedPaymentOption === 'installments' && property.transaction_type === 'sale'
+                ? 'bg-[#9F7753] text-white'
+                : 'bg-[#131E26]/88 text-white'
+            }`}
+          >
+            {paymentBadgeText}
           </span>
         </div>
 
@@ -242,9 +271,11 @@ export function PropertyCard({ property }: PropertyCardProps) {
               <span className="text-[11px] font-bold text-[#78828A]">
                 {property.transaction_type === 'rent'
                   ? 'القيمة الإيجارية'
-                  : property.payment_method === 'installment'
-                    ? 'إجمالي التقسيط'
-                    : 'السعر المطلوب'}
+                  : resolvedPaymentOption === 'installments'
+                    ? 'إجمالي السعر'
+                    : resolvedPaymentOption === 'both'
+                      ? 'كاش أو تقسيط'
+                      : 'السعر (كاش)'}
               </span>
               <div className="flex items-baseline gap-1">
                 <span className="text-base font-extrabold text-[#131E26]">

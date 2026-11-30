@@ -5,9 +5,11 @@ import type {
   Category,
   FacadeType,
   FinishingType,
+  InstallmentFrequency,
   LegalStatus,
   Location,
   PaymentMethod,
+  PaymentOption,
   PortalProperty,
   RentalPeriod,
   TransactionType,
@@ -81,9 +83,14 @@ export function PropertyForm({
   const [transactionType, setTransactionType] = useState<TransactionType>(
     initialData?.transaction_type || 'sale'
   );
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(
-    initialData?.payment_method || 'cash'
-  );
+  const initialPaymentOption: PaymentOption =
+    initialData?.payment_option ||
+    (initialData?.payment_method === 'installment'
+      ? 'installments'
+      : initialData?.payment_method === 'cash_or_installment'
+        ? 'both'
+        : 'cash');
+  const [paymentOption, setPaymentOption] = useState<PaymentOption>(initialPaymentOption);
   const [rentalPeriod, setRentalPeriod] = useState<RentalPeriod>(
     initialData?.rental_period || 'monthly'
   );
@@ -104,10 +111,15 @@ export function PropertyForm({
       ? String(initialData.down_payment_egp)
       : ''
   );
-  const [installmentPeriodMonths, setInstallmentPeriodMonths] = useState<string>(
-    initialData?.installment_period_months
-      ? String(initialData.installment_period_months)
-      : ''
+  const [installmentYears, setInstallmentYears] = useState<string>(
+    initialData?.installment_years
+      ? String(initialData.installment_years)
+      : initialData?.installment_period_months
+        ? String(Math.max(1, Math.round(initialData.installment_period_months / 12)))
+        : ''
+  );
+  const [installmentFrequency, setInstallmentFrequency] = useState<InstallmentFrequency>(
+    initialData?.installment_frequency || 'monthly'
   );
   const [insuranceDepositEgp, setInsuranceDepositEgp] = useState<string>(
     initialData?.insurance_deposit_egp !== undefined &&
@@ -254,9 +266,42 @@ export function PropertyForm({
 
   const isSale = transactionType === 'sale';
   const isRent = transactionType === 'rent';
-  const isInstallmentOnly = isSale && paymentMethod === 'installment';
-  const isDualSale = isSale && paymentMethod === 'cash_or_installment';
+  const isInstallmentOnly = isSale && paymentOption === 'installments';
+  const isDualSale = isSale && paymentOption === 'both';
   const supportsInstallmentSchedule = isInstallmentOnly || isDualSale;
+
+  const paymentMethod: PaymentMethod =
+    paymentOption === 'installments'
+      ? 'installment'
+      : paymentOption === 'both'
+        ? 'cash_or_installment'
+        : 'cash';
+
+  const parsedPrice = parseFloat(priceEgp);
+  const parsedInstPrice = installmentPriceEgp ? parseFloat(installmentPriceEgp) : NaN;
+  const parsedDownPayment = downPaymentEgp !== '' ? parseFloat(downPaymentEgp) : 0;
+  const parsedYears = installmentYears !== '' ? parseInt(installmentYears, 10) : 0;
+  const periodsPerYear =
+    installmentFrequency === 'quarterly'
+      ? 4
+      : installmentFrequency === 'semi_annual'
+        ? 2
+        : 12;
+  const totalPeriods = parsedYears > 0 ? parsedYears * periodsPerYear : 0;
+  const baseInstallmentTotal =
+    isDualSale && !isNaN(parsedInstPrice) && parsedInstPrice > 0
+      ? parsedInstPrice
+      : parsedPrice;
+  const liveInstallmentPreview =
+    supportsInstallmentSchedule &&
+    totalPeriods > 0 &&
+    !isNaN(baseInstallmentTotal) &&
+    baseInstallmentTotal > 0 &&
+    !isNaN(parsedDownPayment) &&
+    parsedDownPayment >= 0 &&
+    parsedDownPayment < baseInstallmentTotal
+      ? Math.round((baseInstallmentTotal - parsedDownPayment) / totalPeriods)
+      : null;
 
   const validateAndDispatch = async (shouldSubmitForReview: boolean) => {
     setGeneralError(null);
@@ -265,7 +310,8 @@ export function PropertyForm({
     const numPrice = parseFloat(priceEgp);
     const numInstPrice = installmentPriceEgp ? parseFloat(installmentPriceEgp) : null;
     const numDownPayment = downPaymentEgp !== '' ? parseFloat(downPaymentEgp) : null;
-    const numMonths = installmentPeriodMonths ? parseInt(installmentPeriodMonths, 10) : null;
+    const numYears = installmentYears ? parseInt(installmentYears, 10) : null;
+    const numMonths = numYears ? numYears * 12 : null;
 
     if (!categoryId || !locationId) {
       setGeneralError('يرجى اختيار التصنيف العقاري والمنطقة الجغرافية في سوهاج.');
@@ -277,34 +323,24 @@ export function PropertyForm({
       return;
     }
 
-    if (isSale) {
-      if (isDualSale) {
-        if (numInstPrice === null || isNaN(numInstPrice) || numInstPrice <= 0) {
-          setGeneralError(
-            'عند اختيار (كاش أو تقسيط) يجب إدخال إجمالي سعر التقسيط بقيمة أكبر من صفر (UD-02 = B).'
-          );
-          return;
-        }
-        if (
-          numDownPayment !== null &&
-          (numDownPayment < 0 || numDownPayment >= numInstPrice)
-        ) {
-          setGeneralError(
-            'مقدم التعاقد يجب أن يكون أكبر من أو يساوي 0 وأقل من إجمالي سعر التقسيط (OD-05 = A).'
-          );
-          return;
-        }
-      } else if (isInstallmentOnly) {
-        if (!numMonths || numMonths < 1) {
-          setGeneralError('يرجى تحديد مدة التقسيط بالأشهر لعقارات البيع بالتقسيط.');
-          return;
-        }
-        if (numDownPayment !== null && (numDownPayment < 0 || numDownPayment >= numPrice)) {
-          setGeneralError(
-            'مقدم التعاقد يجب أن يكون أكبر من أو يساوي 0 وأقل من إجمالي السعر (OD-05 = A).'
-          );
-          return;
-        }
+    if (isSale && supportsInstallmentSchedule) {
+      if (numDownPayment === null || isNaN(numDownPayment)) {
+        setGeneralError('يرجى إدخال قيمة المقدم (أو 0 إذا كان بدون مقدم).');
+        return;
+      }
+      if (!numYears || numYears < 1 || numYears > 30) {
+        setGeneralError('يرجى تحديد مدة التقسيط بالسنوات (من 1 إلى 30 سنة).');
+        return;
+      }
+
+      const comparisonTotal =
+        isDualSale && numInstPrice !== null && !isNaN(numInstPrice) && numInstPrice > 0
+          ? numInstPrice
+          : numPrice;
+
+      if (numDownPayment < 0 || numDownPayment >= comparisonTotal) {
+        setGeneralError('مقدم التعاقد يجب أن يكون أكبر من أو يساوي 0 وأقل من السعر الإجمالي.');
+        return;
       }
     }
 
@@ -314,15 +350,20 @@ export function PropertyForm({
       location_id: Number(locationId),
       transaction_type: transactionType,
       payment_method: isSale ? paymentMethod : null,
+      payment_option: isSale ? paymentOption : null,
       rental_period: isRent ? rentalPeriod : null,
       title_ar: titleAr.trim(),
       description_ar: descriptionAr.trim(),
       price_egp: numPrice,
-      installment_price_egp: isDualSale && numInstPrice !== null ? numInstPrice : null,
+      installment_price_egp:
+        isDualSale ? (numInstPrice && numInstPrice > 0 ? numInstPrice : numPrice) : null,
       down_payment_egp:
         supportsInstallmentSchedule && numDownPayment !== null ? numDownPayment : null,
       installment_period_months:
         supportsInstallmentSchedule && numMonths !== null ? numMonths : null,
+      installment_years:
+        supportsInstallmentSchedule && numYears !== null ? numYears : null,
+      installment_frequency: supportsInstallmentSchedule ? installmentFrequency : null,
       insurance_deposit_egp:
         isRent && insuranceDepositEgp !== '' ? parseFloat(insuranceDepositEgp) : null,
       area_sqm: parseFloat(areaSqm),
@@ -459,17 +500,41 @@ export function PropertyForm({
           />
 
           {isSale ? (
-            <Select
-              label="طريقة السداد المتاحة"
-              required
-              value={paymentMethod}
-              onChange={(e) => setPaymentMethod(e.target.value as PaymentMethod)}
-              options={Object.entries(PAYMENT_METHOD_LABELS).map(([value, label]) => ({
-                value,
-                label,
-              }))}
-              error={fieldErrors.payment_method?.[0]}
-            />
+            <div className="space-y-1.5 text-start">
+              <span className="block text-xs font-bold text-[#131E26]">
+                نظام السداد <span className="ms-1 text-[#C59B4E]">*</span>
+              </span>
+              <div className="grid grid-cols-3 gap-2 rounded-2xl bg-white p-1.5 ring-1 ring-[#131E26]/10">
+                {(
+                  [
+                    { value: 'cash', label: 'كاش فقط' },
+                    { value: 'installments', label: 'تقسيط فقط' },
+                    { value: 'both', label: 'كاش أو تقسيط' },
+                  ] as const
+                ).map((opt) => {
+                  const active = paymentOption === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => setPaymentOption(opt.value)}
+                      className={`cursor-pointer rounded-xl px-2 py-2.5 text-xs font-bold transition ${
+                        active
+                          ? 'bg-[#403E3D] text-[#FAF7F2] shadow-xs'
+                          : 'text-[#5C5855] hover:bg-[#FAF7F2]'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+              {(fieldErrors.payment_option?.[0] || fieldErrors.payment_method?.[0]) && (
+                <p className="text-xs font-semibold text-red-700">
+                  {fieldErrors.payment_option?.[0] || fieldErrors.payment_method?.[0]}
+                </p>
+              )}
+            </div>
           ) : (
             <Select
               label="دورية الإيجار"
@@ -495,8 +560,8 @@ export function PropertyForm({
             label={
               isRent
                 ? 'القيمة الإيجارية (ج.م)'
-                : isInstallmentOnly
-                  ? 'إجمالي سعر البيع بالتقسيط (ج.م)'
+                : supportsInstallmentSchedule
+                  ? 'إجمالي سعر الوحدة (بالتقسيط)'
                   : 'سعر البيع النقدي / الكاش (ج.م)'
             }
             placeholder="مثال: 2500000"
@@ -511,12 +576,11 @@ export function PropertyForm({
               type="number"
               min={1}
               step="0.01"
-              required
               className="bg-white"
-              label="إجمالي سعر البيع بالتقسيط (ج.م) — إلزامي"
+              label="سعر الكاش الفوري (اختياري — لو مختلف عن سعر التقسيط)"
               placeholder="مثال: 2950000"
               suffix="ج.م"
-              hint="يُعرض منفصلاً بجانب سعر الكاش"
+              hint="اتركه فارغاً إذا كان نفس السعر الإجمالي"
               value={installmentPriceEgp}
               onChange={(e) => setInstallmentPriceEgp(e.target.value)}
               error={fieldErrors.installment_price_egp?.[0]}
@@ -540,34 +604,64 @@ export function PropertyForm({
         </div>
 
         {supportsInstallmentSchedule && (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-            <Input
-              type="number"
-              min={0}
-              step="0.01"
-              className="bg-white"
-              label="مقدم التعاقد (ج.م — اختياري، يقبل 0 بدون مقدم)"
-              placeholder="مثال: 350000 أو 0"
-              suffix="ج.م"
-              hint="يجب أن يكون أقل من إجمالي سعر التقسيط"
-              value={downPaymentEgp}
-              onChange={(e) => setDownPaymentEgp(e.target.value)}
-              error={fieldErrors.down_payment_egp?.[0]}
-            />
+          <div className="space-y-4 rounded-2xl border border-[#CEB38F]/50 bg-white p-4 sm:p-5">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <Input
+                type="number"
+                min={0}
+                step="0.01"
+                required
+                className="bg-[#FAF7F2]"
+                label="قيمة المقدم (ج.م)"
+                placeholder="مثال: 350000 أو 0"
+                suffix="ج.م"
+                value={downPaymentEgp}
+                onChange={(e) => setDownPaymentEgp(e.target.value)}
+                error={fieldErrors.down_payment_egp?.[0]}
+              />
 
-            <Input
-              type="number"
-              min={1}
-              max={360}
-              required={isInstallmentOnly}
-              className="bg-white"
-              label="مدة التقسيط (بالأشهر)"
-              placeholder="مثال: 36"
-              suffix="شهر"
-              value={installmentPeriodMonths}
-              onChange={(e) => setInstallmentPeriodMonths(e.target.value)}
-              error={fieldErrors.installment_period_months?.[0]}
-            />
+              <Input
+                type="number"
+                min={1}
+                max={30}
+                required
+                className="bg-[#FAF7F2]"
+                label="مدة التقسيط بالسنوات"
+                placeholder="مثال: 5"
+                suffix="سنة"
+                value={installmentYears}
+                onChange={(e) => setInstallmentYears(e.target.value)}
+                error={fieldErrors.installment_years?.[0] || fieldErrors.installment_period_months?.[0]}
+              />
+
+              <Select
+                label="دورية القسط"
+                value={installmentFrequency}
+                onChange={(e) => setInstallmentFrequency(e.target.value as InstallmentFrequency)}
+                options={[
+                  { value: 'monthly', label: 'شهري' },
+                  { value: 'quarterly', label: 'ربع سنوي (كل 3 أشهر)' },
+                  { value: 'semi_annual', label: 'نصف سنوي (كل 6 أشهر)' },
+                ]}
+                error={fieldErrors.installment_frequency?.[0]}
+              />
+            </div>
+
+            {liveInstallmentPreview !== null && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[#F3EAD8] px-4 py-3 text-xs tabular-nums-west">
+                <span className="font-bold text-[#403E3D]">
+                  القسط التقديري المحسوب تلقائياً:
+                </span>
+                <span className="rounded-full bg-[#9F7753] px-4 py-1 text-sm font-extrabold text-white">
+                  {new Intl.NumberFormat('en-US').format(liveInstallmentPreview)} ج.م /{' '}
+                  {installmentFrequency === 'quarterly'
+                    ? 'ربع سنوي'
+                    : installmentFrequency === 'semi_annual'
+                      ? 'نصف سنوي'
+                      : 'شهرياً'}
+                </span>
+              </div>
+            )}
           </div>
         )}
       </div>

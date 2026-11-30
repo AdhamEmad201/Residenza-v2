@@ -1,5 +1,17 @@
 # RESIDENZA Changelog
 
+## [v2.4.0] - 2026-11-30 — Installment-Only Sales, MapLibre Overhaul, Poster Generator & Mobile UX
+- **Added (Backend)**:
+  - Migration `2026_11_30_000002_add_payment_option_and_installment_fields_to_properties_table` adding `payment_option` (`cash` | `installments` | `both`), `installment_years`, and `installment_frequency` (`monthly` | `quarterly` | `semi_annual`) with automatic backfill and sync with `payment_method` / `installment_period_months`.
+  - Updated `PortalPropertyController::store()` and `update()` to accept `images[]` (`nullable|array|max:15`, `max:10240` KB) directly via `PropertyMediaService`.
+  - Added `2026_11_29_000002_promote_owner_admin_user` and demo property seed migrations (`2026_11_29_000003`, `2026_11_30_000001`).
+- **Added / Changed (Frontend)**:
+  - **Installment-Only Sales**: Added 3-pill `نظام السداد` selector (`كاش فقط` / `تقسيط فقط` / `كاش أو تقسيط`), dynamic price labeling, `installment_years` & `installment_frequency` inputs, live installment calculator in `PropertyForm`, and updated `PropertyCard`, Map Floating Card, and `PricingBreakdown` (`خطة السداد`).
+  - **MapLibre GL Architectural Map**: Upgraded `SohagLuxuryMap` to `maplibre-gl` + `react-map-gl/maplibre` with inline `StyleSpecification` (`نهاري / ليلي` toggle), `fitBounds` auto-zoom, 2-part architectural price pins, and bottom-docked horizontal Floating Preview Card (replacing Leaflet `<Popup>`).
+  - **Social Media Poster Generator**: Added `PropertyPosterModal` (`html-to-image` + `qrcode.react`) in `/portal` supporting `1080x1920` Story & `1080x1080` Square PNG export with `/api/image-proxy` CORS safety.
+  - **Image Upload & Compression**: Added client-side Canvas resizing/compression (`imageCompression.ts`, max `1920px`, quality `0.85`), `FormData` upload with `_method: 'PATCH'`, and removed Unsplash fallback placeholders from `PropertyCard` and `PropertyGallery`.
+  - **Mobile UX Optimization**: Compact mobile hero/search capsule, horizontal snap-scroll carousels for companies/areas/pillars, compact `PropertyCard`, and sticky bottom WhatsApp/Call action bar on `/properties/[slug]`. Also fixed admin navbar wrapping in `Header.tsx` and updated `/contact` to 24/7 online-only details.
+
 ## [v2.3.0] - 2026-11-29 — Interactive Sohag Luxury Map & Contact Updates
 - **Added (Backend)**:
   - Migration `2026_11_29_000001_add_coordinates_to_properties_table` adding nullable `latitude` and `longitude` (`decimal(10, 7)`) columns to `properties`.

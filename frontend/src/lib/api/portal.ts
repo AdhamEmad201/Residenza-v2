@@ -5,9 +5,11 @@ import type {
   DocumentType,
   FacadeType,
   FinishingType,
+  InstallmentFrequency,
   LegalStatus,
   ModerationStatus,
   PaymentMethod,
+  PaymentOption,
   PortalProperty,
   PropertyDocument,
   PropertyImage,
@@ -25,6 +27,7 @@ export interface PortalPropertyPayload {
   location_id: number;
   transaction_type: TransactionType;
   payment_method?: PaymentMethod | null;
+  payment_option?: PaymentOption | null;
   rental_period?: RentalPeriod | null;
   title_ar: string;
   description_ar: string;
@@ -32,6 +35,8 @@ export interface PortalPropertyPayload {
   installment_price_egp?: number | string | null;
   down_payment_egp?: number | string | null;
   installment_period_months?: number | null;
+  installment_years?: number | null;
+  installment_frequency?: InstallmentFrequency | null;
   insurance_deposit_egp?: number | string | null;
   area_sqm: number | string;
   bedrooms?: number | null;

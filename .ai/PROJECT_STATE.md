@@ -1,8 +1,8 @@
 # RESIDENZA — PROJECT STATE
 
 > **Document Role**: Live tracker of project phase, Foundation Quality Gate verification, completed milestones, pending tasks, and documented assumptions.  
-> **Current Stage**: RESIDENZA `v2.3` COMPLETE — `FND-01`–`FND-04`, `DOM-01`, `DOM-02`, `UI-01`, `UI-02`, `v2.1` (Agency Storefronts & Companies Directory), `v2.2` (Admin Control Room & Business Analytics), `v2.3` (Interactive Sohag Luxury Map & Contact Updates) — **`ALL PHASES APPROVED & COMPLETE`** (Date: 2026-11-29)  
-> **Last Updated**: 2026-11-29  
+> **Current Stage**: RESIDENZA `v2.4` COMPLETE — `FND-01`–`FND-04`, `DOM-01`, `DOM-02`, `UI-01`, `UI-02`, `v2.1`, `v2.2`, `v2.3`, `v2.4` (Installment-Only Sales, MapLibre GL Map, Poster Generator, Image Compression & Mobile UX) — **`ALL PHASES APPROVED & COMPLETE`** (Date: 2026-11-30)  
+> **Last Updated**: 2026-11-30  
 
 ---
 
@@ -147,5 +147,12 @@ Per Architectural Quality Gate rules, no item is marked complete without live ex
 - [x] **SohagLuxuryMap Component (Frontend)**: Built SSR-safe (`ssr: false`) Leaflet + CartoDB Positron map with warm ivory/sepia styling, charcoal/bronze pulse pins, Arabic RTL popups, **Picker Mode** (quick-jump pills + click/drag + clear), and **Showcase Mode** (live map-pins + area filter).
 - [x] **UI Touchpoints & Contact Updates**: Wired into `PropertyForm` (collapsible optional picker), `/properties/[slug]` (conditional map + Google Maps navigation button), Homepage (`/` `"استكشف خريطة عقارات سوهاج"`), and updated `/contact` details (online-only, 24/7, `residenzarealestate@gmail.com`, `+201557377655`).
 - [x] **Verification**: Verified `59 passed (529 assertions)` in PHPUnit, `0 errors` in `npx tsc --noEmit`, and clean `npm run build` (`20/20` routes).
+
+### 4.4 v2.4 — Installment-Only Sales, MapLibre Overhaul, Poster Generator & Mobile UX (Completed 2026-11-30)
+- [x] **Installment-Only Sales (`payment_option`)**: Added `payment_option` (`cash` | `installments` | `both`), `installment_years`, and `installment_frequency` (`monthly` | `quarterly` | `semi_annual`) in backend & frontend (`PropertyForm` 3-pill selector + live installment calculator, `PropertyCard`, Map Floating Card, and `PricingBreakdown` `خطة السداد`).
+- [x] **MapLibre GL Map Overhaul**: Replaced Leaflet raster tiles with `maplibre-gl` + `react-map-gl/maplibre`, inline `StyleSpecification` (`نهاري / ليلي` toggle), `fitBounds`, 2-part architectural pins, and floating preview card.
+- [x] **Social Media Poster Generator**: Built `PropertyPosterModal` (`html-to-image` + `qrcode.react`) in `/portal` with `1080x1920` Story & `1080x1080` Square formats and `/api/image-proxy` route.
+- [x] **Image Compression & Real-Only Media**: Added Canvas compression (`imageCompression.ts`), `FormData` upload on create/edit, `10MB` backend limit, and removed Unsplash placeholder images from `PropertyCard` and `PropertyGallery`.
+- [x] **Mobile UX & Navbar Polish**: Compact hero/search, horizontal snap-scroll carousels, sticky mobile CTA bar on `/properties/[slug]`, and `whitespace-nowrap` admin navbar fix. Verified `59 passed (529 assertions)` in PHPUnit and `0 errors` in `npx tsc --noEmit`.
 
 - **Total Authorized Files in FND-04**: Exactly 19 files. Zero files outside this boundary were touched.

@@ -156,10 +156,11 @@ Full schema, API endpoint, quota, and Artisan command documentation is maintaine
 
 ---
 
-## 8. Interactive Sohag Luxury Map (`v2.3`)
+## 8. Interactive Sohag Luxury Map (`v2.3`) & `v2.4` Enhancements
 
-- **Backend Coordinates & Map Pins**: Optional `latitude` / `longitude` (`decimal(10, 7)`) on `properties`, validated in `StorePropertyRequest` / `UpdatePropertyRequest` / `AdminUpdatePropertyRequest`, and exposed via cached `GET /api/v1/properties/map-pins` (`60s` TTL with automatic cache invalidation on property/image updates).
-- **Frontend `SohagLuxuryMap`**: Dynamic (`ssr: false`) Leaflet + CartoDB Positron map with warm ivory/sepia styling, custom RTL popups, **Picker Mode** in `PropertyForm` (`/portal/properties/new`, `/portal/properties/[id]/edit`), conditional read-only map + Google Maps navigation on `/properties/[slug]`, and **Showcase Mode** on the Homepage (`/`).
-- **Automated Verification**: `php artisan test` (`59 passed, 529 assertions`), `npx tsc --noEmit` (`0 errors`), and `npm run build` (`20/20` routes).
+- **Backend Coordinates, Payment Options & Media**: Optional `latitude` / `longitude` (`decimal(10, 7)`) and `payment_option` (`cash` | `installments` | `both`), `installment_years`, `installment_frequency` on `properties`; cached `GET /api/v1/properties/map-pins` (`60s` TTL with auto-invalidation); and direct `images[]` multipart upload (`max 10MB`, up to 15 images) on `PortalPropertyController`.
+- **Frontend `SohagLuxuryMap` (MapLibre GL)**: Dynamic (`ssr: false`) MapLibre GL map (`react-map-gl/maplibre`) with `نهاري / ليلي` toggle, `fitBounds`, architectural price pins, floating preview card, **Picker Mode** in `PropertyForm`, and **Showcase Mode** on `/`.
+- **Poster Generator & Mobile UX (`v2.4`)**: Client-side PNG poster generator (`PropertyPosterModal` with `html-to-image` & `qrcode.react`) in `/portal`, Canvas image compression (`imageCompression.ts`), installment-only sales UI, and mobile snap-scroll carousels + sticky property CTA bar.
+- **Automated Verification**: `php artisan test` (`59 passed, 529 assertions`) and `npx tsc --noEmit` (`0 errors`).
 
 

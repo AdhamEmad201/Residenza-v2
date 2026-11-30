@@ -13,6 +13,8 @@ export type DocumentType = 'ownership_proof' | 'broker_authorization' | 'nationa
 // FND-04 Enums
 export type PropertyType = 'residential' | 'commercial' | 'administrative' | 'land';
 export type PaymentMethod = 'cash' | 'installment' | 'cash_or_installment';
+export type PaymentOption = 'cash' | 'installments' | 'both';
+export type InstallmentFrequency = 'monthly' | 'quarterly' | 'semi_annual';
 export type RentalPeriod = 'monthly' | 'quarterly' | 'yearly' | 'daily';
 export type LocationType = 'governorate' | 'markaz' | 'city' | 'district' | 'village';
 export type FacadeType =
@@ -194,6 +196,10 @@ export interface PropertyMapPin {
   title_ar: string;
   price_egp: number | null;
   transaction_type: TransactionType;
+  payment_option?: PaymentOption | null;
+  down_payment_egp?: number | null;
+  installment_years?: number | null;
+  installment_frequency?: InstallmentFrequency | null;
   latitude: number;
   longitude: number;
   area: {
@@ -216,6 +222,7 @@ export interface PublicProperty {
   slug: string;
   transaction_type: TransactionType;
   payment_method: PaymentMethod | null;
+  payment_option?: PaymentOption | null;
   rental_period: RentalPeriod | null;
   title_ar: string;
   description_ar: string;
@@ -223,6 +230,8 @@ export interface PublicProperty {
   installment_price_egp: string | null;
   down_payment_egp: string | null;
   installment_period_months: number | null;
+  installment_years?: number | null;
+  installment_frequency?: InstallmentFrequency | null;
   insurance_deposit_egp: string | null;
   area_sqm: string;
   bedrooms: number | null;
@@ -269,6 +278,7 @@ export interface PortalProperty {
   location_id: number;
   transaction_type: TransactionType;
   payment_method: PaymentMethod | null;
+  payment_option?: PaymentOption | null;
   rental_period: RentalPeriod | null;
   title_ar: string;
   description_ar: string;
@@ -276,6 +286,8 @@ export interface PortalProperty {
   installment_price_egp: string | null;
   down_payment_egp: string | null;
   installment_period_months: number | null;
+  installment_years?: number | null;
+  installment_frequency?: InstallmentFrequency | null;
   insurance_deposit_egp: string | null;
   area_sqm: string;
   bedrooms: number | null;

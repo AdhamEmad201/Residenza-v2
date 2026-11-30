@@ -22,6 +22,32 @@ class StorePropertyRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        $updates = [];
+
+        if ($this->filled('payment_option') && ! $this->filled('payment_method')) {
+            $updates['payment_method'] = match ($this->input('payment_option')) {
+                'installments' => PaymentMethod::Installment->value,
+                'both' => PaymentMethod::CashOrInstallment->value,
+                'cash' => PaymentMethod::Cash->value,
+                default => null,
+            };
+        }
+
+        if ($this->filled('installment_years') && ! $this->filled('installment_period_months')) {
+            $updates['installment_period_months'] = (int) $this->input('installment_years') * 12;
+        }
+
+        if ($this->input('payment_option') === 'both' && ! $this->filled('installment_price_egp') && $this->filled('price_egp')) {
+            $updates['installment_price_egp'] = $this->input('price_egp');
+        }
+
+        if ($updates !== []) {
+            $this->merge($updates);
+        }
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -36,6 +62,7 @@ class StorePropertyRequest extends FormRequest
             'location_id' => ['required', 'integer', Rule::exists('locations', 'id')->where('is_active', true)],
             'transaction_type' => ['required', 'string', Rule::enum(TransactionType::class)],
             'payment_method' => ['nullable', 'string', Rule::enum(PaymentMethod::class)],
+            'payment_option' => ['nullable', 'string', Rule::in(['cash', 'installments', 'both'])],
             'rental_period' => ['nullable', 'string', Rule::enum(RentalPeriod::class)],
             'title_ar' => ['required', 'string', 'min:5', 'max:200'],
             'description_ar' => ['required', 'string', 'min:10', 'max:10000'],
@@ -43,6 +70,8 @@ class StorePropertyRequest extends FormRequest
             'installment_price_egp' => ['nullable', 'numeric', 'gt:0', 'max:999999999999.99'],
             'down_payment_egp' => ['nullable', 'numeric', 'min:0', 'max:999999999999.99'],
             'installment_period_months' => ['nullable', 'integer', 'min:1', 'max:360'],
+            'installment_years' => ['nullable', 'integer', 'min:1', 'max:30'],
+            'installment_frequency' => ['nullable', 'string', Rule::in(['monthly', 'quarterly', 'semi_annual'])],
             'insurance_deposit_egp' => ['nullable', 'numeric', 'min:0', 'max:999999999999.99'],
             'area_sqm' => ['required', 'numeric', 'gt:0', 'max:99999999.99'],
             'bedrooms' => ['nullable', 'integer', 'min:0', 'max:50'],
@@ -87,12 +116,23 @@ class StorePropertyRequest extends FormRequest
     {
         $txType = $data['transaction_type'] ?? null;
         $pm = $data['payment_method'] ?? null;
+        $paymentOption = $data['payment_option'] ?? null;
         $price = isset($data['price_egp']) ? (float) $data['price_egp'] : null;
         $instPrice = isset($data['installment_price_egp']) && $data['installment_price_egp'] !== '' ? (float) $data['installment_price_egp'] : null;
         $downPayment = isset($data['down_payment_egp']) && $data['down_payment_egp'] !== '' ? (float) $data['down_payment_egp'] : null;
         $months = $data['installment_period_months'] ?? null;
+        $years = $data['installment_years'] ?? null;
         $rentalPeriod = $data['rental_period'] ?? null;
         $deposit = $data['insurance_deposit_egp'] ?? null;
+
+        if ($txType === TransactionType::Sale->value && ($paymentOption === 'installments' || $paymentOption === 'both')) {
+            if ($downPayment === null) {
+                $v->errors()->add('down_payment_egp', 'قيمة المقدم مطلوبة عند اختيار نظام التقسيط.');
+            }
+            if ($years === null && $months === null) {
+                $v->errors()->add('installment_years', 'مدة التقسيط بالسنوات مطلوبة عند اختيار نظام التقسيط.');
+            }
+        }
 
         if ($txType === TransactionType::Sale->value) {
             if ($pm === null) {

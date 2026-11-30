@@ -6,7 +6,6 @@ import { QRCodeSVG } from 'qrcode.react';
 import type { PortalProperty } from '@/types/api';
 import {
   FINISHING_TYPE_LABELS,
-  PAYMENT_METHOD_LABELS,
   RENTAL_PERIOD_LABELS,
   TRANSACTION_LABELS,
 } from '@/lib/api/public';
@@ -54,19 +53,6 @@ function toSafePosterImageSrc(rawUrl: string | null | undefined): string | null 
   }
 }
 
-function buildTransactionBadgeText(property: PortalProperty): string {
-  if (property.transaction_type === 'rent') {
-    const period = property.rental_period
-      ? RENTAL_PERIOD_LABELS[property.rental_period]
-      : '';
-    return period ? `إيجار ${period}` : TRANSACTION_LABELS.rent;
-  }
-  if (property.payment_method) {
-    return PAYMENT_METHOD_LABELS[property.payment_method];
-  }
-  return TRANSACTION_LABELS.sale;
-}
-
 interface PosterCanvasProps {
   property: PortalProperty;
   format: PosterFormat;
@@ -88,7 +74,95 @@ function PosterCanvas({
 
   const areaName = property.location?.name_ar || 'محافظة سوهاج';
   const propertyUrl = `https://residenza.company/properties/${property.slug}`;
-  const transactionLabel = buildTransactionBadgeText(property);
+
+  const isRent = property.transaction_type === 'rent';
+  const paymentMode =
+    property.payment_option ||
+    (property.payment_method === 'installment'
+      ? 'installments'
+      : property.payment_method === 'cash_or_installment'
+        ? 'both'
+        : 'cash');
+
+  const priceNum = Number(property.price_egp);
+  const instPriceNum =
+    property.installment_price_egp !== null && property.installment_price_egp !== undefined
+      ? Number(property.installment_price_egp)
+      : paymentMode === 'installments'
+        ? priceNum
+        : null;
+
+  const showCashBox =
+    (isRent || paymentMode === 'cash' || paymentMode === 'both') &&
+    !Number.isNaN(priceNum) &&
+    priceNum > 0;
+
+  const showInstallmentBox =
+    !isRent &&
+    (paymentMode === 'installments' || paymentMode === 'both') &&
+    instPriceNum !== null &&
+    !Number.isNaN(instPriceNum) &&
+    instPriceNum > 0;
+
+  const installmentItems: Array<{ label: string; value: string; subLabel?: string }> = [];
+  if (!isRent && (paymentMode === 'installments' || paymentMode === 'both')) {
+    if (
+      property.down_payment_egp !== null &&
+      property.down_payment_egp !== undefined &&
+      !Number.isNaN(Number(property.down_payment_egp))
+    ) {
+      const dp = Number(property.down_payment_egp);
+      installmentItems.push({
+        label: 'المقدم',
+        value: dp === 0 ? 'بدون مقدم' : formatPriceEgp(dp),
+      });
+    }
+
+    const hasYears = Boolean(property.installment_years && property.installment_years > 0);
+    const hasMonths = Boolean(
+      property.installment_period_months && property.installment_period_months > 0
+    );
+
+    if (hasYears || hasMonths) {
+      installmentItems.push({
+        label: 'مدة الأقساط',
+        value: hasYears
+          ? `${property.installment_years} سنوات`
+          : `${property.installment_period_months} شهر`,
+      });
+    }
+
+    if (showInstallmentBox && instPriceNum !== null && instPriceNum > 0 && (hasYears || hasMonths)) {
+      const freq = property.installment_frequency || 'monthly';
+      const periodsPerYear = freq === 'quarterly' ? 4 : freq === 'semi_annual' ? 2 : 12;
+      const freqLabel =
+        freq === 'quarterly' ? 'ربع سنوي' : freq === 'semi_annual' ? 'نصف سنوي' : 'شهرياً';
+      const totalPeriods = hasYears
+        ? (property.installment_years as number) * periodsPerYear
+        : Math.max(
+            1,
+            Math.round(((property.installment_period_months as number) / 12) * periodsPerYear)
+          );
+      const downPayment = Number(property.down_payment_egp ?? 0);
+      const periodicAmount =
+        totalPeriods > 0 ? Math.round((instPriceNum - downPayment) / totalPeriods) : 0;
+
+      if (periodicAmount > 0) {
+        installmentItems.push({
+          label: 'قيمة القسط',
+          value: formatPriceEgp(periodicAmount),
+          subLabel: freqLabel,
+        });
+      }
+    }
+  }
+
+  const installmentGridCols =
+    installmentItems.length === 1
+      ? 'grid-cols-1'
+      : installmentItems.length === 2
+        ? 'grid-cols-2'
+        : 'grid-cols-3';
 
   const specPills: string[] = [];
   if (property.area_sqm) {
@@ -157,7 +231,13 @@ function PosterCanvas({
         {/* Hero Property Card */}
         <div
           className={`relative overflow-hidden rounded-3xl border-2 border-[#CEB38F] bg-[#F3EAD8] shadow-ambient ${
-            isStory ? 'my-8 h-[760px]' : 'my-4 h-[380px]'
+            isStory
+              ? installmentItems.length > 0
+                ? 'my-6 h-[680px]'
+                : 'my-8 h-[760px]'
+              : installmentItems.length > 0
+                ? 'my-3 h-[300px]'
+                : 'my-4 h-[380px]'
           }`}
         >
           {imageSrc ? (
@@ -213,52 +293,109 @@ function PosterCanvas({
           )}
         </div>
 
-        {/* Price & Advertiser Row */}
-        <div className={`flex items-center justify-between gap-6 ${isStory ? 'mt-8' : 'mt-4'}`}>
-          {/* Advertiser Info (Start / Right in RTL) */}
-          <div className="flex items-center gap-4">
+        {/* Price Boxes + Advertiser + Conditional Installment Strip */}
+        <div className={isStory ? 'mt-6 space-y-4' : 'mt-3 space-y-2.5'}>
+          {/* Conditional Price Boxes */}
+          {(showCashBox || showInstallmentBox) && (
+            <div
+              className={`grid gap-3 ${
+                showCashBox && showInstallmentBox ? 'grid-cols-2' : 'grid-cols-1'
+              }`}
+            >
+              {showCashBox && (
+                <div
+                  className={`rounded-3xl border border-[#CEB38F] bg-[#403E3D] text-[#FAF7F2] shadow-lg tabular-nums-west ${
+                    isStory ? 'px-7 py-4' : 'px-5 py-3'
+                  }`}
+                >
+                  <span className={`block font-bold text-[#CEB38F] ${isStory ? 'text-lg' : 'text-xs'}`}>
+                    {isRent
+                      ? property.rental_period
+                        ? `إيجار ${RENTAL_PERIOD_LABELS[property.rental_period]}`
+                        : TRANSACTION_LABELS.rent
+                      : 'سعر الكاش'}
+                  </span>
+                  <span className={`mt-0.5 block font-extrabold text-white ${isStory ? 'text-[36px]' : 'text-[26px]'}`}>
+                    {formatPriceEgp(priceNum)}
+                  </span>
+                </div>
+              )}
+
+              {showInstallmentBox && instPriceNum !== null && (
+                <div
+                  style={{
+                    backgroundImage: 'linear-gradient(135deg, #9F7753 0%, #8A6346 100%)',
+                  }}
+                  className={`rounded-3xl border border-[#CEB38F] text-white shadow-lg tabular-nums-west ${
+                    isStory ? 'px-7 py-4' : 'px-5 py-3'
+                  }`}
+                >
+                  <span className={`block font-bold text-[#F3EAD8] ${isStory ? 'text-lg' : 'text-xs'}`}>
+                    إجمالي التقسيط
+                  </span>
+                  <span className={`mt-0.5 block font-extrabold ${isStory ? 'text-[36px]' : 'text-[26px]'}`}>
+                    {formatPriceEgp(instPriceNum)}
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Conditional Installment Details Strip (Only present fields) */}
+          {installmentItems.length > 0 && (
+            <div
+              className={`grid ${installmentGridCols} gap-2.5 rounded-2xl border border-[#CEB38F]/70 bg-white ${
+                isStory ? 'p-4' : 'p-3'
+              } tabular-nums-west`}
+            >
+              {installmentItems.map((item) => (
+                <div
+                  key={item.label}
+                  className={`rounded-xl bg-[#FAF7F2] text-center ${isStory ? 'px-3 py-3' : 'px-2 py-2'}`}
+                >
+                  <span className={`block font-bold text-[#7D7772] ${isStory ? 'text-base' : 'text-xs'}`}>
+                    {item.label}
+                  </span>
+                  <span className={`mt-0.5 block font-extrabold text-[#403E3D] ${isStory ? 'text-2xl' : 'text-base'}`}>
+                    {item.value}
+                  </span>
+                  {item.subLabel && (
+                    <span className={`block font-bold text-[#9F7753] ${isStory ? 'text-sm' : 'text-[11px]'}`}>
+                      {item.subLabel}
+                    </span>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Advertiser Info Row */}
+          <div className="flex items-center gap-3 pt-1">
             {companyLogoSrc ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={companyLogoSrc}
                 alt={company?.name || 'الشركة'}
                 crossOrigin="anonymous"
-                className={`${isStory ? 'h-20 w-20' : 'h-14 w-14'} rounded-2xl border border-[#CEB38F] bg-white object-cover p-1`}
+                className={`${isStory ? 'h-16 w-16' : 'h-12 w-12'} rounded-2xl border border-[#CEB38F] bg-white object-cover p-1`}
               />
             ) : (
               <div
                 className={`${
-                  isStory ? 'h-20 w-20 text-2xl' : 'h-14 w-14 text-lg'
+                  isStory ? 'h-16 w-16 text-xl' : 'h-12 w-12 text-base'
                 } flex items-center justify-center rounded-2xl border border-[#CEB38F] bg-[#F3EAD8] font-extrabold text-[#9F7753]`}
               >
                 R
               </div>
             )}
             <div>
-              <span className={`block font-semibold text-[#7D7772] ${isStory ? 'text-lg' : 'text-sm'}`}>
+              <span className={`block font-semibold text-[#7D7772] ${isStory ? 'text-base' : 'text-xs'}`}>
                 {company?.name ? 'مقدم من شركة' : 'جهة الإعلان'}
               </span>
-              <span className={`block font-extrabold text-[#403E3D] ${isStory ? 'text-2xl' : 'text-lg'}`}>
+              <span className={`block font-extrabold text-[#403E3D] ${isStory ? 'text-xl' : 'text-base'}`}>
                 {company?.name || 'معلن مباشر عبر ريزيدنزا'}
               </span>
             </div>
-          </div>
-
-          {/* Metallic Bronze Price Badge (End / Left in RTL) */}
-          <div
-            style={{
-              backgroundImage: 'linear-gradient(135deg, #9F7753 0%, #8A6346 100%)',
-            }}
-            className={`rounded-3xl border border-[#CEB38F] text-white shadow-lg tabular-nums-west ${
-              isStory ? 'px-9 py-5' : 'px-7 py-3.5'
-            }`}
-          >
-            <span className={`block font-bold text-[#F3EAD8] ${isStory ? 'text-lg' : 'text-sm'}`}>
-              {transactionLabel}
-            </span>
-            <span className={`mt-0.5 block font-extrabold ${isStory ? 'text-[42px]' : 'text-[30px]'}`}>
-              {formatPriceEgp(property.price_egp)}
-            </span>
           </div>
         </div>
       </div>
