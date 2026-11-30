@@ -22,51 +22,7 @@ import {
   type SohagLuxuryMapProps,
 } from './SohagLuxuryMap';
 
-type MapThemeMode = '3d' | 'satellite' | 'dark';
-
-const ARCHITECTURAL_3D_STYLE: StyleSpecification = {
-  version: 8,
-  sources: {
-    'esri-architectural-base': {
-      type: 'raster',
-      tiles: [
-        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
-      ],
-      tileSize: 256,
-      maxzoom: 17,
-      attribution: 'Tiles &copy; Esri | 3D &copy; OpenFreeMap',
-    },
-    'openfreemap-buildings': {
-      type: 'vector',
-      url: 'https://tiles.openfreemap.org/planet',
-    },
-  },
-  layers: [
-    {
-      id: 'esri-architectural-base-layer',
-      type: 'raster',
-      source: 'esri-architectural-base',
-      paint: {
-        'raster-saturation': -0.55,
-        'raster-brightness-min': 0.06,
-        'raster-contrast': 0.04,
-      },
-    },
-    {
-      id: 'openfreemap-buildings-3d',
-      type: 'fill-extrusion',
-      source: 'openfreemap-buildings',
-      'source-layer': 'building',
-      minzoom: 14,
-      paint: {
-        'fill-extrusion-color': '#E5DDD0',
-        'fill-extrusion-opacity': 0.85,
-        'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 12],
-        'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
-      },
-    },
-  ],
-};
+type MapThemeMode = 'satellite' | 'streets' | 'dark';
 
 const SATELLITE_MAP_STYLE: StyleSpecification = {
   version: 8,
@@ -77,8 +33,16 @@ const SATELLITE_MAP_STYLE: StyleSpecification = {
         'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
       ],
       tileSize: 256,
-      maxzoom: 16,
+      maxzoom: 18,
       attribution: 'Tiles &copy; Esri',
+    },
+    'esri-transportation-overlay': {
+      type: 'raster',
+      tiles: [
+        'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',
+      ],
+      tileSize: 256,
+      maxzoom: 18,
     },
     'esri-labels-overlay': {
       type: 'raster',
@@ -86,7 +50,7 @@ const SATELLITE_MAP_STYLE: StyleSpecification = {
         'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
       ],
       tileSize: 256,
-      maxzoom: 16,
+      maxzoom: 18,
     },
   },
   layers: [
@@ -96,12 +60,40 @@ const SATELLITE_MAP_STYLE: StyleSpecification = {
       source: 'esri-world-imagery',
     },
     {
+      id: 'esri-transportation-overlay-layer',
+      type: 'raster',
+      source: 'esri-transportation-overlay',
+      paint: {
+        'raster-opacity': 0.65,
+      },
+    },
+    {
       id: 'esri-labels-overlay-layer',
       type: 'raster',
       source: 'esri-labels-overlay',
       paint: {
-        'raster-opacity': 0.78,
+        'raster-opacity': 0.85,
       },
+    },
+  ],
+};
+
+const STREETS_MAP_STYLE: StyleSpecification = {
+  version: 8,
+  sources: {
+    'osm-streets': {
+      type: 'raster',
+      tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+      tileSize: 256,
+      maxzoom: 19,
+      attribution: '&copy; OpenStreetMap contributors',
+    },
+  },
+  layers: [
+    {
+      id: 'osm-streets-layer',
+      type: 'raster',
+      source: 'osm-streets',
     },
   ],
 };
@@ -109,32 +101,41 @@ const SATELLITE_MAP_STYLE: StyleSpecification = {
 const DARK_MAP_STYLE: StyleSpecification = {
   version: 8,
   sources: {
-    'esri-street-dark': {
+    'esri-dark-base': {
       type: 'raster',
       tiles: [
-        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+        'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
       ],
       tileSize: 256,
+      maxzoom: 16,
       attribution: 'Tiles &copy; Esri',
+    },
+    'esri-dark-reference': {
+      type: 'raster',
+      tiles: [
+        'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
+      ],
+      tileSize: 256,
+      maxzoom: 16,
     },
   },
   layers: [
     {
-      id: 'esri-street-dark-layer',
+      id: 'esri-dark-base-layer',
       type: 'raster',
-      source: 'esri-street-dark',
-      paint: {
-        'raster-saturation': -0.82,
-        'raster-brightness-max': 0.36,
-        'raster-contrast': 0.35,
-      },
+      source: 'esri-dark-base',
+    },
+    {
+      id: 'esri-dark-reference-layer',
+      type: 'raster',
+      source: 'esri-dark-reference',
     },
   ],
 };
 
 const MAP_STYLES: Record<MapThemeMode, StyleSpecification> = {
-  '3d': ARCHITECTURAL_3D_STYLE,
   satellite: SATELLITE_MAP_STYLE,
+  streets: STREETS_MAP_STYLE,
   dark: DARK_MAP_STYLE,
 };
 
@@ -165,7 +166,7 @@ export default function SohagLuxuryMapClient({
   className = '',
 }: SohagLuxuryMapProps) {
   const mapRef = useRef<MapRef | null>(null);
-  const [mapTheme, setMapTheme] = useState<MapThemeMode>('3d');
+  const [mapTheme, setMapTheme] = useState<MapThemeMode>('satellite');
   const [activeJumpId, setActiveJumpId] = useState<string | null>(null);
 
   // Showcase state
@@ -277,31 +278,6 @@ export default function SohagLuxuryMapClient({
     if (mode !== 'showcase' || filteredPins.length === 0) return;
     fitPinsBounds(filteredPins);
   }, [mode, filteredPins, fitPinsBounds]);
-
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map) return;
-    const currentZoom = map.getZoom();
-    const shouldTilt = mapTheme === '3d' && currentZoom >= 13;
-    map.easeTo({
-      pitch: shouldTilt ? 35 : 0,
-      bearing: shouldTilt ? -12 : 0,
-      duration: 550,
-    });
-  }, [mapTheme]);
-
-  const sync3DPitchWithZoom = useCallback(() => {
-    if (mapTheme !== '3d') return;
-    const map = mapRef.current;
-    if (!map) return;
-    const zoom = map.getZoom();
-    const currentPitch = map.getPitch();
-    if (zoom >= 13 && currentPitch < 10) {
-      map.easeTo({ pitch: 35, bearing: -12, duration: 450 });
-    } else if (zoom < 13 && currentPitch > 5) {
-      map.easeTo({ pitch: 0, bearing: 0, duration: 450 });
-    }
-  }, [mapTheme]);
 
   const handleMapClick = (event: MapLayerMouseEvent) => {
     if (isInteractivePicker && onChange) {
@@ -415,8 +391,8 @@ export default function SohagLuxuryMapClient({
             latitude: initialCenter[0],
             longitude: initialCenter[1],
             zoom: initialZoom,
-            pitch: mapTheme === '3d' && initialZoom >= 13 ? 35 : 0,
-            bearing: mapTheme === '3d' && initialZoom >= 13 ? -12 : 0,
+            pitch: 0,
+            bearing: 0,
           }}
           mapStyle={MAP_STYLES[mapTheme]}
           maxZoom={18}
@@ -426,7 +402,6 @@ export default function SohagLuxuryMapClient({
               fitPinsBounds(filteredPins);
             }
           }}
-          onZoomEnd={sync3DPitchWithZoom}
           onClick={handleMapClick}
           style={{ width: '100%', height: '100%' }}
         >
@@ -520,12 +495,12 @@ export default function SohagLuxuryMapClient({
         {/* Subtle Inner Vignette */}
         <div className="pointer-events-none absolute inset-0 rounded-3xl ring-1 ring-inset ring-black/5" />
 
-        {/* 3-Mode Architectural / Satellite / Dark Switcher (Top-Left visually in RTL) */}
+        {/* 3-Mode Satellite / Streets / Dark Switcher (Top-Left visually in RTL) */}
         <div className="absolute end-3 top-3 z-20 flex items-center gap-0.5 rounded-full border border-[#CEB38F]/50 bg-white/95 p-1 shadow-md backdrop-blur-md">
           {(
             [
-              { id: '3d', label: 'معماري 3D' },
               { id: 'satellite', label: 'قمر صناعي' },
+              { id: 'streets', label: 'شوارع وأحياء' },
               { id: 'dark', label: 'ليلي' },
             ] as const
           ).map((item) => {
