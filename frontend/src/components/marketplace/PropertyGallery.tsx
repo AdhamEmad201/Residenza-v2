@@ -185,13 +185,13 @@ export function PropertyGallery({
           role="dialog"
           aria-modal="true"
           aria-label="عارض صور العقار"
-          className="motion-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-[#131E26]/95 p-4 backdrop-blur-md"
+          className="motion-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-[#232221]/95 p-4 backdrop-blur-md"
         >
           <div className="motion-modal-panel relative flex max-h-full w-full max-w-5xl flex-col items-center">
             <div className="mb-4 flex w-full items-center justify-between text-white">
               <div className="text-xs font-bold tabular-nums-west">
                 <span>{title}</span>
-                <span className="mx-2 text-[#C59B4E]">•</span>
+                <span className="mx-2 text-[#CEB38F]">•</span>
                 <span>
                   {activeIndex + 1} / {total}
                 </span>
@@ -219,7 +219,7 @@ export function PropertyGallery({
                     type="button"
                     onClick={handlePrev}
                     aria-label="السابق"
-                    className="absolute start-4 top-1/2 -translate-y-1/2 flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-white/90 text-[#131E26] shadow-lg transition hover:bg-[#C59B4E] hover:text-white"
+                    className="absolute start-4 top-1/2 -translate-y-1/2 flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-white/90 text-[#403E3D] shadow-lg transition hover:bg-[#9F7753] hover:text-white"
                   >
                     &#8594;
                   </button>
@@ -227,7 +227,7 @@ export function PropertyGallery({
                     type="button"
                     onClick={handleNext}
                     aria-label="التالي"
-                    className="absolute end-4 top-1/2 -translate-y-1/2 flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-white/90 text-[#131E26] shadow-lg transition hover:bg-[#C59B4E] hover:text-white"
+                    className="absolute end-4 top-1/2 -translate-y-1/2 flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-white/90 text-[#403E3D] shadow-lg transition hover:bg-[#9F7753] hover:text-white"
                   >
                     &#8592;
                   </button>

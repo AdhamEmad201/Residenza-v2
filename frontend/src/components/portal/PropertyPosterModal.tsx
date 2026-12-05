@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { toPng } from 'html-to-image';
 import { QRCodeSVG } from 'qrcode.react';
 import type { PortalProperty } from '@/types/api';
@@ -453,6 +453,15 @@ export function PropertyPosterModal({
   const [exportError, setExportError] = useState<string | null>(null);
   const exportRef = useRef<HTMLDivElement>(null);
 
+  useEffect(() => {
+    if (!property) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [property, onClose]);
+
   const primaryImage = useMemo(() => {
     if (!property?.images || property.images.length === 0) return null;
     const found =
@@ -502,6 +511,9 @@ export function PropertyPosterModal({
       role="dialog"
       aria-modal="true"
       aria-label="تحميل بوستر للنشر"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
       className="motion-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-[#131E26]/70 p-4 backdrop-blur-xs"
     >
       <div className="motion-modal-panel relative flex max-h-[94vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-[#CEB38F]/50 bg-white shadow-ambient-lg">

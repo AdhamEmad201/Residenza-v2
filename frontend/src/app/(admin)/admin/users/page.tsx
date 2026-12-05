@@ -14,6 +14,7 @@ import {
   UserStatusBadge,
 } from '@/components/dashboard/StatusBadges';
 import { ApiError } from '@/lib/api/client';
+import { buildWhatsappUrl } from '@/lib/utils/media';
 
 function isUserOnline(lastSeenAt?: string | null): boolean {
   if (!lastSeenAt) return false;
@@ -21,12 +22,11 @@ function isUserOnline(lastSeenAt?: string | null): boolean {
   return diffMs <= 5 * 60 * 1000;
 }
 
-function buildWhatsappUrl(phone: string, name: string): string {
-  const digits = phone.replace(/\D/g, '');
-  const normalized = digits.startsWith('0') ? `2${digits}` : digits.startsWith('20') ? digits : `20${digits}`;
-  return `https://wa.me/${normalized}?text=${encodeURIComponent(
+function buildUserWhatsappUrl(phone: string, name: string): string {
+  return buildWhatsappUrl(
+    phone,
     `مرحباً ${name}، معك إدارة منصة ريزيدنزا العقارية بسوهاج:`
-  )}`;
+  );
 }
 
 export default function AdminUsersPage() {
@@ -247,7 +247,7 @@ export default function AdminUsersPage() {
                         <div className="flex flex-wrap items-center justify-end gap-2">
                           {u.phone && (
                             <a
-                              href={buildWhatsappUrl(u.whatsapp_number || u.phone, u.name)}
+                              href={buildUserWhatsappUrl(u.whatsapp_number || u.phone, u.name)}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="rounded-full bg-[#E8F6EF] px-3 py-1.5 text-[11px] font-bold text-[#136F48] transition hover:bg-[#136F48] hover:text-white"

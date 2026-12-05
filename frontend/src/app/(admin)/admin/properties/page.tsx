@@ -16,6 +16,7 @@ import { TRANSACTION_LABELS } from '@/lib/api/public';
 import { formatAreaSqm, formatPriceEgp } from '@/lib/utils/format';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ApiError } from '@/lib/api/client';
+import { buildWhatsappUrl } from '@/lib/utils/media';
 
 type FilterTab = 'pending' | 'approved' | 'rejected' | 'stale' | '';
 
@@ -26,12 +27,6 @@ const QUEUE_TABS: Array<{ value: FilterTab; label: string }> = [
   { value: 'stale', label: 'عقارات قديمة (+45 يوم)' },
   { value: '', label: 'الكل' },
 ];
-
-function buildWhatsappUrl(phone: string, text: string): string {
-  const digits = phone.replace(/\D/g, '');
-  const normalized = digits.startsWith('0') ? `2${digits}` : digits.startsWith('20') ? digits : `20${digits}`;
-  return `https://wa.me/${normalized}?text=${encodeURIComponent(text)}`;
-}
 
 export default function AdminPropertiesPage() {
   const [properties, setProperties] = useState<AdminProperty[]>([]);

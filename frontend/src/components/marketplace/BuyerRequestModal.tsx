@@ -40,6 +40,15 @@ export function BuyerRequestBanner() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen]);
+
+  useEffect(() => {
     let active = true;
     async function loadAreas() {
       const cfg = await getPublicSiteConfig();
@@ -118,6 +127,9 @@ export function BuyerRequestBanner() {
           role="dialog"
           aria-modal="true"
           aria-label="نموذج اطلب عقارك"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsOpen(false);
+          }}
           className="motion-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
         >
           <div className="motion-modal-panel relative w-full max-w-lg rounded-3xl bg-white p-6 shadow-ambient-lg sm:p-8">

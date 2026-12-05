@@ -5,7 +5,8 @@ import Link from 'next/link';
 import { DashboardShell } from '@/components/dashboard/DashboardShell';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
-import { ApiError, BACKEND_URL } from '@/lib/api/client';
+import { ApiError } from '@/lib/api/client';
+import { resolveMediaUrl } from '@/lib/utils/media';
 import {
   createMyCompanyProject,
   deleteMyCompanyProject,
@@ -22,18 +23,6 @@ const PRESET_ACCENT_COLORS = [
   { hex: '#1E3A8A', label: 'كحلي ملكي' },
   { hex: '#7C2D12', label: 'نحاسي دافئ' },
 ];
-
-function resolveMediaUrl(url?: string | null, filePath?: string | null): string | null {
-  if (filePath) {
-    return `${BACKEND_URL}/storage/${filePath.replace(/^\/+/, '')}`;
-  }
-  if (url) {
-    return url.startsWith('http')
-      ? url
-      : `${BACKEND_URL}${url.startsWith('/') ? url : `/${url}`}`;
-  }
-  return null;
-}
 
 function sanitizeHexColor(raw?: string | null): string {
   return raw && /^#[0-9A-Fa-f]{6}$/.test(raw) ? raw : '#9F7753';

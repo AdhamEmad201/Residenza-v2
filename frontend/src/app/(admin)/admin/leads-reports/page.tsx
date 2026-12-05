@@ -15,13 +15,8 @@ import {
   updateAdminReport,
 } from '@/lib/api/admin';
 import { formatPriceEgp } from '@/lib/utils/format';
+import { buildWhatsappUrl } from '@/lib/utils/media';
 import { ApiError } from '@/lib/api/client';
-
-function buildWhatsappUrl(phone: string, text: string): string {
-  const digits = phone.replace(/\D/g, '');
-  const normalized = digits.startsWith('0') ? `2${digits}` : digits.startsWith('20') ? digits : `20${digits}`;
-  return `https://wa.me/${normalized}?text=${encodeURIComponent(text)}`;
-}
 
 export default function AdminLeadsAndReportsPage() {
   const [activeTab, setActiveTab] = useState<'leads' | 'reports'>('leads');

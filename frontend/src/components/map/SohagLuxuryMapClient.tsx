@@ -466,16 +466,16 @@ export default function SohagLuxuryMapClient({
                 >
                   <div
                     className={`flex cursor-pointer flex-col items-center transition-transform duration-200 ${
-                      isSelected ? 'scale-110' : 'hover:scale-105'
+                      isSelected ? 'z-50 scale-110' : 'hover:z-40 hover:scale-105'
                     }`}
                   >
                     {/* Compact Architectural Price Pill */}
                     <div
                       dir="ltr"
-                      className={`rounded-full px-3 py-1 text-xs font-extrabold tracking-tight shadow-md transition-colors duration-200 tabular-nums-west ${
+                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold leading-tight tracking-tight shadow-md transition-colors duration-200 tabular-nums-west ${
                         isSelected
                           ? 'border border-[#FAF7F2] bg-[#9F7753] text-white'
-                          : 'border border-[#CEB38F] bg-[#1C1B1A] text-white hover:border-white'
+                          : 'border border-[#CEB38F] bg-[#1C1B1A]/95 text-white hover:border-white'
                       }`}
                     >
                       {priceLabel}
@@ -483,13 +483,13 @@ export default function SohagLuxuryMapClient({
 
                     {/* Tiny Downward Pointer Triangle */}
                     <div
-                      className={`h-0 w-0 border-x-[5px] border-t-[6px] border-x-transparent transition-colors duration-200 ${
-                        isSelected ? 'border-t-[#9F7753]' : 'border-t-[#1C1B1A]'
+                      className={`h-0 w-0 border-x-[4px] border-t-[5px] border-x-transparent transition-colors duration-200 ${
+                        isSelected ? 'border-t-[#9F7753]' : 'border-t-[#1C1B1A]/95'
                       }`}
                     />
 
                     {/* Glowing Bronze Anchor Dot */}
-                    <span className="mt-0.5 h-2.5 w-2.5 rounded-full bg-[#9F7753] ring-4 ring-[#9F7753]/30" />
+                    <span className="mt-0.5 h-2 w-2 rounded-full bg-[#9F7753] ring-2 ring-[#9F7753]/35" />
                   </div>
                 </Marker>
               );

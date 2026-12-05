@@ -79,13 +79,13 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
         {/* Soft Pill Breadcrumb Navigation */}
         <nav
           aria-label="مسار التنقل"
-          className="mb-6 inline-flex flex-wrap items-center gap-2 rounded-full bg-[#F3EDE2] px-5 py-2 text-xs font-semibold text-[#4A555E]"
+          className="mb-6 inline-flex flex-wrap items-center gap-2 rounded-full bg-[#F3EAD8] px-5 py-2 text-xs font-semibold text-[#5C5855]"
         >
-          <Link href="/" className="hover:text-[#131E26]">
+          <Link href="/" className="hover:text-[#403E3D]">
             الرئيسية
           </Link>
           <span>/</span>
-          <Link href="/properties" className="hover:text-[#131E26]">
+          <Link href="/properties" className="hover:text-[#403E3D]">
             عقارات سوهاج
           </Link>
           {property.category && (
@@ -93,7 +93,7 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
               <span>/</span>
               <Link
                 href={`/properties?category_id=${property.category.id}`}
-                className="hover:text-[#131E26]"
+                className="hover:text-[#403E3D]"
               >
                 {property.category.name_ar}
               </Link>
@@ -104,14 +104,14 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
               <span>/</span>
               <Link
                 href={`/properties?location_id=${property.location.id}`}
-                className="hover:text-[#131E26]"
+                className="hover:text-[#403E3D]"
               >
                 {property.location.name_ar}
               </Link>
             </>
           )}
           <span>/</span>
-          <span className="font-mono font-bold text-[#A67C33] tabular-nums-west">
+          <span className="font-mono font-bold text-[#9F7753] tabular-nums-west">
             {property.reference_code}
           </span>
         </nav>
@@ -124,7 +124,7 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
                 <span className="h-2 w-2 rounded-full bg-[#16A34A]" aria-hidden="true" />
                 معتمد للنشر — تمت مراجعة البيانات
               </span>
-              <span className="rounded-full bg-[#131E26] px-4 py-1.5 font-bold text-white">
+              <span className="rounded-full bg-[#403E3D] px-4 py-1.5 font-bold text-[#FAF7F2]">
                 {TRANSACTION_LABELS[property.transaction_type]}
               </span>
               {property.is_featured && (

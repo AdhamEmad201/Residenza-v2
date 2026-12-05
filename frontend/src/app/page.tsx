@@ -58,39 +58,52 @@ export default async function HomePage() {
             </div>
 
             {/* Hero Foreground Typography & Atmosphere */}
-            <div className="relative z-10 px-5 pt-6 pb-20 sm:px-12 sm:pt-20 sm:pb-32 lg:px-16 lg:pt-24">
+            <div className="relative z-10 px-5 pt-6 pb-16 sm:px-12 sm:pt-20 sm:pb-32 lg:px-16 lg:pt-24">
               <div className="max-w-3xl">
-                <div className="inline-flex flex-wrap items-center gap-2 rounded-full bg-[#131E26]/88 px-3.5 py-1 text-[11px] font-bold text-[#F7EFE0] sm:px-4 sm:py-1.5 sm:text-xs">
+                <div className="inline-flex flex-wrap items-center gap-2 rounded-full bg-[#403E3D]/88 px-3.5 py-1 text-[11px] font-bold text-[#FAF7F2] sm:px-4 sm:py-1.5 sm:text-xs">
                   <span className="h-2 w-2 rounded-full bg-[#22C55E]" aria-hidden="true" />
                   <span>معتمد للنشر — تمت مراجعة البيانات</span>
                   <span className="hidden text-white/40 sm:inline">•</span>
-                  <span className="hidden text-[#E5C378] sm:inline">سوهاج وسوهاج الجديدة</span>
+                  <span className="hidden text-[#CEB38F] sm:inline">سوهاج وسوهاج الجديدة</span>
                 </div>
 
                 <h1 className="mt-4 text-2xl font-extrabold leading-[1.2] tracking-tight text-white sm:mt-6 sm:text-4xl lg:text-6xl">
                   حيث تلتقي فخامة المعمار بصفاء الاستثمار في{' '}
-                  <span className="text-[#E5C378]">سوهاج</span>
+                  <span className="text-[#CEB38F]">سوهاج</span>
                 </h1>
 
-                <p className="mt-3 line-clamp-2 max-w-2xl text-xs leading-relaxed text-white/90 sm:mt-5 sm:line-clamp-none sm:text-lg">
+                <p className="mt-2.5 line-clamp-2 max-w-2xl text-xs leading-relaxed text-white/90 sm:mt-5 sm:line-clamp-none sm:text-lg">
                   اكتشف نخبة الوحدات السكنية، الفيلات، المقرات الإدارية، والأراضي المعتمدة في مدينة سوهاج ومدينة سوهاج الجديدة بشفافية مالية كاملة تفصل بين سعر الكاش وخطة التقسيط.
                 </p>
 
-                {/* Floating Stat Pills */}
-                <dl className="mt-5 grid grid-cols-2 gap-2.5 tabular-nums-west sm:mt-8 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
-                  <div className="rounded-2xl bg-[#131E26]/88 px-3.5 py-2 sm:px-4 sm:py-2.5">
-                    <dt className="text-[10px] text-white/75 sm:text-[11px]">عقارات معتمدة</dt>
-                    <dd className="text-lg font-extrabold text-white sm:text-xl">
+                {/* Compact Single-Row Stat Strip (Mobile) */}
+                <div className="mt-4 flex items-center justify-between gap-2 rounded-2xl bg-[#403E3D]/88 px-3.5 py-2 text-[11px] text-white/90 tabular-nums-west sm:hidden">
+                  <span className="font-extrabold text-white">
+                    {propertiesResult.meta.total}+ <span className="font-normal text-white/75">عقار</span>
+                  </span>
+                  <span className="text-white/30">•</span>
+                  <span className="font-extrabold text-[#CEB38F]">
+                    38 <span className="font-normal text-white/75">وجهة</span>
+                  </span>
+                  <span className="text-white/30">•</span>
+                  <span className="font-bold text-white">كاش وتقسيط</span>
+                </div>
+
+                {/* Floating Stat Pills (Desktop) */}
+                <dl className="mt-8 hidden flex-wrap items-center gap-3 tabular-nums-west sm:flex">
+                  <div className="rounded-2xl bg-[#403E3D]/88 px-4 py-2.5">
+                    <dt className="text-[11px] text-white/75">عقارات معتمدة</dt>
+                    <dd className="text-xl font-extrabold text-white">
                       {propertiesResult.meta.total}+
                     </dd>
                   </div>
-                  <div className="rounded-2xl bg-[#131E26]/88 px-3.5 py-2 sm:px-4 sm:py-2.5">
-                    <dt className="text-[10px] text-white/75 sm:text-[11px]">وجهة في سوهاج</dt>
-                    <dd className="text-lg font-extrabold text-[#E5C378] sm:text-xl">38</dd>
+                  <div className="rounded-2xl bg-[#403E3D]/88 px-4 py-2.5">
+                    <dt className="text-[11px] text-white/75">وجهة في سوهاج</dt>
+                    <dd className="text-xl font-extrabold text-[#CEB38F]">38</dd>
                   </div>
-                  <div className="col-span-2 rounded-2xl bg-[#131E26]/88 px-3.5 py-2 sm:col-span-1 sm:px-4 sm:py-2.5">
-                    <dt className="text-[10px] text-white/75 sm:text-[11px]">نظام التسعير</dt>
-                    <dd className="text-xs font-bold text-white sm:text-sm">كاش وتقسيط منفصل</dd>
+                  <div className="rounded-2xl bg-[#403E3D]/88 px-4 py-2.5">
+                    <dt className="text-[11px] text-white/75">نظام التسعير</dt>
+                    <dd className="text-sm font-bold text-white">كاش وتقسيط منفصل</dd>
                   </div>
                 </dl>
               </div>
@@ -98,45 +111,49 @@ export default async function HomePage() {
           </div>
 
           {/* Floating Glassmorphic Search Capsule */}
-          <div className="relative z-20 mx-auto -mt-12 max-w-5xl px-1 sm:-mt-16 sm:px-6">
+          <div className="relative z-20 mx-auto -mt-10 max-w-5xl px-1 sm:-mt-16 sm:px-6">
             <div className="rounded-3xl bg-white/95 p-4 shadow-capsule backdrop-blur-md sm:p-7">
               {/* Quick-Filter Category Pills */}
-              <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-                <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-                  <span className="text-xs font-bold text-[#78828A] sm:me-1">
+              <div className="mb-4 flex flex-col gap-2.5 sm:mb-5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+                <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-0.5 sm:flex-wrap">
+                  <span className="shrink-0 text-xs font-bold text-[#7D7772] sm:me-1">
                     تصفح سريع:
                   </span>
-                  <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
-                    <Link
-                      href="/properties?property_type=residential"
-                      className="rounded-full bg-[#FAF7F2] px-3 py-2 text-center text-xs font-bold text-[#131E26] transition-all hover:bg-[#131E26] hover:text-white sm:px-4 sm:py-1.5"
-                    >
-                      شقق وفيلات سكنية
-                    </Link>
-                    <Link
-                      href="/properties?property_type=commercial"
-                      className="rounded-full bg-[#FAF7F2] px-3 py-2 text-center text-xs font-bold text-[#131E26] transition-all hover:bg-[#131E26] hover:text-white sm:px-4 sm:py-1.5"
-                    >
-                      محلات ومقرات تجارية
-                    </Link>
-                    <Link
-                      href="/properties?property_type=administrative"
-                      className="rounded-full bg-[#FAF7F2] px-3 py-2 text-center text-xs font-bold text-[#131E26] transition-all hover:bg-[#131E26] hover:text-white sm:px-4 sm:py-1.5"
-                    >
-                      مكاتب وعيادات إدارية
-                    </Link>
-                    <Link
-                      href="/properties?property_type=land"
-                      className="rounded-full bg-[#FAF7F2] px-3 py-2 text-center text-xs font-bold text-[#131E26] transition-all hover:bg-[#131E26] hover:text-white sm:px-4 sm:py-1.5"
-                    >
-                      أراضي استثمارية
-                    </Link>
-                  </div>
+                  <Link
+                    href="/properties?property_type=residential"
+                    className="shrink-0 whitespace-nowrap rounded-full bg-[#FAF7F2] px-3.5 py-1.5 text-xs font-bold text-[#403E3D] transition-all hover:bg-[#403E3D] hover:text-white"
+                  >
+                    شقق وفيلات سكنية
+                  </Link>
+                  <Link
+                    href="/properties?property_type=commercial"
+                    className="shrink-0 whitespace-nowrap rounded-full bg-[#FAF7F2] px-3.5 py-1.5 text-xs font-bold text-[#403E3D] transition-all hover:bg-[#403E3D] hover:text-white"
+                  >
+                    محلات ومقرات تجارية
+                  </Link>
+                  <Link
+                    href="/properties?property_type=administrative"
+                    className="shrink-0 whitespace-nowrap rounded-full bg-[#FAF7F2] px-3.5 py-1.5 text-xs font-bold text-[#403E3D] transition-all hover:bg-[#403E3D] hover:text-white"
+                  >
+                    مكاتب وعيادات إدارية
+                  </Link>
+                  <Link
+                    href="/properties?property_type=land"
+                    className="shrink-0 whitespace-nowrap rounded-full bg-[#FAF7F2] px-3.5 py-1.5 text-xs font-bold text-[#403E3D] transition-all hover:bg-[#403E3D] hover:text-white"
+                  >
+                    أراضي استثمارية
+                  </Link>
+                  <Link
+                    href="/properties?payment_method=cash_or_installment"
+                    className="shrink-0 whitespace-nowrap rounded-full bg-[#F3EAD8] px-3.5 py-1.5 text-xs font-bold text-[#8A6346] transition hover:bg-[#9F7753] hover:text-white sm:hidden"
+                  >
+                    متاح تقسيط مرن
+                  </Link>
                 </div>
 
                 <Link
                   href="/properties?payment_method=cash_or_installment"
-                  className="w-full rounded-full bg-[#F7EFE0] px-3.5 py-2 text-center text-xs font-bold text-[#8E6722] transition hover:bg-[#C59B4E] hover:text-white sm:w-auto sm:py-1.5"
+                  className="hidden rounded-full bg-[#F3EAD8] px-3.5 py-1.5 text-center text-xs font-bold text-[#8A6346] transition hover:bg-[#9F7753] hover:text-white sm:inline-block"
                 >
                   متاح تقسيط مرن
                 </Link>
@@ -152,7 +169,7 @@ export default async function HomePage() {
                 <div className="col-span-2 rounded-2xl bg-[#FAF7F2] px-4 py-2.5 md:col-span-4">
                   <label
                     htmlFor="hero-q"
-                    className="block text-[11px] font-bold text-[#78828A]"
+                    className="block text-[11px] font-bold text-[#7D7772]"
                   >
                     الموقع أو الكود المرجعي
                   </label>
@@ -161,14 +178,14 @@ export default async function HomePage() {
                     name="q"
                     type="text"
                     placeholder="سوهاج الجديدة، الكوثر، RES-2026..."
-                    className="mt-0.5 w-full bg-transparent text-sm font-bold text-[#131E26] placeholder:font-normal placeholder:text-[#78828A] focus:outline-none"
+                    className="mt-0.5 w-full bg-transparent text-sm font-bold text-[#403E3D] placeholder:font-normal placeholder:text-[#7D7772] focus:outline-none"
                   />
                 </div>
 
                 <div className="col-span-1 rounded-2xl bg-[#FAF7F2] px-3.5 py-2.5 md:col-span-3 md:px-4">
                   <label
                     htmlFor="hero-tx"
-                    className="block text-[11px] font-bold text-[#78828A]"
+                    className="block text-[11px] font-bold text-[#7D7772]"
                   >
                     نوع العرض
                   </label>
@@ -176,7 +193,7 @@ export default async function HomePage() {
                     id="hero-tx"
                     name="transaction_type"
                     defaultValue=""
-                    className="mt-0.5 w-full bg-transparent text-xs font-bold text-[#131E26] focus:outline-none sm:text-sm"
+                    className="mt-0.5 w-full bg-transparent text-xs font-bold text-[#403E3D] focus:outline-none sm:text-sm"
                   >
                     <option value="">للبيع والإيجار</option>
                     <option value="sale">للبيع (تملك)</option>
@@ -187,7 +204,7 @@ export default async function HomePage() {
                 <div className="col-span-1 rounded-2xl bg-[#FAF7F2] px-3.5 py-2.5 md:col-span-3 md:px-4">
                   <label
                     htmlFor="hero-cat"
-                    className="block text-[11px] font-bold text-[#78828A]"
+                    className="block text-[11px] font-bold text-[#7D7772]"
                   >
                     التصنيف العقاري
                   </label>
@@ -195,7 +212,7 @@ export default async function HomePage() {
                     id="hero-cat"
                     name="category_id"
                     defaultValue=""
-                    className="mt-0.5 w-full bg-transparent text-xs font-bold text-[#131E26] focus:outline-none sm:text-sm"
+                    className="mt-0.5 w-full bg-transparent text-xs font-bold text-[#403E3D] focus:outline-none sm:text-sm"
                   >
                     <option value="">كل التصنيفات</option>
                     {categories.map((cat) => (
@@ -209,7 +226,7 @@ export default async function HomePage() {
                 <div className="col-span-2 flex items-stretch md:col-span-2">
                   <button
                     type="submit"
-                    className="w-full cursor-pointer rounded-full bg-[#C59B4E] px-6 py-3.5 text-xs font-extrabold tracking-wide text-white shadow-md transition-all duration-300 hover:bg-[#A67C33] hover:shadow-lg active:scale-[0.98] md:py-4"
+                    className="w-full cursor-pointer rounded-full bg-[#9F7753] px-6 py-3.5 text-xs font-extrabold tracking-wide text-white shadow-md transition-all duration-300 hover:bg-[#8A6346] hover:shadow-lg active:scale-[0.98] md:py-4"
                   >
                     ابحث الآن
                   </button>
@@ -225,17 +242,17 @@ export default async function HomePage() {
         <Container>
           <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-              <span className="inline-block rounded-full bg-[#F7EFE0] px-3.5 py-1 text-xs font-bold text-[#A67C33]">
+              <span className="inline-block rounded-full bg-[#F3EAD8] px-3.5 py-1 text-xs font-bold text-[#8A6346]">
                 مختارات ريزيدنزا المعتمدة
               </span>
-              <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-[#131E26] sm:text-4xl">
+              <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-[#403E3D] sm:text-4xl">
                 أحدث العقارات المعتمدة في سوهاج
               </h2>
             </div>
 
             <Link
               href="/properties"
-              className="rounded-full bg-[#131E26] px-6 py-3 text-xs font-bold text-white shadow-sm transition-all hover:bg-[#1E2E3A] active:scale-[0.98]"
+              className="rounded-full bg-[#403E3D] px-6 py-3 text-xs font-bold text-white shadow-sm transition-all hover:bg-[#2F2D2C] active:scale-[0.98]"
             >
               تصفح جميع العقارات ({propertiesResult.meta.total}) &#8592;
             </Link>

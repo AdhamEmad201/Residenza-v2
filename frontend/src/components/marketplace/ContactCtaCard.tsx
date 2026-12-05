@@ -99,41 +99,33 @@ export function ContactCtaCard({ property }: ContactCtaCardProps) {
   return (
     <aside
       aria-label="بطاقة التواصل مع المعلن"
-      className="sticky top-28 rounded-3xl bg-white p-6 shadow-ambient-lg space-y-6"
+      className="sticky top-28 rounded-3xl bg-white p-6 shadow-ambient-lg space-y-5"
     >
-      {/* Honest Verification Pill (D-11) */}
-      <div className="flex items-center justify-between">
-        <span className="inline-flex items-center gap-2 rounded-full bg-[#E8F6EF] px-4 py-1.5 text-xs font-bold text-[#136F48]">
-          <span className="h-2 w-2 rounded-full bg-[#16A34A]" aria-hidden="true" />
-          معتمد للنشر — تمت مراجعة البيانات
-        </span>
-      </div>
-
       {/* Publisher Identity */}
       <div className="rounded-2xl bg-[#FAF7F2] p-4">
-        <span className="inline-block rounded-full bg-[#F7EFE0] px-3 py-0.5 text-[11px] font-bold text-[#8E6722]">
+        <span className="inline-block rounded-full bg-[#F3EAD8] px-3 py-0.5 text-[11px] font-bold text-[#8A6346]">
           {ACCOUNT_TYPE_LABELS[accountType]}
         </span>
-        <p className="mt-2 text-lg font-bold text-[#131E26]">{ownerName}</p>
+        <p className="mt-2 text-lg font-bold text-[#403E3D]">{ownerName}</p>
         {companyName && (
-          <p className="mt-0.5 text-xs font-medium text-[#4A555E]">{companyName}</p>
+          <p className="mt-0.5 text-xs font-medium text-[#5C5855]">{companyName}</p>
         )}
       </div>
 
       {/* Reference Code Quick Copy Capsule */}
-      <div className="flex items-center justify-between rounded-2xl bg-[#F3EDE2]/75 px-4 py-3">
+      <div className="flex items-center justify-between rounded-2xl bg-[#F3EAD8]/75 px-4 py-3">
         <div>
-          <span className="block text-[10px] font-bold text-[#78828A]">
+          <span className="block text-[10px] font-bold text-[#7D7772]">
             كود الإعلان المرجعي
           </span>
-          <span className="font-mono text-sm font-extrabold text-[#131E26] tabular-nums-west">
+          <span className="font-mono text-sm font-extrabold text-[#403E3D] tabular-nums-west">
             {property.reference_code}
           </span>
         </div>
         <button
           type="button"
           onClick={handleCopyRef}
-          className="cursor-pointer rounded-full bg-white px-4 py-1.5 text-xs font-bold text-[#131E26] shadow-2xs transition hover:bg-[#131E26] hover:text-white active:scale-95"
+          className="cursor-pointer rounded-full bg-white px-4 py-1.5 text-xs font-bold text-[#403E3D] shadow-2xs transition hover:bg-[#403E3D] hover:text-white active:scale-95"
         >
           {copied ? 'تم النسخ ✓' : 'نسخ الكود'}
         </button>
@@ -166,7 +158,7 @@ export function ContactCtaCard({ property }: ContactCtaCardProps) {
               id: property.id,
             })
           }
-          className="flex w-full items-center justify-center gap-2 rounded-full bg-[#131E26] px-6 py-4 text-xs font-bold tracking-wide text-white shadow-md transition-all hover:bg-[#1E2E3A] active:scale-[0.98] tabular-nums-west"
+          className="flex w-full items-center justify-center gap-2 rounded-full bg-[#403E3D] px-6 py-4 text-xs font-bold tracking-wide text-[#FAF7F2] shadow-md transition-all hover:bg-[#2F2D2C] active:scale-[0.98] tabular-nums-west"
         >
           <span>اتصال هاتفي مباشر:</span>
           <span dir="ltr">{property.contact_phone}</span>
@@ -174,8 +166,8 @@ export function ContactCtaCard({ property }: ContactCtaCardProps) {
       </div>
 
       {/* Safety & Honest Verification Guidelines */}
-      <div className="rounded-2xl bg-[#FAF7F2] p-4 text-[11px] leading-relaxed text-[#4A555E]">
-        <p className="font-bold text-[#131E26]">ضوابط التعامل الآمن في سوهاج:</p>
+      <div className="rounded-2xl bg-[#FAF7F2] p-4 text-[11px] leading-relaxed text-[#5C5855]">
+        <p className="font-bold text-[#403E3D]">ضوابط التعامل الآمن في سوهاج:</p>
         <ul className="mt-1.5 list-disc space-y-1 ps-4">
           <li>اذكر الكود المرجعي ({property.reference_code}) عند الاستفسار.</li>
           <li>عاين العقار ميدانياً وتحقق من مستندات الملكية الأصلية قبل التعاقد.</li>

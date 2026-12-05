@@ -23,7 +23,11 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "**.onrender.com",
+        hostname: "residenza.company",
+      },
+      {
+        protocol: "https",
+        hostname: "**.residenza.company",
       },
       {
         protocol: "https",
