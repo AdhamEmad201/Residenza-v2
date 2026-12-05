@@ -118,9 +118,9 @@ export function BuyerRequestBanner() {
           role="dialog"
           aria-modal="true"
           aria-label="نموذج اطلب عقارك"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
+          className="motion-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
         >
-          <div className="relative w-full max-w-lg rounded-3xl bg-white p-6 shadow-ambient-lg sm:p-8">
+          <div className="motion-modal-panel relative w-full max-w-lg rounded-3xl bg-white p-6 shadow-ambient-lg sm:p-8">
             <div className="flex items-center justify-between border-b border-[#403E3D]/10 pb-4">
               <div>
                 <span className="text-xs font-bold text-[#9F7753]">خدمة المستشار العقاري</span>
@@ -137,7 +137,7 @@ export function BuyerRequestBanner() {
 
             {successMsg ? (
               <div className="py-8 text-center space-y-4">
-                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#E8F6EF] text-2xl text-[#136F48]">
+                <div className="motion-success-pop mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#E8F6EF] text-2xl text-[#136F48]">
                   ✓
                 </div>
                 <p className="text-base font-extrabold text-[#403E3D]">{successMsg}</p>

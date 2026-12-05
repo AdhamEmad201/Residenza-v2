@@ -502,9 +502,9 @@ export function PropertyPosterModal({
       role="dialog"
       aria-modal="true"
       aria-label="تحميل بوستر للنشر"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#131E26]/70 p-4 backdrop-blur-xs"
+      className="motion-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-[#131E26]/70 p-4 backdrop-blur-xs"
     >
-      <div className="relative flex max-h-[94vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-[#CEB38F]/50 bg-white shadow-ambient-lg">
+      <div className="motion-modal-panel relative flex max-h-[94vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-[#CEB38F]/50 bg-white shadow-ambient-lg">
         {/* Modal Header */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F3EAD8] bg-[#FAF7F2] px-6 py-4">
           <div>

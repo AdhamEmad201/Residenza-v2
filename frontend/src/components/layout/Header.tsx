@@ -188,7 +188,7 @@ export function Header() {
 
         {/* Mobile Floating Rounded Drawer */}
         {mobileMenuOpen && (
-          <div className="mt-4 rounded-3xl bg-white p-5 shadow-ambient-lg lg:hidden">
+          <div className="motion-drawer-down mt-4 rounded-3xl bg-white p-5 shadow-ambient-lg lg:hidden">
             <nav aria-label="قائمة الجوال" className="space-y-1">
               {NAV_ITEMS.map((item) => {
                 const isActive =

@@ -185,9 +185,9 @@ export function PropertyGallery({
           role="dialog"
           aria-modal="true"
           aria-label="عارض صور العقار"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#131E26]/95 p-4 backdrop-blur-md"
+          className="motion-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-[#131E26]/95 p-4 backdrop-blur-md"
         >
-          <div className="relative flex max-h-full w-full max-w-5xl flex-col items-center">
+          <div className="motion-modal-panel relative flex max-h-full w-full max-w-5xl flex-col items-center">
             <div className="mb-4 flex w-full items-center justify-between text-white">
               <div className="text-xs font-bold tabular-nums-west">
                 <span>{title}</span>

@@ -530,7 +530,7 @@ export default function SohagLuxuryMapClient({
 
         {/* Sleek Floating Horizontal Preview Card */}
         {mode === 'showcase' && selectedProperty && (
-          <div className="absolute inset-x-4 bottom-4 z-30 rounded-2xl border border-[#CEB38F]/30 bg-white/95 p-3 shadow-ambient-lg backdrop-blur-md transition-all duration-200 sm:inset-x-auto sm:start-4 sm:w-[400px]">
+          <div className="motion-sheet-up absolute inset-x-4 bottom-4 z-30 rounded-2xl border border-[#CEB38F]/30 bg-white/95 p-3 shadow-ambient-lg backdrop-blur-md sm:inset-x-auto sm:start-4 sm:w-[400px]">
             <div className="flex items-center gap-3">
               {/* Thumbnail */}
               <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-[#F3EAD8]">

@@ -912,7 +912,7 @@ export function PropertyForm({
           </button>
 
           {isMapOpen && (
-            <div className="border-t border-[#CEB38F]/40 bg-white p-4 sm:p-5">
+            <div className="motion-reveal-down border-t border-[#CEB38F]/40 bg-white p-4 sm:p-5">
               <SohagLuxuryMap
                 mode="picker"
                 latitude={latitude}
