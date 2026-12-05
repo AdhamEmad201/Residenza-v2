@@ -542,20 +542,14 @@ export default function SohagLuxuryMapClient({
                     className="h-full w-full object-cover"
                   />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center text-[10px] font-bold text-[#9F7753]">
+                  <div className="flex h-full w-full items-center justify-center text-xs font-bold text-[#9F7753]">
                     ريزيدنزا
                   </div>
-                )}
-
-                {selectedProperty.category?.name_ar && (
-                  <span className="absolute start-1.5 top-1.5 rounded-full bg-[#403E3D]/90 px-2 py-0.5 text-[10px] font-bold text-[#FAF7F2]">
-                    {selectedProperty.category.name_ar}
-                  </span>
                 )}
               </div>
 
               {/* Compact Details Stack */}
-              <div className="min-w-0 flex-1 space-y-1">
+              <div className="min-w-0 flex-1 space-y-1.5">
                 <div className="flex items-start justify-between gap-2">
                   <h4 className="line-clamp-1 text-sm font-extrabold text-[#403E3D]">
                     {selectedProperty.title_ar}
@@ -570,12 +564,18 @@ export default function SohagLuxuryMapClient({
                   </button>
                 </div>
 
-                <div className="flex items-center justify-between gap-2">
-                  <p className="line-clamp-1 text-xs text-[#5C5855]">
-                    {selectedProperty.area?.name_ar || 'محافظة سوهاج'}
-                  </p>
+                <p className="line-clamp-1 text-xs text-[#5C5855]">
+                  {selectedProperty.area?.name_ar || 'محافظة سوهاج'}
+                </p>
+
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {selectedProperty.category?.name_ar && (
+                    <span className="whitespace-nowrap rounded-full bg-[#403E3D] px-2.5 py-0.5 text-[10px] font-bold text-[#FAF7F2]">
+                      {selectedProperty.category.name_ar}
+                    </span>
+                  )}
                   {selectedProperty.transaction_type === 'sale' && (
-                    <span className="shrink-0 rounded-full bg-[#F3EAD8] px-2 py-0.5 text-[10px] font-bold text-[#9F7753]">
+                    <span className="whitespace-nowrap rounded-full bg-[#F3EAD8] px-2.5 py-0.5 text-[10px] font-bold text-[#9F7753]">
                       {selectedProperty.payment_option === 'installments'
                         ? selectedProperty.installment_years
                           ? `تقسيط حتى ${selectedProperty.installment_years} سنوات`
