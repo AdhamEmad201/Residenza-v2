@@ -1,12 +1,13 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import type { AdminAreaItem, AdminAuditLogItem } from '@/types/api';
 import {
   createAdminArea,
   deleteAdminArea,
   getAdminAreas,
   getAdminAuditLogs,
+  resetAdminSiteSettings,
   updateAdminArea,
   updateAdminSiteSettings,
 } from '@/lib/api/admin';
@@ -30,8 +31,11 @@ export default function AdminSettingsAndAuditPage() {
   const [announcementActive, setAnnouncementActive] = useState(false);
   const [heroTitle, setHeroTitle] = useState('');
   const [heroSubtitle, setHeroSubtitle] = useState('');
+  const [heroImageUrl, setHeroImageUrl] = useState<string | null>(null);
   const [heroImageFile, setHeroImageFile] = useState<File | null>(null);
+  const heroFileInputRef = useRef<HTMLInputElement | null>(null);
   const [isSavingSettings, setIsSavingSettings] = useState(false);
+  const [isResettingSettings, setIsResettingSettings] = useState(false);
 
   const loadAll = useCallback(async () => {
     setIsLoading(true);
@@ -49,6 +53,14 @@ export default function AdminSettingsAndAuditPage() {
         setAnnouncementActive(Boolean(siteCfg.announcement_bar?.active));
         setHeroTitle(siteCfg.hero_banner?.title || '');
         setHeroSubtitle(siteCfg.hero_banner?.subtitle || '');
+        const imgRaw = siteCfg.hero_banner?.image?.trim() || '';
+        setHeroImageUrl(
+          imgRaw
+            ? imgRaw.startsWith('http')
+              ? imgRaw
+              : `/storage/${imgRaw.replace(/^\/+/, '')}`
+            : siteCfg.hero_banner?.image_url || null
+        );
       }
     } catch (err) {
       setErrorText(err instanceof ApiError ? err.message : 'تعذر تحميل الإعدادات.');
@@ -120,11 +132,39 @@ export default function AdminSettingsAndAuditPage() {
       await updateAdminSiteSettings(fd);
       setFeedback('تم حفظ إعدادات الشريط الإعلاني والواجهة بنجاح.');
       setHeroImageFile(null);
+      if (heroFileInputRef.current) heroFileInputRef.current.value = '';
       await loadAll();
     } catch (err) {
       setErrorText(err instanceof ApiError ? err.message : 'تعذر حفظ إعدادات الواجهة.');
     } finally {
       setIsSavingSettings(false);
+    }
+  };
+
+  const handleResetSiteSettings = async () => {
+    if (!window.confirm('هل أنت متأكد من استعادة الواجهة الافتراضية الأصلية؟')) {
+      return;
+    }
+    setIsResettingSettings(true);
+    setFeedback(null);
+    setErrorText(null);
+    try {
+      await resetAdminSiteSettings();
+      setAnnouncementText('');
+      setAnnouncementActive(false);
+      setHeroTitle('');
+      setHeroSubtitle('');
+      setHeroImageUrl(null);
+      setHeroImageFile(null);
+      if (heroFileInputRef.current) heroFileInputRef.current.value = '';
+      setFeedback('تم استعادة الواجهة الافتراضية الأصلية بنجاح.');
+      await loadAll();
+    } catch (err) {
+      setErrorText(
+        err instanceof ApiError ? err.message : 'تعذر استعادة الإعدادات الافتراضية.'
+      );
+    } finally {
+      setIsResettingSettings(false);
     }
   };
 
@@ -207,21 +247,43 @@ export default function AdminSettingsAndAuditPage() {
             <label className="block text-xs font-bold text-[#403E3D]">
               تحديث صورة البانر (JPG / PNG / WebP فقط — يمنع SVG)
             </label>
+            {heroImageUrl && (
+              <div className="mt-2 overflow-hidden rounded-2xl border border-[#CEB38F]/40 bg-[#FAF7F2]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={heroImageUrl}
+                  alt="معاينة صورة البانر الحالية"
+                  className="h-28 w-full object-cover"
+                />
+              </div>
+            )}
             <input
+              ref={heroFileInputRef}
               type="file"
               accept="image/jpeg,image/png,image/webp"
               onChange={(e) => setHeroImageFile(e.target.files?.[0] || null)}
-              className="mt-1.5 block w-full text-xs text-[#5C5855]"
+              className="mt-2 block w-full text-xs text-[#5C5855]"
             />
           </div>
 
-          <button
-            type="submit"
-            disabled={isSavingSettings}
-            className="cursor-pointer rounded-full bg-[#9F7753] px-7 py-3 text-xs font-extrabold text-white shadow-sm transition hover:bg-[#8A6346] disabled:opacity-50"
-          >
-            {isSavingSettings ? 'جارٍ الحفظ...' : 'حفظ إعدادات الواجهة'}
-          </button>
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="submit"
+              disabled={isSavingSettings || isResettingSettings}
+              className="cursor-pointer rounded-full bg-[#9F7753] px-7 py-3 text-xs font-extrabold text-white shadow-sm transition hover:bg-[#8A6346] disabled:opacity-50"
+            >
+              {isSavingSettings ? 'جارٍ الحفظ...' : 'حفظ إعدادات الواجهة'}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => void handleResetSiteSettings()}
+              disabled={isSavingSettings || isResettingSettings}
+              className="cursor-pointer rounded-full border border-[#403E3D]/20 bg-[#FAF7F2] px-5 py-3 text-xs font-bold text-[#403E3D] transition hover:bg-[#F3EAD8] disabled:opacity-50"
+            >
+              {isResettingSettings ? 'جارٍ الاستعادة...' : 'استعادة الوضع الافتراضي'}
+            </button>
+          </div>
         </form>
 
         {/* Dynamic Sohag Areas Manager (6 cols) */}

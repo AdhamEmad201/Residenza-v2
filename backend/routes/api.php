@@ -159,6 +159,7 @@ Route::prefix('v1')->group(function () {
         Route::patch('/buyer-requests/{buyerRequest}', [AdminOperationsController::class, 'buyerRequestsUpdate']);
 
         Route::post('/site-settings', [AdminOperationsController::class, 'updateSiteSettings']);
+        Route::post('/site-settings/reset', [AdminOperationsController::class, 'resetSiteSettings']);
         Route::get('/export/{type}', [AdminOperationsController::class, 'exportCsv']);
 
         Route::get('/categories', [AdminCategoryController::class, 'index']);

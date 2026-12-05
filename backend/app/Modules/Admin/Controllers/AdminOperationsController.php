@@ -221,6 +221,35 @@ class AdminOperationsController extends Controller
         return ApiResponse::success($updates, 'تم تحديث إعدادات الموقع بنجاح');
     }
 
+    public function resetSiteSettings(Request $request): JsonResponse
+    {
+        $oldPath = SiteSetting::query()->where('key', 'hero_banner_image')->value('value');
+        if (
+            is_string($oldPath) &&
+            $oldPath !== '' &&
+            str_starts_with($oldPath, 'site/hero/') &&
+            ! str_contains($oldPath, '..')
+        ) {
+            Storage::disk('public')->delete($oldPath);
+        }
+
+        $defaults = [
+            'announcement_bar_text' => '',
+            'announcement_bar_active' => 'false',
+            'hero_banner_title' => '',
+            'hero_banner_subtitle' => '',
+            'hero_banner_image' => '',
+        ];
+
+        foreach ($defaults as $key => $value) {
+            SiteSetting::query()->updateOrCreate(['key' => $key], ['value' => $value]);
+        }
+
+        AdminAuditLogger::log($request->user(), 'site_settings.reset', 'site_settings', null, $defaults);
+
+        return ApiResponse::success($defaults, 'تم استعادة الواجهة الافتراضية الأصلية بنجاح');
+    }
+
     public function exportCsv(Request $request, string $type): StreamedResponse|JsonResponse
     {
         if (! in_array($type, ['users', 'companies', 'properties', 'buyer-requests'], true)) {

@@ -134,7 +134,7 @@ class PublicEngagementController extends Controller
         if (is_string($heroImage) && $heroImage !== '') {
             $heroImageUrl = str_starts_with($heroImage, 'http')
                 ? $heroImage
-                : Storage::disk('public')->url($heroImage);
+                : '/storage/' . ltrim($heroImage, '/');
         }
 
         return ApiResponse::success([

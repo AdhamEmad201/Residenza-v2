@@ -280,6 +280,10 @@ export async function updateAdminSiteSettings(
   return api.post<Record<string, string>>('/admin/site-settings', formData);
 }
 
+export async function resetAdminSiteSettings(): Promise<ApiResponse<Record<string, string>>> {
+  return api.post<Record<string, string>>('/admin/site-settings/reset');
+}
+
 export async function getAdminAuditLogs(
   page: number = 1
 ): Promise<ApiResponse<AdminAuditLogItem[]>> {

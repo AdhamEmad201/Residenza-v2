@@ -6,6 +6,7 @@ import {
   getPublicCompanies,
   getPublicLocations,
   getPublicProperties,
+  getPublicSiteConfig,
   PROPERTY_TYPE_LABELS,
 } from '@/lib/api/public';
 import { BACKEND_URL } from '@/lib/api/client';
@@ -27,13 +28,29 @@ const DESTINATION_IMAGES = [
   'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=800&q=80',
 ];
 
+const DEFAULT_HERO_IMAGE =
+  'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80';
+const DEFAULT_HERO_SUBTITLE =
+  'اكتشف نخبة الوحدات السكنية، الفيلات، المقرات الإدارية، والأراضي المعتمدة في مدينة سوهاج ومدينة سوهاج الجديدة بشفافية مالية كاملة تفصل بين سعر الكاش وخطة التقسيط.';
+
 export default async function HomePage() {
-  const [propertiesResult, categories, locationRoots, companies] = await Promise.all([
+  const [propertiesResult, categories, locationRoots, companies, siteConfig] = await Promise.all([
     getPublicProperties({ per_page: 6, sort: 'newest' }),
     getPublicCategories(),
     getPublicLocations(),
     getPublicCompanies({ per_page: 6 }),
+    getPublicSiteConfig(),
   ]);
+
+  const heroBanner = siteConfig?.hero_banner;
+  const customHeroTitle = heroBanner?.title?.trim() || '';
+  const heroSubtitle = heroBanner?.subtitle?.trim() || DEFAULT_HERO_SUBTITLE;
+  const heroImageRaw = heroBanner?.image?.trim() || '';
+  const heroImageSrc = heroImageRaw
+    ? heroImageRaw.startsWith('http')
+      ? heroImageRaw
+      : `/storage/${heroImageRaw.replace(/^\/+/, '')}`
+    : heroBanner?.image_url?.trim() || DEFAULT_HERO_IMAGE;
 
   const sohagRoot = locationRoots[0];
   const primaryLocations = sohagRoot?.children?.slice(0, 8) || locationRoots.slice(0, 8);
@@ -48,8 +65,8 @@ export default async function HomePage() {
             <div className="absolute inset-0 overflow-hidden">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80"
-                alt="إطلالة معمارية فاخرة — ريزيدنزا سوهاج"
+                src={heroImageSrc}
+                alt={customHeroTitle || 'إطلالة معمارية فاخرة — ريزيدنزا سوهاج'}
                 decoding="async"
                 fetchPriority="high"
                 className="animate-kenburns h-full w-full object-cover opacity-65"
@@ -68,12 +85,18 @@ export default async function HomePage() {
                 </div>
 
                 <h1 className="mt-4 text-2xl font-extrabold leading-[1.2] tracking-tight text-white sm:mt-6 sm:text-4xl lg:text-6xl">
-                  حيث تلتقي فخامة المعمار بصفاء الاستثمار في{' '}
-                  <span className="text-[#CEB38F]">سوهاج</span>
+                  {customHeroTitle ? (
+                    customHeroTitle
+                  ) : (
+                    <>
+                      حيث تلتقي فخامة المعمار بصفاء الاستثمار في{' '}
+                      <span className="text-[#CEB38F]">سوهاج</span>
+                    </>
+                  )}
                 </h1>
 
                 <p className="mt-2.5 line-clamp-2 max-w-2xl text-xs leading-relaxed text-white/90 sm:mt-5 sm:line-clamp-none sm:text-lg">
-                  اكتشف نخبة الوحدات السكنية، الفيلات، المقرات الإدارية، والأراضي المعتمدة في مدينة سوهاج ومدينة سوهاج الجديدة بشفافية مالية كاملة تفصل بين سعر الكاش وخطة التقسيط.
+                  {heroSubtitle}
                 </p>
 
                 {/* Compact Single-Row Stat Strip (Mobile) */}
