@@ -235,7 +235,7 @@ export function PropertyCard({ property }: PropertyCardProps) {
           </div>
 
           <h3 className="mt-1.5 line-clamp-1 text-base font-bold leading-snug text-[#403E3D] transition-colors group-hover:text-[#9F7753] sm:line-clamp-2 sm:text-lg">
-            <Link href={`/properties/${property.slug}`} className="focus:outline-none">
+            <Link href={`/properties/${property.slug}`} className="rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9F7753]">
               {property.title_ar}
             </Link>
           </h3>

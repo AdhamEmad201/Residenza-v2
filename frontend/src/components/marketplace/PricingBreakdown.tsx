@@ -75,24 +75,24 @@ export function PricingBreakdown({ property }: PricingBreakdownProps) {
   return (
     <section
       aria-label="البيان المالي وخيارات السداد"
-      className="rounded-3xl bg-white p-7 shadow-ambient"
+      className="rounded-3xl bg-white p-5 shadow-ambient sm:p-7"
     >
       <div className="flex flex-wrap items-center justify-between gap-3 pb-6">
         <div>
-          <span className="text-xs font-bold text-[#C59B4E]">
+          <span className="text-xs font-bold text-[#9F7753]">
             الشفافية المالية الكاملة
           </span>
-          <h2 className="mt-1 text-xl font-bold text-[#131E26]">
+          <h2 className="mt-1 text-xl font-bold text-[#403E3D]">
             تفاصيل السعر وخطة السداد
           </h2>
         </div>
 
-        <div className="flex items-center gap-2 text-xs font-bold">
-          <span className="rounded-full bg-[#131E26] px-4 py-1.5 text-white">
+        <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
+          <span className="rounded-full bg-[#403E3D] px-4 py-1.5 text-[#FAF7F2]">
             {TRANSACTION_LABELS[property.transaction_type]}
           </span>
           {property.payment_method && (
-            <span className="rounded-full bg-[#F7EFE0] px-4 py-1.5 text-[#8E6722]">
+            <span className="rounded-full bg-[#F3EAD8] px-4 py-1.5 text-[#8A6346]">
               {PAYMENT_METHOD_LABELS[property.payment_method]}
             </span>
           )}

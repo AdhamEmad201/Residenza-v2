@@ -143,6 +143,34 @@ const MAP_STYLES: Record<MapThemeMode, StyleSpecification> = {
   dark: DARK_MAP_STYLE,
 };
 
+function parseCoordinatesInput(raw: string): [number, number] | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+
+  // Match @lat,lng (Google Maps URLs), ?q=lat,lng, ll=lat,lng, or plain "lat, lng" / "lat lng"
+  const match =
+    trimmed.match(/@(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/) ||
+    trimmed.match(/[?&](?:q|ll|query)=(-?\d+(?:\.\d+)?)[,\s]+(-?\d+(?:\.\d+)?)/) ||
+    trimmed.match(/^(-?\d+(?:\.\d+)?)[,\s]+(-?\d+(?:\.\d+)?)$/);
+
+  if (!match) return null;
+
+  const lat = Number(match[1]);
+  const lng = Number(match[2]);
+  if (
+    Number.isNaN(lat) ||
+    Number.isNaN(lng) ||
+    lat < -90 ||
+    lat > 90 ||
+    lng < -180 ||
+    lng > 180
+  ) {
+    return null;
+  }
+
+  return [Number(lat.toFixed(7)), Number(lng.toFixed(7))];
+}
+
 function formatCompactPinPrice(price: number | null, txType: string): string {
   if (price === null || Number.isNaN(price) || price <= 0) {
     return txType === 'rent' ? 'إيجار' : 'للبيع';
@@ -172,6 +200,9 @@ export default function SohagLuxuryMapClient({
   const mapRef = useRef<MapRef | null>(null);
   const [mapTheme, setMapTheme] = useState<MapThemeMode>('satellite');
   const [activeJumpId, setActiveJumpId] = useState<string | null>(null);
+  const [coordsInput, setCoordsInput] = useState<string>('');
+  const [pickerError, setPickerError] = useState<string | null>(null);
+  const [isLocating, setIsLocating] = useState<boolean>(false);
 
   // Showcase state
   const [pins, setPins] = useState<PropertyMapPin[]>(initialPins ?? []);
@@ -240,6 +271,52 @@ export default function SohagLuxuryMapClient({
     });
   }, []);
 
+  const handleApplyCoords = useCallback(() => {
+    if (!onChange) return;
+    const parsed = parseCoordinatesInput(coordsInput);
+    if (!parsed) {
+      setPickerError('أدخل إحداثيات صحيحة (مثال: 26.5569, 31.6948) أو الصق رابط خرائط جوجل.');
+      return;
+    }
+    const [lat, lng] = parsed;
+    setPickerError(null);
+    setActiveJumpId(null);
+    onChange(lat, lng);
+    flyToLocation(lat, lng, 16);
+    setCoordsInput(`${lat.toFixed(6)}, ${lng.toFixed(6)}`);
+  }, [coordsInput, flyToLocation, onChange]);
+
+  const handleUseMyLocation = useCallback(() => {
+    if (!onChange) return;
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      setPickerError('المتصفح الحالي لا يدعم تحديد الموقع الجغرافي.');
+      return;
+    }
+
+    setPickerError(null);
+    setIsLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = Number(pos.coords.latitude.toFixed(7));
+        const lng = Number(pos.coords.longitude.toFixed(7));
+        setActiveJumpId(null);
+        onChange(lat, lng);
+        flyToLocation(lat, lng, 16);
+        setCoordsInput(`${lat.toFixed(6)}, ${lng.toFixed(6)}`);
+        setIsLocating(false);
+      },
+      (err) => {
+        setPickerError(
+          err.code === err.PERMISSION_DENIED
+            ? 'يرجى السماح للمتصفح بالوصول إلى موقعك الحالي من إعدادات الأذونات.'
+            : 'تعذر تحديد موقعك الحالي. يمكنك الضغط على الخريطة أو إدخال الإحداثيات يدويًا.'
+        );
+        setIsLocating(false);
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+    );
+  }, [flyToLocation, onChange]);
+
   const fitPinsBounds = useCallback((pinsToFit: PropertyMapPin[]) => {
     const map = mapRef.current;
     if (!map || pinsToFit.length === 0) return;
@@ -303,39 +380,110 @@ export default function SohagLuxuryMapClient({
   return (
     <div dir="rtl" className={`residenza-map-container space-y-3 ${className}`}>
       {isInteractivePicker && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#CEB38F]/40 bg-[#FAF7F2] px-3.5 py-2.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-bold text-[#403E3D]">انتقال سريع:</span>
-            {SOHAG_QUICK_JUMPS.map((jump) => {
-              const isActive = activeJumpId === jump.id;
-              return (
+        <div className="space-y-2.5 rounded-2xl border border-[#CEB38F]/40 bg-[#FAF7F2] px-3.5 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-bold text-[#403E3D]">انتقال سريع:</span>
+              {SOHAG_QUICK_JUMPS.map((jump) => {
+                const isActive = activeJumpId === jump.id;
+                return (
+                  <button
+                    key={jump.id}
+                    type="button"
+                    onClick={() => {
+                      setActiveJumpId(jump.id);
+                      setPickerError(null);
+                      flyToLocation(jump.lat, jump.lng, jump.zoom);
+                    }}
+                    className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-semibold transition ${
+                      isActive
+                        ? 'border-[#9F7753] bg-[#9F7753] text-[#FAF7F2]'
+                        : 'border-[#CEB38F]/60 bg-white text-[#403E3D] hover:border-[#9F7753] hover:bg-[#F3EAD8]'
+                    }`}
+                  >
+                    {jump.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={handleUseMyLocation}
+                disabled={isLocating}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#9F7753]/50 bg-white px-3 py-1 text-xs font-bold text-[#9F7753] transition hover:bg-[#9F7753] hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  className="h-3.5 w-3.5"
+                >
+                  <circle cx="12" cy="12" r="3" />
+                  <path d="M12 2v3m0 14v3M2 12h3m14 0h3" />
+                </svg>
+                <span>{isLocating ? 'جاري تحديد موقعك...' : 'موقعي الحالي'}</span>
+              </button>
+
+              {pickerPosition && onChange && (
                 <button
-                  key={jump.id}
                   type="button"
                   onClick={() => {
-                    setActiveJumpId(jump.id);
-                    flyToLocation(jump.lat, jump.lng, jump.zoom);
+                    setCoordsInput('');
+                    setPickerError(null);
+                    onChange(null, null);
                   }}
-                  className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-semibold transition ${
-                    isActive
-                      ? 'border-[#9F7753] bg-[#9F7753] text-[#FAF7F2]'
-                      : 'border-[#CEB38F]/60 bg-white text-[#403E3D] hover:border-[#9F7753] hover:bg-[#F3EAD8]'
-                  }`}
+                  className="cursor-pointer rounded-full border border-rose-300 bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-700 transition hover:bg-rose-100"
                 >
-                  {jump.label}
+                  مسح الموقع
                 </button>
-              );
-            })}
+              )}
+            </div>
           </div>
 
-          {pickerPosition && onChange && (
-            <button
-              type="button"
-              onClick={() => onChange(null, null)}
-              className="cursor-pointer rounded-full border border-rose-300 bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-700 transition hover:bg-rose-100"
+          <div className="flex flex-col gap-2 border-t border-[#CEB38F]/25 pt-2.5 sm:flex-row sm:items-center">
+            <label
+              htmlFor="picker-coords-input"
+              className="shrink-0 text-xs font-bold text-[#403E3D]"
             >
-              مسح الموقع
-            </button>
+              أو أدخل الإحداثيات / رابط جوجل:
+            </label>
+            <div className="flex flex-1 items-center gap-2">
+              <input
+                id="picker-coords-input"
+                type="text"
+                dir="ltr"
+                value={coordsInput}
+                onChange={(e) => {
+                  setCoordsInput(e.target.value);
+                  if (pickerError) setPickerError(null);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleApplyCoords();
+                  }
+                }}
+                placeholder="26.5569, 31.6948 أو رابط Google Maps"
+                className="w-full rounded-full border border-[#CEB38F]/60 bg-white px-3.5 py-1.5 text-xs font-semibold text-[#403E3D] placeholder:text-[#7D7772] focus:border-[#9F7753] focus:outline-none tabular-nums-west"
+              />
+              <button
+                type="button"
+                onClick={handleApplyCoords}
+                className="shrink-0 cursor-pointer rounded-full bg-[#403E3D] px-4 py-1.5 text-xs font-bold text-[#FAF7F2] transition hover:bg-[#9F7753]"
+              >
+                تطبيق
+              </button>
+            </div>
+          </div>
+
+          {pickerError && (
+            <p role="alert" className="text-xs font-semibold text-rose-700">
+              {pickerError}
+            </p>
           )}
         </div>
       )}
@@ -558,7 +706,7 @@ export default function SohagLuxuryMapClient({
                     type="button"
                     aria-label="إغلاق المعاينة"
                     onClick={() => setSelectedProperty(null)}
-                    className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#FAF7F2] text-xs font-bold text-[#5C5855] transition hover:bg-[#403E3D] hover:text-white"
+                    className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#FAF7F2] text-xs font-bold text-[#5C5855] transition hover:bg-[#403E3D] hover:text-white focus-visible:outline-2 focus-visible:outline-[#9F7753] sm:h-7 sm:w-7"
                   >
                     ×
                   </button>

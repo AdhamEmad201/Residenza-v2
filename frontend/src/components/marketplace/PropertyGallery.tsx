@@ -101,7 +101,7 @@ export function PropertyGallery({
           type="button"
           onClick={() => setLightboxOpen(true)}
           aria-label="تكبير صورة العقار في وضع ملء الشاشة"
-          className="group relative block h-64 w-full cursor-zoom-in overflow-hidden focus:outline-none sm:h-96 lg:h-auto lg:aspect-16/9"
+          className="group relative block h-64 w-full cursor-zoom-in overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9F7753] sm:h-96 lg:h-auto lg:aspect-16/9"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img

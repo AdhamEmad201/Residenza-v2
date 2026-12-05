@@ -374,7 +374,7 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
       </Container>
 
       {/* Sticky Compact Mobile Action Bar */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#CEB38F]/50 bg-white/95 px-4 py-3 shadow-ambient-lg backdrop-blur-md md:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#CEB38F]/50 bg-white/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-ambient-lg backdrop-blur-md md:hidden">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0 tabular-nums-west">
             <span className="block text-[10px] font-bold text-[#7D7772]">

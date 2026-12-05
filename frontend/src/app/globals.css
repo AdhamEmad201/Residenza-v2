@@ -30,6 +30,19 @@ html {
   text-rendering: optimizeLegibility;
 }
 
+button,
+a,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+
+h1,
+h2 {
+  text-wrap: balance;
+}
+
 body {
   color: var(--foreground);
   background-color: var(--background);
@@ -207,6 +220,7 @@ body {
 
 .motion-modal-backdrop {
   opacity: 1;
+  overscroll-behavior: contain;
   transition: opacity 200ms var(--ease-out);
   @starting-style {
     opacity: 0;
@@ -239,6 +253,7 @@ body {
 
 .motion-drawer-down {
   opacity: 1;
+  overscroll-behavior: contain;
   transform: translate3d(0, 0, 0) scale(1);
   transform-origin: top center;
   transition:

@@ -21,10 +21,10 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Inp
       {label && (
         <label
           htmlFor={inputId}
-          className="block text-xs font-bold text-[#131E26]"
+          className="block text-xs font-bold text-[#403E3D]"
         >
           {label}
-          {props.required && <span className="ms-1 text-[#C59B4E]">*</span>}
+          {props.required && <span className="ms-1 text-[#9F7753]">*</span>}
         </label>
       )}
       <div className="relative flex items-center">
@@ -33,7 +33,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Inp
           id={inputId}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? errorId : hint ? hintId : undefined}
-          className={`w-full rounded-2xl bg-[#FAF7F2] px-4 py-3 text-sm text-[#131E26] ring-1 ring-[#131E26]/10 placeholder:text-[#78828A] transition-all duration-200 hover:ring-[#131E26]/25 focus:bg-white focus:ring-2 focus:ring-[#C59B4E] focus:outline-none ${
+          className={`w-full rounded-2xl bg-[#FAF7F2] px-4 py-3 text-sm text-[#403E3D] ring-1 ring-[#403E3D]/12 placeholder:text-[#7D7772] transition-colors duration-200 hover:ring-[#403E3D]/25 focus:bg-white focus:ring-2 focus:ring-[#9F7753] focus:outline-none ${
             suffix ? 'pe-14' : ''
           } ${
             error

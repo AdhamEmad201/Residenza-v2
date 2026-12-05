@@ -37,10 +37,10 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(function 
       {label && (
         <label
           htmlFor={selectId}
-          className="block text-xs font-bold text-[#131E26]"
+          className="block text-xs font-bold text-[#403E3D]"
         >
           {label}
-          {props.required && <span className="ms-1 text-[#C59B4E]">*</span>}
+          {props.required && <span className="ms-1 text-[#9F7753]">*</span>}
         </label>
       )}
       <div className="relative">
@@ -49,7 +49,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(function 
           id={selectId}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? errorId : hint ? hintId : undefined}
-          className={`w-full appearance-none rounded-2xl bg-[#FAF7F2] ps-4 pe-10 py-3 text-sm text-[#131E26] ring-1 ring-[#131E26]/10 transition-all duration-200 hover:ring-[#131E26]/25 focus:bg-white focus:ring-2 focus:ring-[#C59B4E] focus:outline-none ${
+          className={`w-full appearance-none rounded-2xl bg-[#FAF7F2] ps-4 pe-10 py-3 text-sm text-[#403E3D] ring-1 ring-[#403E3D]/12 transition-colors duration-200 hover:ring-[#403E3D]/25 focus:bg-white focus:ring-2 focus:ring-[#9F7753] focus:outline-none ${
             error
               ? 'ring-red-600 focus:ring-red-600'
               : ''

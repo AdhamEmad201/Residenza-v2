@@ -987,7 +987,7 @@ export function PropertyForm({
                       type="button"
                       onClick={() => handleRemoveSelectedImage(idx)}
                       aria-label="إزالة الصورة"
-                      className="absolute end-1.5 top-1.5 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-[#403E3D]/85 text-xs font-bold text-white transition hover:bg-red-600"
+                      className="absolute end-1.5 top-1.5 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#403E3D]/90 text-xs font-bold text-white transition hover:bg-red-600 focus-visible:outline-2 focus-visible:outline-white"
                     >
                       ✕
                     </button>
