@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Modules\Taxonomy\Models\Category;
 use App\Modules\Taxonomy\Models\Location;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -52,6 +53,48 @@ class AdminUserAndTaxonomyManagementTest extends TestCase
             'status' => UserStatus::Active->value,
         ])->assertOk()
             ->assertJsonPath('data.status', 'active');
+    }
+
+    public function test_admin_can_reset_non_admin_user_password_and_is_blocked_on_admin_targets(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $otherAdmin = User::factory()->admin()->create([
+            'password' => Hash::make('OriginalAdminPass1!'),
+        ]);
+        $member = User::factory()->create([
+            'password' => Hash::make('OldMemberPass1!'),
+        ]);
+        $member->createToken('mobile-session');
+        $this->assertSame(1, $member->tokens()->count());
+
+        Sanctum::actingAs($admin);
+
+        // 1. Resetting another admin password is forbidden (403)
+        $this->postJson("/api/v1/admin/users/{$otherAdmin->id}/reset-password", [
+            'password' => 'NewAdminPass99!',
+        ])->assertStatus(403)
+            ->assertJsonPath('error_code', 'ADMIN_PASSWORD_RESET_FORBIDDEN');
+        $this->assertTrue(Hash::check('OriginalAdminPass1!', $otherAdmin->fresh()->password));
+
+        // 2. Resetting a regular user with an explicit password hashes it & revokes Sanctum tokens
+        $this->postJson("/api/v1/admin/users/{$member->id}/reset-password", [
+            'password' => 'TempPass2026!',
+        ])->assertOk()
+            ->assertJsonPath('data.user_id', $member->id)
+            ->assertJsonPath('data.temporary_password', 'TempPass2026!')
+            ->assertJsonPath('data.revoked_tokens', 1);
+
+        $this->assertTrue(Hash::check('TempPass2026!', $member->fresh()->password));
+        $this->assertSame(0, $member->tokens()->count());
+
+        // 3. Resetting with generate_random returns a 10-char readable temporary password
+        $randomRes = $this->postJson("/api/v1/admin/users/{$member->id}/reset-password", [
+            'generate_random' => true,
+        ])->assertOk();
+
+        $generated = (string) $randomRes->json('data.temporary_password');
+        $this->assertSame(10, strlen($generated));
+        $this->assertTrue(Hash::check($generated, $member->fresh()->password));
     }
 
     public function test_admin_category_crud_enforces_hierarchy_and_restrict_on_delete(): void

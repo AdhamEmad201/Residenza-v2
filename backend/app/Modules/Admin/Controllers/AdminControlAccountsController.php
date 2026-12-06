@@ -15,6 +15,7 @@ use App\Support\ApiResponse;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -135,6 +136,71 @@ class AdminControlAccountsController extends Controller
         ]);
 
         return ApiResponse::success(new UserResource($user), 'تم تحديث حالة المستخدم بنجاح');
+    }
+
+    public function resetUserPassword(Request $request, User $user): JsonResponse
+    {
+        $targetRole = $user->role instanceof UserRole ? $user->role : UserRole::tryFrom((string) $user->role);
+        if ($targetRole === UserRole::Admin) {
+            return ApiResponse::error(
+                'لا يمكن إعادة تعيين كلمة مرور حساب مدير منصة (Admin).',
+                'ADMIN_PASSWORD_RESET_FORBIDDEN',
+                Response::HTTP_FORBIDDEN
+            );
+        }
+
+        $validated = $request->validate([
+            'generate_random' => ['nullable', 'boolean'],
+            'password' => ['required_unless:generate_random,true', 'nullable', 'string', 'min:8', 'max:100'],
+        ]);
+
+        $generatedRandom = (bool) ($validated['generate_random'] ?? false);
+        $plainPassword = $generatedRandom
+            ? $this->generateReadableTemporaryPassword(10)
+            : (string) $validated['password'];
+
+        $user->password = Hash::make($plainPassword);
+        $user->save();
+
+        $revokedTokens = (int) $user->tokens()->delete();
+
+        AdminAuditLogger::log($request->user(), 'user.password.reset', 'user', $user->id, [
+            'generated_random' => $generatedRandom,
+            'revoked_tokens' => $revokedTokens,
+        ]);
+
+        return ApiResponse::success([
+            'user_id' => $user->id,
+            'temporary_password' => $plainPassword,
+            'revoked_tokens' => $revokedTokens,
+        ], 'تم إعادة تعيين كلمة المرور بنجاح');
+    }
+
+    private function generateReadableTemporaryPassword(int $length = 10): string
+    {
+        $upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+        $lower = 'abcdefghjkmnpqrstuvwxyz';
+        $digits = '23456789';
+        $symbols = '!@#$';
+        $all = $upper . $lower . $digits . $symbols;
+
+        $chars = [
+            $upper[random_int(0, strlen($upper) - 1)],
+            $lower[random_int(0, strlen($lower) - 1)],
+            $digits[random_int(0, strlen($digits) - 1)],
+            $symbols[random_int(0, strlen($symbols) - 1)],
+        ];
+
+        for ($i = count($chars); $i < $length; $i++) {
+            $chars[] = $all[random_int(0, strlen($all) - 1)];
+        }
+
+        for ($i = count($chars) - 1; $i > 0; $i--) {
+            $j = random_int(0, $i);
+            [$chars[$i], $chars[$j]] = [$chars[$j], $chars[$i]];
+        }
+
+        return implode('', $chars);
     }
 
     public function companiesIndex(Request $request): JsonResponse

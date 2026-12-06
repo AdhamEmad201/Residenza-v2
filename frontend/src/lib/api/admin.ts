@@ -176,6 +176,19 @@ export async function updateAdminUserStatus(
   return api.patch<User>(`/admin/users/${userId}/status`, payload);
 }
 
+export async function resetAdminUserPassword(
+  userId: number | string,
+  payload: { password?: string; generate_random?: boolean }
+): Promise<
+  ApiResponse<{
+    user_id: number;
+    temporary_password: string;
+    revoked_tokens: number;
+  }>
+> {
+  return api.post(`/admin/users/${userId}/reset-password`, payload);
+}
+
 export async function updateAdminUserRole(
   userId: number | string,
   role: UserRole

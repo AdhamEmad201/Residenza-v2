@@ -143,6 +143,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/users', [AdminControlAccountsController::class, 'usersIndex']);
         Route::patch('/users/{user}/role', [AdminControlAccountsController::class, 'updateUserRole']);
         Route::patch('/users/{user}/status', [AdminControlAccountsController::class, 'updateUserStatus']);
+        Route::post('/users/{user}/reset-password', [AdminControlAccountsController::class, 'resetUserPassword']);
 
         Route::get('/companies', [AdminControlAccountsController::class, 'companiesIndex']);
         Route::patch('/companies/{company}', [AdminControlAccountsController::class, 'updateCompany']);
