@@ -436,7 +436,7 @@ function ComparePageContent() {
             {/* Side-by-Side Comparison Table (Sticky First Column on Mobile) */}
             <div className="overflow-hidden rounded-3xl border border-[#EFE7DA] bg-white shadow-ambient">
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[640px] border-collapse text-start text-xs">
+                <table className="w-full min-w-[760px] table-fixed border-collapse text-start text-xs">
                   <thead>
                     <tr className="border-b border-[#EFE7DA] align-top">
                       <th className="sticky start-0 z-20 w-36 bg-[#F8F6F2] p-4 text-start text-xs font-extrabold text-[#2B2B2B] shadow-[inset_-1px_0_0_#EFE7DA] sm:w-44 sm:p-5">
@@ -452,10 +452,10 @@ function ComparePageContent() {
                         return (
                           <th
                             key={prop.id}
-                            className="min-w-[210px] p-4 text-start font-normal sm:p-5"
+                            className="p-4 text-start font-normal sm:p-5"
                           >
                             <div className="space-y-3">
-                              <div className="relative aspect-16/10 w-full overflow-hidden rounded-2xl bg-[#EFE7DA]">
+                              <div className="relative h-40 w-full overflow-hidden rounded-2xl bg-[#EFE7DA] sm:h-48">
                                 {imgUrl ? (
                                   // eslint-disable-next-line @next/next/no-img-element
                                   <img
