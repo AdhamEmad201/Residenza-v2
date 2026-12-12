@@ -19,6 +19,7 @@ import { getPublicMapPins } from '@/lib/api/public';
 import { resolveRuntimeUrl } from '@/lib/api/client';
 import { formatPriceEgp } from '@/lib/utils/format';
 import { CompareToggleButton } from '@/components/compare/CompareToggleButton';
+import { FavoriteToggleButton } from '@/components/favorites/FavoriteToggleButton';
 import type { PropertyMapPin } from '@/types/api';
 import {
   SOHAG_CENTER,
@@ -813,6 +814,12 @@ export default function SohagLuxuryMapClient({
                 </p>
 
                 <div className="flex flex-wrap items-center gap-1.5">
+                  {selectedProperty.is_platform_managed && (
+                    <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[#403E3D] px-2.5 py-0.5 text-[10px] font-extrabold text-[#FAF7F2]">
+                      <span>{selectedProperty.publisher_name || 'إدارة منصة RESIDENZA'}</span>
+                      <span className="text-[#CEB38F]">✔</span>
+                    </span>
+                  )}
                   {selectedProperty.category?.name_ar && (
                     <span className="whitespace-nowrap rounded-full bg-[#403E3D] px-2.5 py-0.5 text-[10px] font-bold text-[#FAF7F2]">
                       {selectedProperty.category.name_ar}
@@ -847,6 +854,21 @@ export default function SohagLuxuryMapClient({
                   </span>
 
                   <div className="flex shrink-0 items-center gap-1.5">
+                    <FavoriteToggleButton
+                      variant="compact"
+                      item={{
+                        id: selectedProperty.id,
+                        slug: selectedProperty.slug,
+                        title_ar: selectedProperty.title_ar,
+                        price_egp: selectedProperty.price_egp,
+                        area_name: selectedProperty.area?.name_ar || 'محافظة سوهاج',
+                        area_sqm: selectedProperty.area_sqm,
+                        thumbnail_url: selectedImageUrl,
+                        transaction_type: selectedProperty.transaction_type,
+                        reference_code: selectedProperty.reference_code,
+                      }}
+                    />
+
                     <CompareToggleButton
                       variant="compact"
                       item={{

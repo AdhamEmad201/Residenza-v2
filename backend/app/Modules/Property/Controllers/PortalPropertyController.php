@@ -7,7 +7,9 @@ namespace App\Modules\Property\Controllers;
 use App\Enums\AvailabilityStatus;
 use App\Enums\ModerationStatus;
 use App\Http\Controllers\Controller;
+use App\Modules\Admin\Services\PlatformPublisherConfig;
 use App\Modules\Media\Services\PropertyMediaService;
+use App\Modules\Moderation\Services\ModerationService;
 use App\Modules\Property\Models\Property;
 use App\Modules\Property\Requests\StorePropertyRequest;
 use App\Modules\Property\Requests\UpdateAvailabilityRequest;
@@ -95,13 +97,25 @@ class PortalPropertyController extends Controller
             }
         }
 
-        $data['contact_phone'] = $data['contact_phone'] ?? $user->phone;
-        $data['contact_whatsapp'] = $data['contact_whatsapp'] ?? ($user->whatsapp_number ?: $user->phone);
+        $isAdminPlatformListing = $user->isAdmin() && empty($data['company_id']);
+        $platform = $isAdminPlatformListing ? PlatformPublisherConfig::get() : null;
+
+        $defaultPhone = $isAdminPlatformListing ? $platform['phone'] : $user->phone;
+        $defaultWhatsapp = $isAdminPlatformListing ? $platform['whatsapp'] : ($user->whatsapp_number ?: $user->phone);
+
+        $data['contact_phone'] = (isset($data['contact_phone']) && trim((string) $data['contact_phone']) !== '')
+            ? $data['contact_phone']
+            : $defaultPhone;
+        $data['contact_whatsapp'] = (isset($data['contact_whatsapp']) && trim((string) $data['contact_whatsapp']) !== '')
+            ? $data['contact_whatsapp']
+            : $defaultWhatsapp;
         $data['slug'] = $this->generateUniqueSlug((string) $data['title_ar']);
 
-        $property = $shouldSubmit
-            ? Property::submitNew($data, $user)
-            : Property::createDraft($data, $user);
+        $property = $isAdminPlatformListing && $shouldSubmit
+            ? app(ModerationService::class)->createDirectPublished($data, $user)
+            : ($shouldSubmit
+                ? Property::submitNew($data, $user)
+                : Property::createDraft($data, $user));
 
         if (is_array($uploadedImages) && count($uploadedImages) > 0) {
             $this->mediaService->uploadImages($property, $uploadedImages);

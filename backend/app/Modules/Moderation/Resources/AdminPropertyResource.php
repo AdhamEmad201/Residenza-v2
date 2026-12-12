@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Moderation\Resources;
 
 use App\Enums\TransactionType;
+use App\Modules\Admin\Services\PlatformPublisherConfig;
 use App\Modules\Media\Resources\PropertyDocumentResource;
 use App\Modules\Media\Resources\PropertyImageResource;
 use App\Modules\Property\Models\Property;
@@ -21,10 +22,17 @@ class AdminPropertyResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $isPlatformManaged = PlatformPublisherConfig::isPlatformManaged($this->resource);
+        $platformName = $isPlatformManaged ? PlatformPublisherConfig::name() : null;
+
         return [
             'id' => $this->id,
             'reference_code' => $this->reference_code,
             'slug' => $this->slug,
+            'is_platform_managed' => $isPlatformManaged,
+            'publisher_name' => $isPlatformManaged
+                ? $platformName
+                : ($this->company?->name ?? $this->user?->name),
             'user_id' => $this->user_id,
             'category_id' => $this->category_id,
             'location_id' => $this->location_id,

@@ -390,10 +390,16 @@ function PosterCanvas({
             )}
             <div>
               <span className={`block font-semibold text-[#7D7772] ${isStory ? 'text-base' : 'text-xs'}`}>
-                {company?.name ? 'مقدم من شركة' : 'جهة الإعلان'}
+                {property.is_platform_managed
+                  ? 'إعلان رسمي معتمد'
+                  : company?.name
+                    ? 'مقدم من شركة'
+                    : 'جهة الإعلان'}
               </span>
               <span className={`block font-extrabold text-[#403E3D] ${isStory ? 'text-xl' : 'text-base'}`}>
-                {company?.name || 'معلن مباشر عبر ريزيدنزا'}
+                {property.is_platform_managed
+                  ? `${property.publisher_name || 'إدارة منصة RESIDENZA'} ✔`
+                  : company?.name || 'معلن مباشر عبر ريزيدنزا'}
               </span>
             </div>
           </div>

@@ -82,7 +82,12 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(function 
         </p>
       )}
       {error && (
-        <p id={errorId} role="alert" className="text-xs font-semibold text-red-700">
+        <p
+          id={errorId}
+          role="alert"
+          dir="rtl"
+          className="text-xs font-semibold text-red-700 [unicode-bidi:plaintext]"
+        >
           {error}
         </p>
       )}

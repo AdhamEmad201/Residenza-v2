@@ -4,7 +4,11 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { Category, Location } from '@/types/api';
-import { getPublicCategories, getPublicLocations } from '@/lib/api/public';
+import {
+  getPublicCategories,
+  getPublicLocations,
+  getPublicSiteConfig,
+} from '@/lib/api/public';
 import { adminDirectPublishProperty } from '@/lib/api/admin';
 import type { PortalPropertyPayload } from '@/lib/api/portal';
 import { PropertyForm } from '@/components/dashboard/PropertyForm';
@@ -15,19 +19,28 @@ export default function AdminDirectPublishPage() {
   const { user } = useAuth();
   const [categories, setCategories] = useState<Category[]>([]);
   const [locations, setLocations] = useState<Location[]>([]);
+  const [platformPublisher, setPlatformPublisher] = useState({
+    name: 'إدارة منصة RESIDENZA',
+    phone: '01557377655',
+    whatsapp: '01557377655',
+  });
   const [isLoadingTaxonomy, setIsLoadingTaxonomy] = useState(true);
 
   useEffect(() => {
     let active = true;
     async function load() {
       setIsLoadingTaxonomy(true);
-      const [cats, locs] = await Promise.all([
+      const [cats, locs, siteCfg] = await Promise.all([
         getPublicCategories(),
         getPublicLocations(),
+        getPublicSiteConfig(),
       ]);
       if (active) {
         setCategories(cats);
         setLocations(locs);
+        if (siteCfg?.platform_publisher) {
+          setPlatformPublisher(siteCfg.platform_publisher);
+        }
         setIsLoadingTaxonomy(false);
       }
     }
@@ -59,7 +72,7 @@ export default function AdminDirectPublishPage() {
             إدراج ونشر عقار معتمد مباشرة
           </h2>
           <p className="mt-1.5 max-w-2xl text-xs leading-relaxed text-[#4A555E]">
-            يتم نشر هذا العقار فوراً في السجل العام بحالة «معتمد للنشر» بتاريخ اللحظة الحالية (`published_at = now()`) مع تسجيل قيد تدقيق `admin_direct_publish` تلقائياً.
+            يتم نشر هذا العقار فوراً في السجل العام بحالة «معتمد للنشر» بتاريخ اللحظة الحالية مع تسجيل قيد تدقيق النشر المباشر تلقائياً.
           </p>
         </div>
 
@@ -80,8 +93,10 @@ export default function AdminDirectPublishPage() {
           mode="admin-create"
           categories={categories}
           locations={locations}
-          defaultPhone={user?.phone || ''}
-          defaultWhatsapp={user?.whatsapp_number || user?.phone || ''}
+          defaultPhone={platformPublisher.phone || user?.phone || '01557377655'}
+          defaultWhatsapp={
+            platformPublisher.whatsapp || user?.whatsapp_number || user?.phone || '01557377655'
+          }
           onSubmit={handleDirectPublish}
         />
       )}

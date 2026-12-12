@@ -170,6 +170,26 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* Ensure RTL punctuation (trailing periods) renders at the visual end in alerts & validation errors */
+[role="alert"],
+.rtl-validation-msg {
+  direction: rtl;
+  unicode-bidi: plaintext;
+}
+
+/* Clear any stray list markers or ::before dashes inside mobile navigation drawer */
+[aria-label="قائمة الجوال"],
+[aria-label="قائمة الجوال"] ul,
+[aria-label="قائمة الجوال"] li,
+[aria-label="قائمة الجوال"] a {
+  list-style: none;
+}
+
+[aria-label="قائمة الجوال"] a::before,
+[aria-label="قائمة الجوال"] li::before {
+  content: none !important;
+}
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }

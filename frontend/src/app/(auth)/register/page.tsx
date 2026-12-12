@@ -62,6 +62,32 @@ export default function RegisterPage() {
     e.preventDefault();
     setGeneralError(null);
     setFieldErrors({});
+
+    const clientErrors: Record<string, string[]> = {};
+    if (name.trim().length < 3) {
+      clientErrors.name = ['يرجى إدخال الاسم الكامل (3 أحرف على الأقل).'];
+    }
+    if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      clientErrors.email = ['يرجى إدخال بريد إلكتروني صحيح.'];
+    }
+    if (!/^(?:\+?20|0)?1[0125]\d{8}$/.test(phone.trim())) {
+      clientErrors.phone = ['يرجى إدخال رقم هاتف مصري صحيح (مثال: 010xxxxxxxx).'];
+    }
+    if (requiresCompanyName && companyName.trim().length < 2) {
+      clientErrors.company_name = ['يرجى إدخال اسم الشركة أو المكتب العقاري.'];
+    }
+    if (password.length < 8) {
+      clientErrors.password = ['كلمة المرور يجب أن تكون 8 أحرف على الأقل.'];
+    }
+    if (password !== passwordConfirmation) {
+      clientErrors.password_confirmation = ['تأكيد كلمة المرور غير مطابق.'];
+    }
+    if (Object.keys(clientErrors).length > 0) {
+      setFieldErrors(clientErrors);
+      setGeneralError('يرجى تصحيح الأخطاء الموضحة في الحقول أدناه.');
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
@@ -123,7 +149,8 @@ export default function RegisterPage() {
           {generalError && (
             <div
               role="alert"
-              className="mt-6 rounded-2xl bg-red-50 p-4 text-xs font-bold text-red-700"
+              dir="rtl"
+              className="mt-6 rounded-2xl bg-red-50 p-4 text-xs font-bold text-red-700 [unicode-bidi:plaintext]"
             >
               {generalError}
             </div>

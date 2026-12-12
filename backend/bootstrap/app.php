@@ -51,11 +51,19 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $exceptions->render(function (ValidationException $e, Request $request) {
             if ($request->is('api/*') || $request->expectsJson()) {
+                $errors = $e->errors();
+                $allMessages = collect($errors)->flatten()->filter(fn ($m) => is_string($m) && trim($m) !== '')->values();
+                $firstMessage = $allMessages->first();
+                $extraCount = max(0, $allMessages->count() - 1);
+                $summaryMessage = $firstMessage
+                    ? ($extraCount > 0 ? "{$firstMessage} (وهناك {$extraCount} أخطاء أخرى)" : $firstMessage)
+                    : 'يرجى مراجعة الحقول المطلوبة والتأكد من صحة البيانات المدخلة.';
+
                 return ApiResponse::error(
-                    message: 'بيانات الإدخال غير صالحة',
+                    message: $summaryMessage,
                     errorCode: 'VALIDATION_ERROR',
                     statusCode: 422,
-                    errors: $e->errors()
+                    errors: $errors
                 );
             }
         });

@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Container } from './Container';
 import { useAuth } from '@/lib/auth/AuthContext';
+import { useFavorites } from '@/context/FavoritesContext';
 import { ACCOUNT_TYPE_LABELS } from '@/lib/api/public';
 
 const NAV_ITEMS = [
@@ -22,6 +23,7 @@ export function Header() {
   const pathname = usePathname();
   const router = useRouter();
   const { user, isAuthenticated, isLoading, logout } = useAuth();
+  const { count: favoritesCount } = useFavorites();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -112,6 +114,45 @@ export function Header() {
 
           {/* Desktop Auth Pill Actions */}
           <div className="hidden shrink-0 items-center gap-2 lg:flex">
+            <Link
+              href="/favorites"
+              aria-label="العقارات المفضلة"
+              className={`relative inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-xs font-bold transition-all ${
+                pathname === '/favorites'
+                  ? 'bg-[#9F7753] text-white shadow-xs'
+                  : 'bg-[#F3EAD8]/80 text-[#403E3D] hover:bg-[#F3EAD8]'
+              }`}
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill={favoritesCount > 0 ? 'currentColor' : 'none'}
+                stroke="currentColor"
+                strokeWidth="2"
+                className={`h-3.5 w-3.5 ${
+                  pathname === '/favorites' ? 'text-white' : 'text-[#9F7753]'
+                }`}
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"
+                />
+              </svg>
+              <span>المفضلة</span>
+              {favoritesCount > 0 && (
+                <span
+                  className={`inline-flex h-4 min-w-[1rem] items-center justify-center rounded-full px-1 text-[10px] font-extrabold tabular-nums-west ${
+                    pathname === '/favorites'
+                      ? 'bg-white text-[#9F7753]'
+                      : 'bg-[#9F7753] text-white'
+                  }`}
+                >
+                  {favoritesCount}
+                </span>
+              )}
+            </Link>
+
             {!isLoading && isAuthenticated && user ? (
               <div className="flex items-center gap-2">
                 <div className="hidden rounded-full bg-[#F3EAD8] px-3.5 py-1.5 text-start 2xl:block">
@@ -189,7 +230,7 @@ export function Header() {
         {/* Mobile Floating Rounded Drawer */}
         {mobileMenuOpen && (
           <div className="motion-drawer-down mt-4 rounded-3xl bg-white p-5 shadow-ambient-lg lg:hidden">
-            <nav aria-label="قائمة الجوال" className="space-y-1">
+            <nav aria-label="قائمة الجوال" className="list-none space-y-1">
               {NAV_ITEMS.map((item) => {
                 const isActive =
                   item.href === '/'
@@ -200,17 +241,37 @@ export function Header() {
                     key={item.href}
                     href={item.href}
                     onClick={() => setMobileMenuOpen(false)}
-                    className={`flex items-center justify-between rounded-2xl px-4 py-3 text-sm font-bold transition ${
+                    className={`flex list-none items-center justify-between rounded-2xl px-4 py-3 text-sm font-bold transition before:content-none ${
                       isActive
                         ? 'bg-[#403E3D] text-white'
                         : 'text-[#403E3D] hover:bg-[#FAF7F2]'
                     }`}
                   >
                     <span>{item.label}</span>
-                    <span className="text-xs text-[#9F7753]">&#8592;</span>
+                    <span className="text-xs text-[#9F7753]" aria-hidden="true">&#8592;</span>
                   </Link>
                 );
               })}
+
+              <Link
+                href="/favorites"
+                onClick={() => setMobileMenuOpen(false)}
+                className={`flex list-none items-center justify-between rounded-2xl px-4 py-3 text-sm font-bold transition before:content-none ${
+                  pathname === '/favorites'
+                    ? 'bg-[#9F7753] text-white'
+                    : 'text-[#403E3D] hover:bg-[#FAF7F2]'
+                }`}
+              >
+                <span className="inline-flex items-center gap-2">
+                  <span>المفضلة (المحفوظة)</span>
+                  {favoritesCount > 0 && (
+                    <span className="inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-[#F3EAD8] px-1.5 text-[11px] font-extrabold text-[#9F7753] tabular-nums-west">
+                      {favoritesCount}
+                    </span>
+                  )}
+                </span>
+                <span className="text-xs text-[#9F7753]" aria-hidden="true">&#8592;</span>
+              </Link>
             </nav>
 
             <div className="mt-4 pt-4">

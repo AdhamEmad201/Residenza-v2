@@ -54,7 +54,12 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Inp
         </p>
       )}
       {error && (
-        <p id={errorId} role="alert" className="text-xs font-semibold text-red-700">
+        <p
+          id={errorId}
+          role="alert"
+          dir="rtl"
+          className="text-xs font-semibold text-red-700 [unicode-bidi:plaintext]"
+        >
           {error}
         </p>
       )}

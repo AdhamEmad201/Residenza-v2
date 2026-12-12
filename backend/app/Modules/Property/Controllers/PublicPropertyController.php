@@ -9,6 +9,7 @@ use App\Enums\PaymentMethod;
 use App\Enums\PropertyType;
 use App\Enums\TransactionType;
 use App\Http\Controllers\Controller;
+use App\Modules\Admin\Services\PlatformPublisherConfig;
 use App\Modules\Property\Models\Property;
 use App\Modules\Property\Resources\PublicPropertyResource;
 use App\Modules\Taxonomy\Models\Category;
@@ -29,6 +30,7 @@ class PublicPropertyController extends Controller
                 ->whereNotNull('latitude')
                 ->whereNotNull('longitude')
                 ->with([
+                    'user:id,name,role',
                     'location:id,name_ar',
                     'category:id,name_ar',
                     'company:id,name,is_verified',
@@ -42,12 +44,17 @@ class PublicPropertyController extends Controller
             return $properties->map(function (Property $property): array {
                 $primaryImage = $property->images->firstWhere('is_primary', true)
                     ?? $property->images->first();
+                $isPlatformManaged = PlatformPublisherConfig::isPlatformManaged($property);
 
                 return [
                     'id' => $property->id,
                     'slug' => $property->slug,
                     'reference_code' => $property->reference_code,
                     'title_ar' => $property->title_ar,
+                    'is_platform_managed' => $isPlatformManaged,
+                    'publisher_name' => $isPlatformManaged
+                        ? PlatformPublisherConfig::name()
+                        : ($property->company?->name ?? $property->user?->name),
                     'price_egp' => $property->price_egp !== null ? (float) $property->price_egp : null,
                     'transaction_type' => $property->transaction_type?->value ?? $property->transaction_type,
                     'payment_option' => $property->payment_option ?? match ($property->payment_method?->value ?? $property->payment_method) {

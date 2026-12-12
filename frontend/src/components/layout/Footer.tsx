@@ -81,6 +81,11 @@ export function Footer() {
                   دليل التصنيفات العقارية
                 </Link>
               </li>
+              <li>
+                <Link href="/favorites" className="transition hover:text-white">
+                  العقارات المحفوظة (المفضلة)
+                </Link>
+              </li>
             </ul>
           </div>
 
@@ -125,6 +130,21 @@ export function Footer() {
               <li>
                 <Link href="/contact" className="transition hover:text-white">
                   مكتب سوهاج والتواصل المباشر
+                </Link>
+              </li>
+              <li>
+                <Link href="/faq" className="transition hover:text-white">
+                  الأسئلة الشائعة
+                </Link>
+              </li>
+              <li>
+                <Link href="/terms" className="transition hover:text-white">
+                  الشروط والأحكام
+                </Link>
+              </li>
+              <li>
+                <Link href="/privacy" className="transition hover:text-white">
+                  سياسة الخصوصية
                 </Link>
               </li>
               <li>

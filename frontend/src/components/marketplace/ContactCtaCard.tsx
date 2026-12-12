@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 import type { PublicProperty } from '@/types/api';
 import {
   ACCOUNT_TYPE_LABELS,
@@ -92,9 +93,12 @@ export function ContactCtaCard({ property }: ContactCtaCardProps) {
     whatsappMessage
   )}`;
 
-  const ownerName = property.owner_display?.name || 'معلن معتمد لدى ريزيدنزا';
+  const isPlatformManaged = Boolean(property.is_platform_managed);
+  const ownerName = isPlatformManaged
+    ? property.publisher_name || 'إدارة منصة RESIDENZA'
+    : property.owner_display?.name || 'معلن معتمد لدى ريزيدنزا';
   const accountType = property.owner_display?.account_type || 'individual';
-  const companyName = property.owner_display?.company_name;
+  const companyName = isPlatformManaged ? null : property.owner_display?.company_name;
 
   return (
     <aside
@@ -103,9 +107,16 @@ export function ContactCtaCard({ property }: ContactCtaCardProps) {
     >
       {/* Publisher Identity */}
       <div className="rounded-2xl bg-[#FAF7F2] p-4">
-        <span className="inline-block rounded-full bg-[#F3EAD8] px-3 py-0.5 text-[11px] font-bold text-[#8A6346]">
-          {ACCOUNT_TYPE_LABELS[accountType]}
-        </span>
+        {isPlatformManaged ? (
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#403E3D] px-3 py-1 text-[11px] font-extrabold text-[#FAF7F2]">
+            <span>حساب المنصة الرسمي المعتمد</span>
+            <span className="text-[#CEB38F]">✔</span>
+          </span>
+        ) : (
+          <span className="inline-block rounded-full bg-[#F3EAD8] px-3 py-0.5 text-[11px] font-bold text-[#8A6346]">
+            {ACCOUNT_TYPE_LABELS[accountType]}
+          </span>
+        )}
         <p className="mt-2 text-lg font-bold text-[#403E3D]">{ownerName}</p>
         {companyName && (
           <p className="mt-0.5 text-xs font-medium text-[#5C5855]">{companyName}</p>
@@ -163,6 +174,14 @@ export function ContactCtaCard({ property }: ContactCtaCardProps) {
           <span>اتصال هاتفي مباشر:</span>
           <span dir="ltr">{property.contact_phone}</span>
         </a>
+
+        <Link
+          href={`/contact?ref=${encodeURIComponent(property.reference_code)}&property=${encodeURIComponent(property.title_ar)}`}
+          className="flex w-full items-center justify-center gap-2 rounded-full border border-[#CEB38F] bg-[#FAF7F2] px-6 py-3 text-xs font-bold text-[#403E3D] transition-all hover:bg-[#F3EAD8]"
+        >
+          <span>إرسال رسالة عبر نموذج التواصل</span>
+          <span aria-hidden="true">&#8592;</span>
+        </Link>
       </div>
 
       {/* Safety & Honest Verification Guidelines */}
@@ -225,7 +244,11 @@ export function ContactCtaCard({ property }: ContactCtaCardProps) {
             ) : (
               <form onSubmit={handleReportSubmit} className="mt-4 space-y-3.5">
                 {reportError && (
-                  <div className="rounded-xl bg-red-50 p-2.5 text-xs font-bold text-red-700">
+                  <div
+                    role="alert"
+                    dir="rtl"
+                    className="rounded-xl bg-red-50 p-2.5 text-xs font-bold text-red-700 [unicode-bidi:plaintext]"
+                  >
                     {reportError}
                   </div>
                 )}

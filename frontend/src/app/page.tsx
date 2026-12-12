@@ -75,27 +75,29 @@ export default async function HomePage() {
             </div>
 
             {/* Hero Foreground Typography & Atmosphere */}
-            <div className="relative z-10 px-5 pt-6 pb-16 sm:px-12 sm:pt-20 sm:pb-32 lg:px-16 lg:pt-24">
-              <div className="max-w-3xl">
-                <div className="inline-flex flex-wrap items-center gap-2 rounded-full bg-[#403E3D]/88 px-3.5 py-1 text-[11px] font-bold text-[#FAF7F2] sm:px-4 sm:py-1.5 sm:text-xs">
-                  <span className="h-2 w-2 rounded-full bg-[#22C55E]" aria-hidden="true" />
+            <div className="relative z-10 px-4 pt-6 pb-16 sm:px-12 sm:pt-20 sm:pb-32 lg:px-16 lg:pt-24">
+              <div className="max-w-3xl overflow-hidden">
+                <div className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-full bg-[#403E3D]/88 px-3.5 py-1 text-[11px] font-bold text-[#FAF7F2] sm:px-4 sm:py-1.5 sm:text-xs">
+                  <span className="h-2 w-2 shrink-0 rounded-full bg-[#22C55E]" aria-hidden="true" />
                   <span>معتمد للنشر — تمت مراجعة البيانات</span>
                   <span className="hidden text-white/40 sm:inline">•</span>
                   <span className="hidden text-[#CEB38F] sm:inline">سوهاج وسوهاج الجديدة</span>
                 </div>
 
-                <h1 className="mt-4 text-2xl font-extrabold leading-[1.2] tracking-tight text-white sm:mt-6 sm:text-4xl lg:text-6xl">
+                <h1 className="mt-4 max-w-full break-words pb-1 text-[1.4rem] font-extrabold leading-[1.6] tracking-tight text-white sm:mt-6 sm:text-4xl sm:leading-[1.35] lg:text-6xl lg:leading-[1.22]">
                   {customHeroTitle ? (
                     customHeroTitle
                   ) : (
                     <>
                       حيث تلتقي فخامة المعمار بصفاء الاستثمار في{' '}
-                      <span className="text-[#CEB38F]">سوهاج</span>
+                      <span className="inline-block border-b-2 border-[#CEB38F]/75 pb-0.5 text-[#CEB38F]">
+                        سوهاج
+                      </span>
                     </>
                   )}
                 </h1>
 
-                <p className="mt-2.5 line-clamp-2 max-w-2xl text-xs leading-relaxed text-white/90 sm:mt-5 sm:line-clamp-none sm:text-lg">
+                <p className="mt-3.5 line-clamp-2 max-w-2xl text-xs leading-relaxed text-white/90 sm:mt-5 sm:line-clamp-none sm:text-lg">
                   {heroSubtitle}
                 </p>
 

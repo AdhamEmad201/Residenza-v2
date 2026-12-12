@@ -9,6 +9,7 @@ use App\Modules\Admin\Models\Area;
 use App\Modules\Admin\Models\BuyerRequest;
 use App\Modules\Admin\Models\PropertyReport;
 use App\Modules\Admin\Models\SiteSetting;
+use App\Modules\Admin\Services\PlatformPublisherConfig;
 use App\Modules\Company\Models\Company;
 use App\Modules\Property\Models\Property;
 use App\Support\ApiResponse;
@@ -149,6 +150,7 @@ class PublicEngagementController extends Controller
                 'image' => $heroImage,
                 'image_url' => $heroImageUrl,
             ],
+            'platform_publisher' => PlatformPublisherConfig::get(),
         ], 'تم جلب إعدادات المنصة بنجاح');
     }
 }

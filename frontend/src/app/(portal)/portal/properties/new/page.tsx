@@ -4,7 +4,11 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { Category, Location } from '@/types/api';
-import { getPublicCategories, getPublicLocations } from '@/lib/api/public';
+import {
+  getPublicCategories,
+  getPublicLocations,
+  getPublicSiteConfig,
+} from '@/lib/api/public';
 import { createPortalProperty, PortalPropertyPayload } from '@/lib/api/portal';
 import { PropertyForm } from '@/components/dashboard/PropertyForm';
 import { useAuth } from '@/lib/auth/AuthContext';
@@ -14,19 +18,28 @@ export default function NewPortalPropertyPage() {
   const { user } = useAuth();
   const [categories, setCategories] = useState<Category[]>([]);
   const [locations, setLocations] = useState<Location[]>([]);
+  const [platformPublisher, setPlatformPublisher] = useState<{
+    name: string;
+    phone: string;
+    whatsapp: string;
+  } | null>(null);
   const [isLoadingTaxonomy, setIsLoadingTaxonomy] = useState(true);
 
   useEffect(() => {
     let active = true;
     async function loadTaxonomy() {
       setIsLoadingTaxonomy(true);
-      const [cats, locs] = await Promise.all([
+      const [cats, locs, siteCfg] = await Promise.all([
         getPublicCategories(),
         getPublicLocations(),
+        getPublicSiteConfig(),
       ]);
       if (active) {
         setCategories(cats);
         setLocations(locs);
+        if (siteCfg?.platform_publisher) {
+          setPlatformPublisher(siteCfg.platform_publisher);
+        }
         setIsLoadingTaxonomy(false);
       }
     }
@@ -77,8 +90,16 @@ export default function NewPortalPropertyPage() {
           mode="portal-create"
           categories={categories}
           locations={locations}
-          defaultPhone={user?.phone || ''}
-          defaultWhatsapp={user?.whatsapp_number || user?.phone || ''}
+          defaultPhone={
+            user?.role === 'admin'
+              ? platformPublisher?.phone || '01557377655'
+              : user?.phone || ''
+          }
+          defaultWhatsapp={
+            user?.role === 'admin'
+              ? platformPublisher?.whatsapp || '01557377655'
+              : user?.whatsapp_number || user?.phone || ''
+          }
           onSubmit={handleCreate}
         />
       )}

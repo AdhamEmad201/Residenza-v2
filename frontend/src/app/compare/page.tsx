@@ -493,7 +493,12 @@ function ComparePageContent() {
                               </div>
 
                               <div className="flex flex-wrap items-center gap-1.5">
-                                {prop.company ? (
+                                {prop.is_platform_managed ? (
+                                  <span className="inline-flex items-center gap-1 rounded-full bg-[#403E3D] px-2.5 py-0.5 text-[10px] font-bold text-[#FAF7F2]">
+                                    <span>{prop.publisher_name || 'إدارة منصة RESIDENZA'}</span>
+                                    <span className="text-[#CEB38F]">✔</span>
+                                  </span>
+                                ) : prop.company ? (
                                   <Link
                                     href={`/companies/${prop.company.slug}`}
                                     className="inline-flex items-center gap-1 rounded-full bg-[#EFE7DA] px-2.5 py-0.5 text-[10px] font-bold text-[#2B2B2B] transition hover:bg-[#B08D57] hover:text-white"
@@ -505,7 +510,7 @@ function ComparePageContent() {
                                   </Link>
                                 ) : (
                                   <span className="rounded-full bg-[#F8F6F2] px-2.5 py-0.5 text-[10px] font-bold text-[#5C5855]">
-                                    {prop.owner_display?.name || 'معلن معتمد'}
+                                    {prop.publisher_name || prop.owner_display?.name || 'معلن معتمد'}
                                   </span>
                                 )}
                               </div>

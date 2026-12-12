@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Property\Resources;
 
+use App\Modules\Admin\Services\PlatformPublisherConfig;
 use App\Modules\Media\Resources\PropertyImageResource;
 use App\Modules\Taxonomy\Resources\CategoryResource;
 use App\Modules\Taxonomy\Resources\LocationResource;
@@ -18,10 +19,17 @@ class PublicPropertyResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $isPlatformManaged = PlatformPublisherConfig::isPlatformManaged($this->resource);
+        $platformName = $isPlatformManaged ? PlatformPublisherConfig::name() : null;
+
         return [
             'id' => $this->id,
             'reference_code' => $this->reference_code,
             'slug' => $this->slug,
+            'is_platform_managed' => $isPlatformManaged,
+            'publisher_name' => $isPlatformManaged
+                ? $platformName
+                : ($this->company?->name ?? $this->user?->name),
             'transaction_type' => $this->transaction_type?->value ?? $this->transaction_type,
             'payment_method' => $this->payment_method?->value ?? $this->payment_method,
             'payment_option' => $this->payment_option ?? match ($this->payment_method?->value ?? $this->payment_method) {
@@ -64,11 +72,19 @@ class PublicPropertyResource extends JsonResource
             'category' => $this->whenLoaded('category', fn () => new CategoryResource($this->category)),
             'location' => $this->whenLoaded('location', fn () => new LocationResource($this->location)),
             'images' => $this->whenLoaded('images', fn () => PropertyImageResource::collection($this->images)),
-            'owner_display' => $this->whenLoaded('user', fn () => [
-                'name' => $this->user->name,
-                'account_type' => $this->user->account_type?->value ?? $this->user->account_type,
-                'company_name' => $this->user->company_name,
-            ]),
+            'owner_display' => $isPlatformManaged
+                ? [
+                    'name' => $platformName,
+                    'account_type' => $this->relationLoaded('user') && $this->user
+                        ? ($this->user->account_type?->value ?? $this->user->account_type)
+                        : 'company',
+                    'company_name' => $platformName,
+                ]
+                : $this->whenLoaded('user', fn () => [
+                    'name' => $this->user->name,
+                    'account_type' => $this->user->account_type?->value ?? $this->user->account_type,
+                    'company_name' => $this->user->company_name,
+                ]),
             'company' => $this->whenLoaded('company', fn () => $this->company ? [
                 'id' => $this->company->id,
                 'name' => $this->company->name,

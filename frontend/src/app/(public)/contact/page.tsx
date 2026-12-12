@@ -1,37 +1,84 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { Container } from '@/components/layout/Container';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { Button } from '@/components/ui/Button';
 
-export default function ContactPage() {
+interface ContactFieldErrors {
+  fullName?: string;
+  phone?: string;
+  message?: string;
+}
+
+function ContactPageContent() {
+  const searchParams = useSearchParams();
+  const refParam = searchParams.get('ref')?.trim() || '';
+  const propertyParam = searchParams.get('property')?.trim() || '';
+
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [topic, setTopic] = useState('general');
-  const [referenceCode, setReferenceCode] = useState('');
-  const [message, setMessage] = useState('');
+  const [referenceCode, setReferenceCode] = useState(refParam);
+  const [message, setMessage] = useState(() => {
+    if (propertyParam && refParam) {
+      return `أرغب في الاستفسار عن العقار: ${propertyParam} (الكود المرجعي: ${refParam}).`;
+    }
+    if (propertyParam) {
+      return `أرغب في الاستفسار عن العقار: ${propertyParam}.`;
+    }
+    if (refParam) {
+      return `أرغب في الاستفسار عن العقار رقم ${refParam}.`;
+    }
+    return '';
+  });
   const [errorText, setErrorText] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<ContactFieldErrors>({});
   const [submitted, setSubmitted] = useState(false);
+
+  useEffect(() => {
+    if (refParam) {
+      setReferenceCode(refParam);
+    }
+    if (propertyParam || refParam) {
+      setMessage((prev) => {
+        if (prev.trim()) return prev;
+        if (propertyParam && refParam) {
+          return `أرغب في الاستفسار عن العقار: ${propertyParam} (الكود المرجعي: ${refParam}).`;
+        }
+        if (propertyParam) {
+          return `أرغب في الاستفسار عن العقار: ${propertyParam}.`;
+        }
+        return `أرغب في الاستفسار عن العقار رقم ${refParam}.`;
+      });
+    }
+  }, [refParam, propertyParam]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setErrorText(null);
+    setFieldErrors({});
+
+    const nextErrors: ContactFieldErrors = {};
 
     if (fullName.trim().length < 3) {
-      setErrorText('يرجى إدخال الاسم الكامل بشكل صحيح.');
-      return;
+      nextErrors.fullName = 'يرجى إدخال الاسم الكامل بشكل صحيح (3 أحرف على الأقل).';
     }
 
     const egyptPhonePattern = /^(?:\+?20|0)?1[0125]\d{8}$/;
     if (!egyptPhonePattern.test(phone.trim())) {
-      setErrorText('يرجى إدخال رقم هاتف مصري صحيح (مثال: 010xxxxxxxx).');
-      return;
+      nextErrors.phone = 'يرجى إدخال رقم هاتف مصري صحيح (مثال: 010xxxxxxxx).';
     }
 
     if (message.trim().length < 10) {
-      setErrorText('يرجى كتابة تفاصيل الاستفسار أو الرسالة (10 أحرف على الأقل).');
+      nextErrors.message = 'يرجى كتابة تفاصيل الاستفسار أو الرسالة (10 أحرف على الأقل).';
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setFieldErrors(nextErrors);
+      setErrorText('يرجى مراجعة الحقول الموضحة أدناه قبل إرسال المراسلة.');
       return;
     }
 
@@ -113,7 +160,7 @@ export default function ContactPage() {
 
             <div className="rounded-3xl bg-[#F7EFE0] p-6 text-xs leading-relaxed text-[#8E6722]">
               <strong className="text-[#131E26]">ملاحظة للمشترين والمستأجرين:</strong>{' '}
-              للاستفسار عن وحدة عقارية محددة، يُرجى فتح صفحة العقار واستخدام زر «تواصل عبر واتساب الآن» مع الإشارة إلى الكود المرجعي (`RES-2026-xxxxx`).
+              للاستفسار عن وحدة عقارية محددة، يُرجى فتح صفحة العقار واستخدام نموذج «استفسر عن هذه الوحدة» أو زر «تواصل عبر واتساب الآن» مع الإشارة إلى الكود المرجعي (مثال: RES-2026-00001).
             </div>
           </div>
 
@@ -130,7 +177,8 @@ export default function ContactPage() {
               {submitted ? (
                 <div
                   role="status"
-                  className="mt-6 rounded-2xl bg-[#E8F6EF] p-6 text-start"
+                  dir="rtl"
+                  className="mt-6 rounded-2xl bg-[#E8F6EF] p-6 text-start [unicode-bidi:plaintext]"
                 >
                   <span className="inline-block rounded-full bg-[#136F48] px-3 py-1 text-[11px] font-bold text-white">
                     تم الإرسال بنجاح ✓
@@ -162,7 +210,8 @@ export default function ContactPage() {
                   {errorText && (
                     <div
                       role="alert"
-                      className="rounded-2xl bg-red-50 p-4 text-xs font-bold text-red-700"
+                      dir="rtl"
+                      className="rounded-2xl bg-red-50 p-4 text-xs font-bold text-red-700 [unicode-bidi:plaintext]"
                     >
                       {errorText}
                     </div>
@@ -174,7 +223,13 @@ export default function ContactPage() {
                       required
                       placeholder="أدخل اسمك الثلاثي"
                       value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
+                      onChange={(e) => {
+                        setFullName(e.target.value);
+                        if (fieldErrors.fullName) {
+                          setFieldErrors((prev) => ({ ...prev, fullName: undefined }));
+                        }
+                      }}
+                      error={fieldErrors.fullName}
                     />
 
                     <Input
@@ -183,7 +238,13 @@ export default function ContactPage() {
                       dir="ltr"
                       placeholder="010xxxxxxxx"
                       value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
+                      onChange={(e) => {
+                        setPhone(e.target.value);
+                        if (fieldErrors.phone) {
+                          setFieldErrors((prev) => ({ ...prev, phone: undefined }));
+                        }
+                      }}
+                      error={fieldErrors.phone}
                     />
                   </div>
 
@@ -201,8 +262,9 @@ export default function ContactPage() {
                     />
 
                     <Input
-                      label="الكود المرجعي للعقار (اختياري)"
+                      label="كود العقار (اختياري)"
                       placeholder="RES-2026-00001"
+                      dir="ltr"
                       value={referenceCode}
                       onChange={(e) => setReferenceCode(e.target.value)}
                     />
@@ -219,11 +281,30 @@ export default function ContactPage() {
                       id="contact-message"
                       rows={5}
                       required
+                      aria-invalid={Boolean(fieldErrors.message)}
                       placeholder="اكتب استفسارك أو ملاحظتك بالتفصيل..."
                       value={message}
-                      onChange={(e) => setMessage(e.target.value)}
-                      className="w-full rounded-2xl bg-[#FAF7F2] p-4 text-sm text-[#131E26] ring-1 ring-[#131E26]/10 placeholder:text-[#78828A] transition-all focus:bg-white focus:ring-2 focus:ring-[#C59B4E] focus:outline-none"
+                      onChange={(e) => {
+                        setMessage(e.target.value);
+                        if (fieldErrors.message) {
+                          setFieldErrors((prev) => ({ ...prev, message: undefined }));
+                        }
+                      }}
+                      className={`w-full rounded-2xl bg-[#FAF7F2] p-4 text-sm text-[#131E26] ring-1 placeholder:text-[#78828A] transition-all focus:bg-white focus:ring-2 focus:outline-none ${
+                        fieldErrors.message
+                          ? 'ring-red-600 focus:ring-red-600'
+                          : 'ring-[#131E26]/10 focus:ring-[#C59B4E]'
+                      }`}
                     />
+                    {fieldErrors.message && (
+                      <p
+                        role="alert"
+                        dir="rtl"
+                        className="text-xs font-semibold text-red-700 [unicode-bidi:plaintext]"
+                      >
+                        {fieldErrors.message}
+                      </p>
+                    )}
                   </div>
 
                   <div className="pt-2">
@@ -238,5 +319,21 @@ export default function ContactPage() {
         </div>
       </Container>
     </div>
+  );
+}
+
+export default function ContactPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="py-12 lg:py-20">
+          <Container>
+            <div className="h-96 animate-pulse rounded-3xl bg-white/70 p-8 shadow-ambient" />
+          </Container>
+        </div>
+      }
+    >
+      <ContactPageContent />
+    </Suspense>
   );
 }

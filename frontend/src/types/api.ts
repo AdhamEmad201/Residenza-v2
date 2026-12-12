@@ -194,7 +194,10 @@ export interface PropertyMapPin {
   slug: string;
   reference_code: string;
   title_ar: string;
+  is_platform_managed?: boolean;
+  publisher_name?: string | null;
   price_egp: number | null;
+  area_sqm?: number | string | null;
   transaction_type: TransactionType;
   payment_option?: PaymentOption | null;
   down_payment_egp?: number | null;
@@ -220,6 +223,8 @@ export interface PublicProperty {
   id: number;
   reference_code: string;
   slug: string;
+  is_platform_managed?: boolean;
+  publisher_name?: string | null;
   transaction_type: TransactionType;
   payment_method: PaymentMethod | null;
   payment_option?: PaymentOption | null;
@@ -271,6 +276,8 @@ export interface PortalProperty {
   id: number;
   reference_code: string;
   slug: string;
+  is_platform_managed?: boolean;
+  publisher_name?: string | null;
   user_id: number;
   company_id?: number | null;
   project_id?: number | null;
@@ -525,6 +532,11 @@ export interface SiteConfigData {
     subtitle: string;
     image: string | null;
     image_url: string | null;
+  };
+  platform_publisher?: {
+    name: string;
+    phone: string;
+    whatsapp: string;
   };
 }
 

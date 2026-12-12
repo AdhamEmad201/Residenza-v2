@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Property\Resources;
 
+use App\Modules\Admin\Services\PlatformPublisherConfig;
 use App\Modules\Media\Resources\PropertyDocumentResource;
 use App\Modules\Media\Resources\PropertyImageResource;
 use App\Modules\Taxonomy\Resources\CategoryResource;
@@ -18,10 +19,16 @@ class PortalPropertyResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $isPlatformManaged = PlatformPublisherConfig::isPlatformManaged($this->resource);
+
         return [
             'id' => $this->id,
             'reference_code' => $this->reference_code,
             'slug' => $this->slug,
+            'is_platform_managed' => $isPlatformManaged,
+            'publisher_name' => $isPlatformManaged
+                ? PlatformPublisherConfig::name()
+                : ($this->company?->name ?? $this->user?->name),
             'user_id' => $this->user_id,
             'company_id' => $this->company_id,
             'project_id' => $this->project_id,

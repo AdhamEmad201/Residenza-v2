@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { cache } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -14,8 +14,10 @@ import { formatAreaSqm, formatDateAr, formatPriceEgp } from '@/lib/utils/format'
 import { PropertyGallery } from '@/components/marketplace/PropertyGallery';
 import { PricingBreakdown } from '@/components/marketplace/PricingBreakdown';
 import { ContactCtaCard } from '@/components/marketplace/ContactCtaCard';
+import { PropertyInquiryForm } from '@/components/marketplace/PropertyInquiryForm';
 import { SohagLuxuryMap } from '@/components/map/SohagLuxuryMap';
 import { CompareToggleButton } from '@/components/compare/CompareToggleButton';
+import { FavoriteToggleButton } from '@/components/favorites/FavoriteToggleButton';
 import { resolveMediaUrl } from '@/lib/utils/media';
 
 export const dynamic = 'force-dynamic';
@@ -24,16 +26,18 @@ interface PropertyDetailPageProps {
   params: Promise<{ slug: string }>;
 }
 
+const getCachedPublicPropertyBySlug = cache((slug: string) =>
+  getPublicPropertyBySlug(slug)
+);
+
 export async function generateMetadata({
   params,
 }: PropertyDetailPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const property = await getPublicPropertyBySlug(slug);
+  const property = await getCachedPublicPropertyBySlug(slug);
 
   if (!property) {
-    return {
-      title: 'العقار غير موجود',
-    };
+    notFound();
   }
 
   const priceText = formatPriceEgp(property.price_egp);
@@ -55,7 +59,7 @@ export async function generateMetadata({
 
 export default async function PropertyDetailPage({ params }: PropertyDetailPageProps) {
   const { slug } = await params;
-  const property = await getPublicPropertyBySlug(slug);
+  const property = await getCachedPublicPropertyBySlug(slug);
 
   if (!property) {
     notFound();
@@ -137,6 +141,24 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
             </div>
 
             <div className="flex flex-wrap items-center gap-3 text-[#78828A] tabular-nums-west">
+              <FavoriteToggleButton
+                variant="detail"
+                item={{
+                  id: property.id,
+                  slug: property.slug,
+                  title_ar: property.title_ar,
+                  price_egp: property.price_egp,
+                  area_name: property.location?.name_ar || 'محافظة سوهاج',
+                  area_sqm: property.area_sqm,
+                  thumbnail_url: resolveMediaUrl(
+                    (property.images?.find((img) => img.is_primary) ?? property.images?.[0])?.url,
+                    (property.images?.find((img) => img.is_primary) ?? property.images?.[0])?.file_path
+                  ),
+                  transaction_type: property.transaction_type,
+                  reference_code: property.reference_code,
+                  category_name: property.category?.name_ar || null,
+                }}
+              />
               <CompareToggleButton
                 variant="detail"
                 item={{
@@ -341,6 +363,9 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
                 {property.description_ar}
               </div>
             </section>
+
+            {/* Inline Unit Inquiry Form */}
+            <PropertyInquiryForm property={property} />
 
             {/* Conditional Luxury Location Map Card */}
             {property.latitude !== null &&

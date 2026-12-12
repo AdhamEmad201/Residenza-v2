@@ -20,9 +20,12 @@ export function CompareFloatingBar() {
 
   const isHiddenRoute =
     pathname === '/compare' ||
+    pathname.startsWith('/login') ||
+    pathname.startsWith('/register') ||
     pathname.startsWith('/admin') ||
     pathname.startsWith('/portal') ||
-    pathname.startsWith('/dashboard');
+    pathname.startsWith('/dashboard') ||
+    pathname.startsWith('/companies');
 
   const isPropertyDetailRoute =
     pathname.startsWith('/properties/') && pathname !== '/properties';
@@ -68,11 +71,37 @@ export function CompareFloatingBar() {
       {!isHiddenRoute && items.length > 0 && (
         <div
           aria-label="شريط مقارنة العقارات"
-          className="motion-sheet-up pointer-events-auto w-full max-w-4xl rounded-3xl border border-[#CEB38F]/60 bg-white/95 p-3 shadow-ambient-lg backdrop-blur-md sm:px-5 sm:py-3.5"
+          className="motion-sheet-up pointer-events-auto w-full max-w-4xl rounded-full border border-[#CEB38F]/60 bg-white/95 px-3 py-1.5 shadow-ambient-lg backdrop-blur-md sm:rounded-3xl sm:px-5 sm:py-3.5"
         >
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          {/* Compact Single-Row Mobile Bar (<= 56px height) */}
+          <div className="flex h-10 items-center justify-between gap-2 sm:hidden">
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="inline-flex h-7 shrink-0 items-center rounded-full bg-[#F3EAD8] px-2.5 text-[11px] font-extrabold text-[#403E3D] tabular-nums-west">
+                {items.length}/{MAX_COMPARE_ITEMS} للمقارنة
+              </span>
+              <button
+                type="button"
+                onClick={clearCompare}
+                aria-label="مسح قائمة المقارنة"
+                className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#FAF7F2] text-xs font-bold text-[#5C5855] transition hover:bg-red-50 hover:text-red-700"
+              >
+                ×
+              </button>
+            </div>
+
+            <Link
+              href={compareHref}
+              className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-[#B08D57] px-4 text-xs font-extrabold text-white shadow-xs transition hover:bg-[#9F7753] active:scale-[0.98]"
+            >
+              <span>قارن الآن</span>
+              <span aria-hidden="true">&#8592;</span>
+            </Link>
+          </div>
+
+          {/* Full Desktop / Tablet Tray */}
+          <div className="hidden sm:flex sm:flex-row sm:items-center sm:justify-between sm:gap-3">
             {/* Selected Property Mini Chips */}
-            <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-0.5 sm:flex-1 sm:pb-0">
+            <div className="no-scrollbar flex items-center gap-2 overflow-x-auto sm:flex-1">
               {items.map((item) => (
                 <div
                   key={item.slug}
@@ -94,7 +123,7 @@ export function CompareFloatingBar() {
                       </div>
                     )}
                   </div>
-                  <span className="max-w-[115px] truncate text-xs font-bold text-[#2B2B2B] sm:max-w-[150px]">
+                  <span className="max-w-[150px] truncate text-xs font-bold text-[#2B2B2B]">
                     {item.title_ar}
                   </span>
                   <button
@@ -110,7 +139,7 @@ export function CompareFloatingBar() {
             </div>
 
             {/* Actions */}
-            <div className="flex shrink-0 items-center justify-between gap-2 border-t border-[#EFE7DA] pt-2 sm:justify-end sm:border-t-0 sm:pt-0">
+            <div className="flex shrink-0 items-center justify-end gap-2">
               <button
                 type="button"
                 onClick={clearCompare}

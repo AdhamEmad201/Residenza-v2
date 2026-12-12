@@ -6,6 +6,7 @@ import type { PublicProperty } from '@/types/api';
 import { BACKEND_URL } from '@/lib/api/client';
 import { formatAreaSqm, formatPriceEgp } from '@/lib/utils/format';
 import { CompareToggleButton } from '@/components/compare/CompareToggleButton';
+import { FavoriteToggleButton } from '@/components/favorites/FavoriteToggleButton';
 import {
   ACCOUNT_TYPE_LABELS,
   PAYMENT_METHOD_LABELS,
@@ -195,7 +196,19 @@ export function PropertyCard({ property }: PropertyCardProps) {
             <span className="font-bold text-[#9F7753]">
               {property.category?.name_ar || 'وحدة عقارية فاخرة'}
             </span>
-            {property.company ? (
+            {property.is_platform_managed ? (
+              <span className="inline-flex max-w-[200px] items-center gap-1.5 rounded-full bg-[#403E3D] px-2.5 py-1 text-[10px] font-extrabold text-[#FAF7F2]">
+                <span className="truncate">
+                  {property.publisher_name || 'إدارة منصة RESIDENZA'}
+                </span>
+                <span
+                  className="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-[#9F7753] text-[9px] text-white"
+                  aria-label="إعلان رسمي من إدارة المنصة"
+                >
+                  ✔
+                </span>
+              </span>
+            ) : property.company ? (
               <Link
                 href={`/companies/${property.company.slug}`}
                 onClick={(e) => e.stopPropagation()}
@@ -333,8 +346,23 @@ export function PropertyCard({ property }: PropertyCardProps) {
             )}
           </div>
 
-          {/* Compare Action Row */}
-          <div className="flex items-center justify-end border-t border-[#EFE7DA]/80 pt-2.5">
+          {/* Favorite & Compare Action Row */}
+          <div className="flex items-center justify-between gap-2 border-t border-[#EFE7DA]/80 pt-2.5">
+            <FavoriteToggleButton
+              variant="card"
+              item={{
+                id: property.id,
+                slug: property.slug,
+                title_ar: property.title_ar,
+                price_egp: property.price_egp,
+                area_name: property.location?.name_ar || 'سوهاج',
+                area_sqm: property.area_sqm,
+                thumbnail_url: coverUrl,
+                transaction_type: property.transaction_type,
+                reference_code: property.reference_code,
+                category_name: property.category?.name_ar || null,
+              }}
+            />
             <CompareToggleButton
               variant="card"
               item={{

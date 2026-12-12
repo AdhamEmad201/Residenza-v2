@@ -31,6 +31,20 @@ function LoginFormContent() {
     e.preventDefault();
     setGeneralError(null);
     setFieldErrors({});
+
+    const clientErrors: Record<string, string[]> = {};
+    if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      clientErrors.email = ['يرجى إدخال بريد إلكتروني صحيح.'];
+    }
+    if (!password) {
+      clientErrors.password = ['يرجى إدخال كلمة المرور.'];
+    }
+    if (Object.keys(clientErrors).length > 0) {
+      setFieldErrors(clientErrors);
+      setGeneralError('يرجى مراجعة الحقول الموضحة أدناه قبل المتابعة.');
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
@@ -80,7 +94,8 @@ function LoginFormContent() {
       {generalError && (
         <div
           role="alert"
-          className="mt-5 rounded-2xl bg-red-50 p-4 text-xs font-bold text-red-700"
+          dir="rtl"
+          className="mt-5 rounded-2xl bg-red-50 p-4 text-xs font-bold text-red-700 [unicode-bidi:plaintext]"
         >
           {generalError}
         </div>

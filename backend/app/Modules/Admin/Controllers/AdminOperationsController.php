@@ -172,11 +172,21 @@ class AdminOperationsController extends Controller
             'hero_banner_title' => ['nullable', 'string', 'max:255'],
             'hero_banner_subtitle' => ['nullable', 'string', 'max:500'],
             'hero_banner_image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
+            'platform_publisher_name' => ['nullable', 'string', 'max:120'],
+            'platform_publisher_phone' => ['nullable', 'string', 'max:30'],
+            'platform_publisher_whatsapp' => ['nullable', 'string', 'max:30'],
         ]);
 
         $updates = [];
 
-        foreach (['announcement_bar_text', 'hero_banner_title', 'hero_banner_subtitle'] as $key) {
+        foreach ([
+            'announcement_bar_text',
+            'hero_banner_title',
+            'hero_banner_subtitle',
+            'platform_publisher_name',
+            'platform_publisher_phone',
+            'platform_publisher_whatsapp',
+        ] as $key) {
             if (array_key_exists($key, $validated)) {
                 $val = (string) ($validated[$key] ?? '');
                 SiteSetting::query()->updateOrCreate(['key' => $key], ['value' => $val]);

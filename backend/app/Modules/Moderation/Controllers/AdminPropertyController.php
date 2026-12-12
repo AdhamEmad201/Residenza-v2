@@ -8,6 +8,7 @@ use App\Enums\AvailabilityStatus;
 use App\Enums\ModerationStatus;
 use App\Enums\TransactionType;
 use App\Http\Controllers\Controller;
+use App\Modules\Admin\Services\PlatformPublisherConfig;
 use App\Modules\Moderation\Requests\AdminUpdatePropertyRequest;
 use App\Modules\Moderation\Requests\ModerationDecisionRequest;
 use App\Modules\Moderation\Resources\AdminPropertyResource;
@@ -117,8 +118,17 @@ class AdminPropertyController extends Controller
         $data = $request->validated();
         unset($data['submit']);
 
-        $data['contact_phone'] = $data['contact_phone'] ?? $admin->phone;
-        $data['contact_whatsapp'] = $data['contact_whatsapp'] ?? ($admin->whatsapp_number ?: $admin->phone);
+        $platform = PlatformPublisherConfig::get();
+        $isPlatformListing = empty($data['company_id']);
+        $defaultPhone = $isPlatformListing ? $platform['phone'] : $admin->phone;
+        $defaultWhatsapp = $isPlatformListing ? $platform['whatsapp'] : ($admin->whatsapp_number ?: $admin->phone);
+
+        $data['contact_phone'] = (isset($data['contact_phone']) && trim((string) $data['contact_phone']) !== '')
+            ? $data['contact_phone']
+            : $defaultPhone;
+        $data['contact_whatsapp'] = (isset($data['contact_whatsapp']) && trim((string) $data['contact_whatsapp']) !== '')
+            ? $data['contact_whatsapp']
+            : $defaultWhatsapp;
         $data['slug'] = $this->generateUniqueSlug((string) $data['title_ar']);
 
         $property = $this->moderationService->createDirectPublished($data, $admin);
