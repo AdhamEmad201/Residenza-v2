@@ -172,6 +172,21 @@ function parseCoordinatesInput(raw: string): [number, number] | null {
   return [Number(lat.toFixed(7)), Number(lng.toFixed(7))];
 }
 
+function isWebGLSupported(): boolean {
+  if (typeof window === 'undefined') return true;
+  try {
+    if (!('WebGLRenderingContext' in window)) return false;
+    const canvas = document.createElement('canvas');
+    return Boolean(
+      canvas.getContext('webgl2') ||
+        canvas.getContext('webgl') ||
+        canvas.getContext('experimental-webgl')
+    );
+  } catch {
+    return false;
+  }
+}
+
 function formatCompactPinPrice(price: number | null, txType: string): string {
   if (price === null || Number.isNaN(price) || price <= 0) {
     return txType === 'rent' ? 'إيجار' : 'للبيع';
@@ -199,11 +214,32 @@ export default function SohagLuxuryMapClient({
   className = '',
 }: SohagLuxuryMapProps) {
   const mapRef = useRef<MapRef | null>(null);
+  const mapContainerRef = useRef<HTMLDivElement | null>(null);
+  const [webGLSupported, setWebGLSupported] = useState<boolean>(true);
+  const [webglLost, setWebglLost] = useState<boolean>(false);
   const [mapTheme, setMapTheme] = useState<MapThemeMode>('satellite');
   const [activeJumpId, setActiveJumpId] = useState<string | null>(null);
   const [coordsInput, setCoordsInput] = useState<string>('');
   const [pickerError, setPickerError] = useState<string | null>(null);
   const [isLocating, setIsLocating] = useState<boolean>(false);
+
+  useEffect(() => {
+    setWebGLSupported(isWebGLSupported());
+  }, []);
+
+  useEffect(() => {
+    const el = mapContainerRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => {
+      try {
+        mapRef.current?.resize();
+      } catch {
+        // Ignore resize calls before map canvas is ready
+      }
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   // Showcase state
   const [pins, setPins] = useState<PropertyMapPin[]>(initialPins ?? []);
@@ -537,7 +573,41 @@ export default function SohagLuxuryMapClient({
       )}
 
       {/* Map Frame Container */}
-      <div className={`relative w-full overflow-hidden rounded-3xl border border-[#CEB38F]/35 bg-[#FAF7F2] shadow-ambient ${resolvedHeight}`}>
+      <div
+        ref={mapContainerRef}
+        className={`relative w-full overflow-hidden rounded-3xl border border-[#CEB38F]/35 bg-[#FAF7F2] shadow-ambient ${resolvedHeight}`}
+      >
+        {!webGLSupported || webglLost ? (
+          <div className="flex h-full w-full flex-col items-center justify-center gap-3 p-6 text-center">
+            <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#F3EAD8] text-[#9F7753]">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                className="h-6 w-6"
+              >
+                <path d="M12 9v4m0 4h.01" />
+                <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
+              </svg>
+            </span>
+            <h3 className="text-base font-extrabold text-[#403E3D]">
+              تعذر تشغيل الخريطة التفاعلية على هذا المتصفح
+            </h3>
+            <p className="max-w-md text-xs leading-relaxed text-[#5C5855]">
+              يرجى تفعيل تسريع الرسوميات Hardware Acceleration في إعدادات المتصفح لعرض الخريطة التفاعلية
+            </p>
+            {mode === 'showcase' && (
+              <Link
+                href="/properties"
+                className="mt-1 rounded-full bg-[#9F7753] px-5 py-2 text-xs font-extrabold text-white shadow-sm transition hover:bg-[#8A6346]"
+              >
+                تصفح جميع العقارات في القائمة ←
+              </Link>
+            )}
+          </div>
+        ) : (
         <Map
           ref={mapRef}
           initialViewState={{
@@ -550,9 +620,31 @@ export default function SohagLuxuryMapClient({
           mapStyle={MAP_STYLES[mapTheme]}
           maxZoom={18}
           scrollZoom={mode === 'showcase'}
-          onLoad={() => {
+          onLoad={(event) => {
+            try {
+              event.target.resize();
+              const canvas = event.target.getCanvas();
+              canvas.addEventListener('webglcontextlost', (e) => {
+                e.preventDefault();
+                setWebglLost(true);
+              });
+              canvas.addEventListener('webglcontextrestored', () => {
+                setWebglLost(false);
+                event.target.resize();
+              });
+            } catch {
+              // Ignore listener errors
+            }
             if (mode === 'showcase' && filteredPins.length > 0) {
               fitPinsBounds(filteredPins);
+            }
+          }}
+          onError={(event) => {
+            const msg = event?.error?.message || '';
+            if (msg.toLowerCase().includes('webgl')) {
+              setWebGLSupported(false);
+            } else {
+              console.warn('MapLibre non-fatal error:', msg);
             }
           }}
           onClick={handleMapClick}
@@ -644,6 +736,7 @@ export default function SohagLuxuryMapClient({
               );
             })}
         </Map>
+        )}
 
         {/* Subtle Inner Vignette */}
         <div className="pointer-events-none absolute inset-0 rounded-3xl ring-1 ring-inset ring-black/5" />
