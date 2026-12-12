@@ -11,6 +11,7 @@ use App\Modules\Company\Requests\StoreProjectRequest;
 use App\Modules\Company\Requests\UpsertCompanyRequest;
 use App\Modules\Company\Resources\CompanyResource;
 use App\Modules\Company\Resources\ProjectResource;
+use App\Modules\Media\Services\ImageOptimizationService;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -160,8 +161,16 @@ class MyCompanyController extends Controller
         }
 
         $extension = self::ALLOWED_IMAGE_MIMES[$detectedMime];
-        $filename = Str::uuid()->toString() . '.' . $extension;
+        $maxWidth = $field === 'logo' ? 512 : ImageOptimizationService::DEFAULT_MAX_WIDTH;
+        $optimized = (new ImageOptimizationService())->storeOptimizedPublicImage(
+            $file,
+            $directory,
+            $maxWidth,
+            ImageOptimizationService::DEFAULT_QUALITY,
+            $extension,
+            $detectedMime
+        );
 
-        return (string) $file->storeAs($directory, $filename, 'public');
+        return $optimized['path'];
     }
 }

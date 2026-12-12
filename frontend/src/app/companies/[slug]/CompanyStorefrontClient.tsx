@@ -269,6 +269,8 @@ export default function CompanyStorefrontPage() {
               <img
                 src={coverUrl}
                 alt={`غلاف ${company.name}`}
+                fetchPriority="high"
+                decoding="async"
                 className="h-full w-full object-cover opacity-85"
               />
             )}
@@ -300,6 +302,8 @@ export default function CompanyStorefrontPage() {
                     <img
                       src={logoUrl}
                       alt={company.name}
+                      fetchPriority="high"
+                      decoding="async"
                       className="h-full w-full object-cover"
                     />
                   ) : (
@@ -609,6 +613,8 @@ export default function CompanyStorefrontPage() {
                             <img
                               src={projectCover}
                               alt={project.name}
+                              loading="lazy"
+                              decoding="async"
                               className="h-full w-full object-cover"
                             />
                           )}

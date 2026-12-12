@@ -688,6 +688,8 @@ export default function SohagLuxuryMapClient({
                   <img
                     src={selectedImageUrl}
                     alt={selectedProperty.title_ar}
+                    loading="lazy"
+                    decoding="async"
                     className="h-full w-full object-cover"
                   />
                 ) : (

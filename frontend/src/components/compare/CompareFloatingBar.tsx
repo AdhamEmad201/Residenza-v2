@@ -84,6 +84,8 @@ export function CompareFloatingBar() {
                       <img
                         src={item.thumbnail_url}
                         alt={item.title_ar}
+                        loading="lazy"
+                        decoding="async"
                         className="h-full w-full object-cover"
                       />
                     ) : (

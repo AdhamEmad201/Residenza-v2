@@ -18,6 +18,11 @@ use Illuminate\Validation\ValidationException;
 
 class PropertyMediaService
 {
+    public function __construct(
+        private readonly ImageOptimizationService $imageOptimizer = new ImageOptimizationService()
+    ) {
+    }
+
     public const MAX_IMAGES_PER_PROPERTY = 15;
     public const MAX_DOCUMENTS_PER_PROPERTY = 5;
     public const MAX_IMAGE_SIZE_BYTES = 10485760; // 10 MB
@@ -89,22 +94,25 @@ class PropertyMediaService
                 $created = collect();
 
                 foreach ($validatedFiles as $idx => $item) {
-                    $filename = Str::uuid()->toString() . '.' . $item['ext'];
                     $directory = "properties/{$property->id}";
-                    $path = Storage::disk('public')->putFileAs($directory, $item['file'], $filename);
+                    $optimized = $this->imageOptimizer->storeOptimizedPublicImage(
+                        $item['file'],
+                        $directory,
+                        ImageOptimizationService::DEFAULT_MAX_WIDTH,
+                        ImageOptimizationService::DEFAULT_QUALITY,
+                        $item['ext'],
+                        $item['mime']
+                    );
 
-                    if ($path === false) {
-                        throw new \RuntimeException('Failed to store property image on public disk.');
-                    }
-
+                    $path = $optimized['path'];
                     $storedPaths[] = $path;
                     $isPrimary = !$hasPrimary && $idx === 0;
 
                     $image = $property->images()->create([
                         'disk' => 'public',
                         'file_path' => $path,
-                        'mime_type' => $item['mime'],
-                        'file_size_bytes' => $item['size'],
+                        'mime_type' => $optimized['mime_type'],
+                        'file_size_bytes' => $optimized['size_bytes'],
                         'is_primary' => $isPrimary,
                         'sort_order' => $nextSortOrder + $idx,
                     ]);

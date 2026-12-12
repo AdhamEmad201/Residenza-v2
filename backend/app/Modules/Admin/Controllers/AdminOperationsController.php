@@ -12,6 +12,7 @@ use App\Modules\Admin\Models\PropertyReport;
 use App\Modules\Admin\Models\SiteSetting;
 use App\Modules\Admin\Services\AdminAuditLogger;
 use App\Modules\Company\Models\Company;
+use App\Modules\Media\Services\ImageOptimizationService;
 use App\Modules\Property\Models\Property;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
@@ -203,7 +204,15 @@ class AdminOperationsController extends Controller
             }
 
             $oldPath = SiteSetting::query()->where('key', 'hero_banner_image')->value('value');
-            $path = $file->store('site/hero', 'public');
+            $optimized = (new ImageOptimizationService())->storeOptimizedPublicImage(
+                $file,
+                'site/hero',
+                ImageOptimizationService::DEFAULT_MAX_WIDTH,
+                ImageOptimizationService::DEFAULT_QUALITY,
+                $file->extension() ?: 'jpg',
+                $mime
+            );
+            $path = $optimized['path'];
             SiteSetting::query()->updateOrCreate(['key' => 'hero_banner_image'], ['value' => $path]);
             if (
                 is_string($oldPath) &&

@@ -461,6 +461,8 @@ function ComparePageContent() {
                                   <img
                                     src={imgUrl}
                                     alt={prop.title_ar}
+                                    loading="lazy"
+                                    decoding="async"
                                     className="h-full w-full object-cover"
                                   />
                                 ) : (
