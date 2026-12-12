@@ -5,6 +5,7 @@ import Link from 'next/link';
 import type { PublicProperty } from '@/types/api';
 import { BACKEND_URL } from '@/lib/api/client';
 import { formatAreaSqm, formatPriceEgp } from '@/lib/utils/format';
+import { CompareToggleButton } from '@/components/compare/CompareToggleButton';
 import {
   ACCOUNT_TYPE_LABELS,
   PAYMENT_METHOD_LABELS,
@@ -330,6 +331,22 @@ export function PropertyCard({ property }: PropertyCardProps) {
                 {property.bathrooms} حمام
               </span>
             )}
+          </div>
+
+          {/* Compare Action Row */}
+          <div className="flex items-center justify-end border-t border-[#EFE7DA]/80 pt-2.5">
+            <CompareToggleButton
+              variant="card"
+              item={{
+                id: property.id,
+                slug: property.slug,
+                title_ar: property.title_ar,
+                price_egp: property.price_egp,
+                area_name: property.location?.name_ar || 'سوهاج',
+                thumbnail_url: coverUrl,
+                transaction_type: property.transaction_type,
+              }}
+            />
           </div>
         </div>
       </div>

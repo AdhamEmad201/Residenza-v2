@@ -18,6 +18,7 @@ if (typeof window !== 'undefined') {
 import { getPublicMapPins } from '@/lib/api/public';
 import { resolveRuntimeUrl } from '@/lib/api/client';
 import { formatPriceEgp } from '@/lib/utils/format';
+import { CompareToggleButton } from '@/components/compare/CompareToggleButton';
 import type { PropertyMapPin } from '@/types/api';
 import {
   SOHAG_CENTER,
@@ -750,12 +751,27 @@ export default function SohagLuxuryMapClient({
                       : 'السعر عند التواصل'}
                   </span>
 
-                  <Link
-                    href={`/properties/${selectedProperty.slug}`}
-                    className="shrink-0 rounded-full bg-[#403E3D] px-3.5 py-1.5 text-xs font-bold !text-[#FAF7F2] transition hover:bg-[#9F7753]"
-                  >
-                    التفاصيل ←
-                  </Link>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <CompareToggleButton
+                      variant="compact"
+                      item={{
+                        id: selectedProperty.id,
+                        slug: selectedProperty.slug,
+                        title_ar: selectedProperty.title_ar,
+                        price_egp: selectedProperty.price_egp,
+                        area_name: selectedProperty.area?.name_ar || 'محافظة سوهاج',
+                        thumbnail_url: selectedImageUrl,
+                        transaction_type: selectedProperty.transaction_type,
+                      }}
+                    />
+
+                    <Link
+                      href={`/properties/${selectedProperty.slug}`}
+                      className="shrink-0 rounded-full bg-[#403E3D] px-3.5 py-1.5 text-xs font-bold !text-[#FAF7F2] transition hover:bg-[#9F7753]"
+                    >
+                      التفاصيل ←
+                    </Link>
+                  </div>
                 </div>
               </div>
             </div>

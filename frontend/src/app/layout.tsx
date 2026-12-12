@@ -5,6 +5,8 @@ import { Header } from "@/components/layout/Header";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { Footer } from "@/components/layout/Footer";
 import { AuthProvider } from "@/lib/auth/AuthContext";
+import { CompareProvider } from "@/context/CompareContext";
+import { CompareFloatingBar } from "@/components/compare/CompareFloatingBar";
 
 const cairo = Cairo({
   subsets: ["arabic", "latin"],
@@ -49,12 +51,15 @@ export default function RootLayout({
         className={`${cairo.variable} font-sans antialiased bg-[#FAF7F2] text-[#403E3D] min-h-screen overflow-x-hidden selection:bg-[#9F7753]/20`}
       >
         <AuthProvider>
-          <div className="flex min-h-screen flex-col">
-            <AnnouncementBar />
-            <Header />
-            <main className="flex-1">{children}</main>
-            <Footer />
-          </div>
+          <CompareProvider>
+            <div className="flex min-h-screen flex-col">
+              <AnnouncementBar />
+              <Header />
+              <main className="flex-1">{children}</main>
+              <Footer />
+            </div>
+            <CompareFloatingBar />
+          </CompareProvider>
         </AuthProvider>
       </body>
     </html>

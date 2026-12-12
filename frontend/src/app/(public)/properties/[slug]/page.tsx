@@ -15,6 +15,8 @@ import { PropertyGallery } from '@/components/marketplace/PropertyGallery';
 import { PricingBreakdown } from '@/components/marketplace/PricingBreakdown';
 import { ContactCtaCard } from '@/components/marketplace/ContactCtaCard';
 import { SohagLuxuryMap } from '@/components/map/SohagLuxuryMap';
+import { CompareToggleButton } from '@/components/compare/CompareToggleButton';
+import { resolveMediaUrl } from '@/lib/utils/media';
 
 export const dynamic = 'force-dynamic';
 
@@ -134,7 +136,22 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
               )}
             </div>
 
-            <div className="flex items-center gap-3 text-[#78828A] tabular-nums-west">
+            <div className="flex flex-wrap items-center gap-3 text-[#78828A] tabular-nums-west">
+              <CompareToggleButton
+                variant="detail"
+                item={{
+                  id: property.id,
+                  slug: property.slug,
+                  title_ar: property.title_ar,
+                  price_egp: property.price_egp,
+                  area_name: property.location?.name_ar || 'محافظة سوهاج',
+                  thumbnail_url: resolveMediaUrl(
+                    (property.images?.find((img) => img.is_primary) ?? property.images?.[0])?.url,
+                    (property.images?.find((img) => img.is_primary) ?? property.images?.[0])?.file_path
+                  ),
+                  transaction_type: property.transaction_type,
+                }}
+              />
               <span className="rounded-full bg-[#FAF7F2] px-3.5 py-1.5">
                 الكود المرجعي:{' '}
                 <strong className="font-mono text-[#131E26]">
