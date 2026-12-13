@@ -4,7 +4,6 @@ import type { Metadata } from 'next';
 import { Container } from '@/components/layout/Container';
 import { getPublicCompanies } from '@/lib/api/public';
 import { CompaniesDirectoryClient } from '@/components/companies/CompaniesDirectoryClient';
-import { PartnerOnboardingSection } from '@/components/companies/PartnerOnboardingSection';
 
 export const dynamic = 'force-dynamic';
 
@@ -55,39 +54,31 @@ export default async function CompaniesDirectoryPage() {
               >
                 تصفح كل العقارات
               </Link>
-              <a
-                href="#join"
+              <Link
+                href="/partners"
                 className="rounded-full bg-[#9F7753] px-6 py-3 text-xs font-bold text-white shadow-sm transition hover:bg-[#8A6346]"
               >
-                انضم كشريك عقاري
-              </a>
+                أضف شركتك
+              </Link>
             </div>
           </div>
         </section>
 
-        {/* Compact B2B Partner Top CTA Strip */}
-        <div className="flex flex-col items-start justify-between gap-4 rounded-3xl border border-[#B08D57]/35 bg-[#EFE7DA]/70 px-6 py-5 sm:flex-row sm:items-center sm:px-8">
-          <div className="space-y-1">
-            <span className="inline-block rounded-full bg-[#2B2B2B] px-3 py-0.5 text-[11px] font-extrabold text-[#EFE7DA]">
-              عرض الإطلاق · مجاناً لأول 10 شركات
-            </span>
-            <p className="text-sm font-extrabold text-[#2B2B2B] sm:text-base">
-              هل تملك شركة أو مكتب عقاري؟ اعرض مشاريعك معنا على خريطة سوهاج التفاعلية
-            </p>
-          </div>
-          <a
-            href="#join"
-            className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-full bg-[#2B2B2B] px-6 py-2.5 text-xs font-extrabold text-white transition hover:bg-[#B08D57]"
-          >
-            سجّل شركتك الآن ←
-          </a>
-        </div>
-
         {/* Interactive Searchable Companies Grid */}
         <CompaniesDirectoryClient initialCompanies={companies} />
 
-        {/* B2B Partner Value Pillars, Launch Tiers & Quick-Onboarding Form */}
-        <PartnerOnboardingSection />
+        {/* Subtle Single-Line Partner Link */}
+        <div className="border-t border-[#EFE7DA] pt-6 text-center">
+          <p className="text-xs font-semibold text-[#5C5855] sm:text-sm">
+            هل تملك شركة أو مكتب عقاري؟{' '}
+            <Link
+              href="/partners"
+              className="font-extrabold text-[#B08D57] underline-offset-4 transition hover:text-[#8A6346] hover:underline"
+            >
+              انضم كشريك مؤسس ←
+            </Link>
+          </p>
+        </div>
       </Container>
     </div>
   );

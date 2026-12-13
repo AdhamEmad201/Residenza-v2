@@ -143,7 +143,13 @@ function extractAreaNames(locations: Location[]): string[] {
   return names;
 }
 
-export function PartnerOnboardingSection() {
+export interface PartnerOnboardingSectionProps {
+  hideHeader?: boolean;
+}
+
+export function PartnerOnboardingSection({
+  hideHeader = false,
+}: PartnerOnboardingSectionProps = {}) {
   const [areas, setAreas] = useState<string[]>(FALLBACK_SOHAG_AREAS);
   const [selectedPlan, setSelectedPlan] = useState<string>(
     'باقة الشريك المؤسس — مجاناً لأول 10 شركات'
@@ -258,21 +264,25 @@ export function PartnerOnboardingSection() {
   return (
     <section
       id="join"
-      className="scroll-mt-24 space-y-12 border-t border-[#EFE7DA] pt-14 sm:space-y-16 sm:pt-16"
+      className={`scroll-mt-24 space-y-12 sm:space-y-16 ${
+        hideHeader ? '' : 'border-t border-[#EFE7DA] pt-14 sm:pt-16'
+      }`}
     >
       {/* Section Header */}
-      <div className="mx-auto max-w-3xl text-center">
-        <span className="inline-flex items-center gap-2 rounded-full border border-[#B08D57]/35 bg-[#EFE7DA]/70 px-4 py-1.5 text-xs font-extrabold text-[#2B2B2B]">
-          <span className="h-2 w-2 rounded-full bg-[#B08D57]" />
-          انضم كشريك عقاري في ريزيدنزا
-        </span>
-        <h2 className="mt-4 text-2xl font-black leading-snug text-[#2B2B2B] sm:text-4xl">
-          اعرض مشاريعك ووحداتك على خريطة سوهاج التفاعلية ووصل للمغتربين والمشترين الجادين
-        </h2>
-        <p className="mt-3 text-sm leading-relaxed text-[#5C5855] sm:text-base">
-          حوّل وحداتك ومشاريعك إلى تجربة عرض فاخرة مع بوسترات سوشيال ميديا بباركود QR وصفحة شركة رسمية موثقة تزيد مبيعاتك بدون أي عمولات.
-        </p>
-      </div>
+      {!hideHeader && (
+        <div className="mx-auto max-w-3xl text-center">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#B08D57]/35 bg-[#EFE7DA]/70 px-4 py-1.5 text-xs font-extrabold text-[#2B2B2B]">
+            <span className="h-2 w-2 rounded-full bg-[#B08D57]" />
+            انضم كشريك عقاري في ريزيدنزا
+          </span>
+          <h2 className="mt-4 text-2xl font-black leading-snug text-[#2B2B2B] sm:text-4xl">
+            اعرض مشاريعك ووحداتك على خريطة سوهاج التفاعلية ووصل للمغتربين والمشترين الجادين
+          </h2>
+          <p className="mt-3 text-sm leading-relaxed text-[#5C5855] sm:text-base">
+            حوّل وحداتك ومشاريعك إلى تجربة عرض فاخرة مع بوسترات سوشيال ميديا بباركود QR وصفحة شركة رسمية موثقة تزيد مبيعاتك بدون أي عمولات.
+          </p>
+        </div>
+      )}
 
       {/* 4 Key Value Pillars */}
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">

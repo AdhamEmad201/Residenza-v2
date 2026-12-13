@@ -115,6 +115,17 @@ export function Header() {
           {/* Desktop Auth Pill Actions */}
           <div className="hidden shrink-0 items-center gap-2 lg:flex">
             <Link
+              href="/partners"
+              className={`whitespace-nowrap rounded-full border px-3.5 py-2 text-xs font-extrabold transition-all ${
+                pathname === '/partners'
+                  ? 'border-[#B08D57] bg-[#B08D57] text-white shadow-xs'
+                  : 'border-[#B08D57]/65 bg-transparent text-[#8A6346] hover:border-[#B08D57] hover:bg-[#B08D57] hover:text-white'
+              }`}
+            >
+              أضف شركتك
+            </Link>
+
+            <Link
               href="/favorites"
               aria-label="العقارات المفضلة"
               className={`relative inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-xs font-bold transition-all ${
@@ -274,7 +285,15 @@ export function Header() {
               </Link>
             </nav>
 
-            <div className="mt-4 pt-4">
+            <div className="mt-4 space-y-2.5 pt-4">
+              <Link
+                href="/partners"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex min-h-[44px] w-full items-center justify-center rounded-full border border-[#B08D57] bg-[#EFE7DA]/50 py-2.5 text-center text-xs font-extrabold text-[#2B2B2B] transition hover:bg-[#B08D57] hover:text-white"
+              >
+                أضف شركتك (انضم كشريك مؤسس)
+              </Link>
+
               {!isLoading && isAuthenticated && user ? (
                 <div className="space-y-3">
                   <div className="rounded-2xl bg-[#FAF7F2] px-4 py-3">
