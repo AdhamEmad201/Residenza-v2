@@ -13,7 +13,6 @@ const NAV_ITEMS = [
   { href: '/', label: 'الرئيسية' },
   { href: '/properties', label: 'العقارات' },
   { href: '/companies', label: 'الشركات والمطورون' },
-  { href: '/partners', label: 'للشركات والمطورين' },
   { href: '/categories', label: 'التصنيفات' },
   { href: '/locations', label: 'وجهات سوهاج' },
   { href: '/about', label: 'عن ريزيدنزا' },
