@@ -17,6 +17,7 @@ import { formatAreaSqm, formatPriceEgp } from '@/lib/utils/format';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ApiError } from '@/lib/api/client';
 import { buildWhatsappUrl } from '@/lib/utils/media';
+import { PropertyPosterModal } from '@/components/marketing/PropertyPosterModal';
 
 type FilterTab = 'pending' | 'approved' | 'rejected' | 'stale' | '';
 
@@ -41,6 +42,7 @@ export default function AdminPropertiesPage() {
   const [rejectTarget, setRejectTarget] = useState<AdminProperty | null>(null);
   const [rejectReason, setRejectReason] = useState('');
   const [busyId, setBusyId] = useState<number | null>(null);
+  const [posterTarget, setPosterTarget] = useState<AdminProperty | null>(null);
 
   const loadQueue = useCallback(async () => {
     setIsLoading(true);
@@ -308,6 +310,14 @@ export default function AdminPropertiesPage() {
                       </a>
                     )}
 
+                    <button
+                      type="button"
+                      onClick={() => setPosterTarget(prop)}
+                      className="cursor-pointer rounded-full bg-[#EFE7DA] px-4 py-2 text-xs font-bold text-[#2B2B2B] transition hover:bg-[#B08D57] hover:text-white"
+                    >
+                      تحميل بوستر تسويقي
+                    </button>
+
                     <Link
                       href={`/admin/properties/${prop.id}`}
                       className="rounded-full bg-[#FAF7F2] px-4 py-2 text-xs font-bold text-[#403E3D] hover:bg-[#F3EAD8]"
@@ -368,6 +378,12 @@ export default function AdminPropertiesPage() {
             </div>
           </form>
         </div>
+      )}
+      {posterTarget && (
+        <PropertyPosterModal
+          property={posterTarget}
+          onClose={() => setPosterTarget(null)}
+        />
       )}
     </div>
   );

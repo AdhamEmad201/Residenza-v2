@@ -18,6 +18,7 @@ import { PropertyInquiryForm } from '@/components/marketplace/PropertyInquiryFor
 import { SohagLuxuryMap } from '@/components/map/SohagLuxuryMap';
 import { CompareToggleButton } from '@/components/compare/CompareToggleButton';
 import { FavoriteToggleButton } from '@/components/favorites/FavoriteToggleButton';
+import { PropertyPosterTriggerButton } from '@/components/marketing/PropertyPosterModal';
 import { resolveMediaUrl } from '@/lib/utils/media';
 
 export const dynamic = 'force-dynamic';
@@ -42,17 +43,44 @@ export async function generateMetadata({
 
   const priceText = formatPriceEgp(property.price_egp);
   const locationText = property.location?.name_ar || 'سوهاج';
+  const primaryImg =
+    property.images?.find((img) => img.is_primary) ?? property.images?.[0] ?? null;
+  const resolvedCover = resolveMediaUrl(primaryImg?.url, primaryImg?.file_path);
+  const absoluteCoverUrl = resolvedCover
+    ? resolvedCover.startsWith('http')
+      ? resolvedCover
+      : `https://residenza.company${resolvedCover.startsWith('/') ? resolvedCover : `/${resolvedCover}`}`
+    : 'https://residenza.company/images/residenza-logo.svg';
+
+  const shareTitle = `${property.title_ar} — ${priceText} | ${locationText}`;
+  const shareDescription = `${TRANSACTION_LABELS[property.transaction_type]} في ${locationText} بسعر ${priceText}، المساحة ${formatAreaSqm(
+    property.area_sqm
+  )}. كود المرجع ${property.reference_code} — إعلان معتمد على منصة ريزيدنزا سوهاج.`;
 
   return {
     title: `${property.title_ar} (${property.reference_code}) - ${locationText}`,
-    description: `${property.title_ar} في ${locationText} بسعر ${priceText}. المساحة ${formatAreaSqm(
-      property.area_sqm
-    )}. إعلان معتمد للنشر على منصة ريزيدنزا سوهاج.`,
+    description: shareDescription,
     openGraph: {
-      title: `${property.title_ar} | ريزيدنزا سوهاج`,
-      description: `${TRANSACTION_LABELS[property.transaction_type]} في ${locationText} — ${priceText} — كود المرجع ${property.reference_code}`,
+      title: shareTitle,
+      description: shareDescription,
+      url: `https://residenza.company/properties/${property.slug}`,
+      siteName: 'ريزيدنزا سوهاج | RESIDENZA',
       type: 'article',
       locale: 'ar_EG',
+      images: [
+        {
+          url: absoluteCoverUrl,
+          width: 1200,
+          height: 630,
+          alt: property.title_ar,
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: shareTitle,
+      description: shareDescription,
+      images: [absoluteCoverUrl],
     },
   };
 }
@@ -158,6 +186,10 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
                   reference_code: property.reference_code,
                   category_name: property.category?.name_ar || null,
                 }}
+              />
+              <PropertyPosterTriggerButton
+                property={property}
+                restrictToPrivileged
               />
               <CompareToggleButton
                 variant="detail"

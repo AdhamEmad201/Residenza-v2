@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { toPng } from 'html-to-image';
 import { QRCodeSVG } from 'qrcode.react';
-import type { PortalProperty } from '@/types/api';
+import type { AdminProperty, PortalProperty, PublicProperty } from '@/types/api';
 import {
   FINISHING_TYPE_LABELS,
   RENTAL_PERIOD_LABELS,
@@ -19,8 +19,10 @@ export interface PosterCompanyInfo {
   logo_url?: string | null;
 }
 
+export type PosterPropertyInput = PortalProperty | PublicProperty | AdminProperty;
+
 export interface PropertyPosterModalProps {
-  property: PortalProperty | null;
+  property: PosterPropertyInput | null;
   company?: PosterCompanyInfo | null;
   onClose: () => void;
 }
@@ -54,7 +56,7 @@ function toSafePosterImageSrc(rawUrl: string | null | undefined): string | null 
 }
 
 interface PosterCanvasProps {
-  property: PortalProperty;
+  property: PosterPropertyInput;
   format: PosterFormat;
   company?: PosterCompanyInfo | null;
   imageSrc: string | null;

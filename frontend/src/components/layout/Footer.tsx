@@ -123,6 +123,11 @@ export function Footer() {
             </span>
             <ul className="space-y-2.5 text-xs text-[#D5CFC4]">
               <li>
+                <Link href="/partners" className="font-bold text-[#CEB38F] transition hover:text-white">
+                  للشركات والمطورين (انضم كشريك)
+                </Link>
+              </li>
+              <li>
                 <Link href="/about" className="transition hover:text-white">
                   عن ريزيدنزا وميثاق المراجعة
                 </Link>
