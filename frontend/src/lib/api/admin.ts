@@ -357,3 +357,35 @@ export async function deleteAdminLocation(
 ): Promise<ApiResponse<null>> {
   return api.delete<null>(`/admin/locations/${locationId}`);
 }
+
+export async function getAdminMonetizationSettings(): Promise<
+  ApiResponse<import('@/types/api').MonetizationSettingsData>
+> {
+  return api.get<import('@/types/api').MonetizationSettingsData>('/admin/monetization-settings');
+}
+
+export async function updateAdminMonetizationSettings(
+  payload: import('@/types/api').UpdateMonetizationSettingsPayload
+): Promise<ApiResponse<import('@/types/api').MonetizationSettingsData>> {
+  return api.put<import('@/types/api').MonetizationSettingsData>(
+    '/admin/monetization-settings',
+    payload
+  );
+}
+
+export async function getAdminMonetizationListings(params?: {
+  type?: 'individual_commission' | 'individual_paid' | '';
+  payment_status?: 'not_required' | 'pending_payment' | 'paid' | '';
+}): Promise<ApiResponse<AdminProperty[]>> {
+  const qs = buildQuery({
+    type: params?.type,
+    payment_status: params?.payment_status,
+  });
+  return api.get<AdminProperty[]>(`/admin/monetization-listings${qs}`);
+}
+
+export async function approveAdminPropertyPayment(
+  propertyId: number | string
+): Promise<ApiResponse<AdminProperty>> {
+  return api.post<AdminProperty>(`/admin/properties/${propertyId}/approve-payment`);
+}

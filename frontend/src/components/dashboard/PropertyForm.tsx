@@ -7,7 +7,9 @@ import type {
   FinishingType,
   InstallmentFrequency,
   LegalStatus,
+  ListingMonetizationType,
   Location,
+  MonetizationSettingsData,
   PaymentMethod,
   PaymentOption,
   PortalProperty,
@@ -37,6 +39,8 @@ export interface PropertyFormProps {
   initialData?: Partial<PortalProperty>;
   defaultPhone?: string;
   defaultWhatsapp?: string;
+  isIndividualOwner?: boolean;
+  monetizationSettings?: MonetizationSettingsData | null;
   onSubmit: (payload: PortalPropertyPayload) => Promise<void>;
 }
 
@@ -72,8 +76,30 @@ export function PropertyForm({
   initialData,
   defaultPhone = '',
   defaultWhatsapp = '',
+  isIndividualOwner = false,
+  monetizationSettings = null,
   onSubmit,
 }: PropertyFormProps) {
+  const individualCfg = monetizationSettings?.individual ?? {
+    commission_enabled: true,
+    default_commission_rate: 2.0,
+    commission_terms_text:
+      'أقرّ بموافقتي على عرض الوحدة مجاناً عبر إدارة منصة RESIDENZA وسداد عمولة الوساطة المتفق عليها عند إتمام البيع أو الإيجار عبر المنصة، مع إخفاء رقمي الشخصي وإظهار رقم إدارة المنصة.',
+    direct_fee_enabled: true,
+    direct_listing_fee: 200,
+    direct_listing_duration_days: 45,
+    vodafone_cash_number: '01557377655',
+    instapay_handle: 'residenza@instapay',
+  };
+  const showIndividualMonetization =
+    mode === 'portal-create' &&
+    isIndividualOwner &&
+    (individualCfg.commission_enabled || individualCfg.direct_fee_enabled);
+
+  const [monetizationType, setMonetizationType] = useState<ListingMonetizationType>(
+    individualCfg.commission_enabled ? 'individual_commission' : 'individual_paid'
+  );
+  const [commissionAgreed, setCommissionAgreed] = useState<boolean>(false);
   const [categoryId, setCategoryId] = useState<string>(
     initialData?.category_id ? String(initialData.category_id) : ''
   );
@@ -344,6 +370,15 @@ export function PropertyForm({
       }
     }
 
+    if (
+      showIndividualMonetization &&
+      monetizationType === 'individual_commission' &&
+      !commissionAgreed
+    ) {
+      setGeneralError('يرجى قراءة والموافقة على اتفاقية العمولة قبل إرسال الإعلان.');
+      return;
+    }
+
     const payload: PortalPropertyPayload = {
       submit: shouldSubmitForReview,
       category_id: Number(categoryId),
@@ -386,6 +421,13 @@ export function PropertyForm({
       longitude: latitude !== null && longitude !== null ? longitude : null,
       contact_phone: contactPhone.trim() || undefined,
       contact_whatsapp: contactWhatsapp.trim() || undefined,
+      ...(showIndividualMonetization
+        ? {
+            listing_monetization_type: monetizationType,
+            commission_agreed:
+              monetizationType === 'individual_commission' ? commissionAgreed : undefined,
+          }
+        : {}),
       images: selectedImages.length > 0 ? selectedImages : undefined,
     };
 
@@ -998,6 +1040,110 @@ export function PropertyForm({
           </div>
         )}
       </div>
+
+      {/* Section 7: Individual Owner Dual Monetization Selection */}
+      {showIndividualMonetization && (
+        <div className="rounded-3xl border border-[#B08D57]/45 bg-[#FAF7F2] p-6 space-y-5">
+          <div>
+            <span className="inline-block rounded-full bg-[#2B2B2B] px-3 py-0.5 text-[11px] font-extrabold text-[#EFE7DA]">
+              خيارات نشر الملاك الأفراد
+            </span>
+            <h3 className="mt-2 text-lg font-extrabold text-[#2B2B2B]">
+              اختر طريقة نشر إعلانك على ريزيدنزا
+            </h3>
+            <p className="mt-1 text-xs text-[#5C5855]">
+              يمكنك العرض مجاناً بالعمولة عبر إدارة المنصة أو النشر المباشر برقمك الشخصي مقابل رسوم رمزية.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {individualCfg.commission_enabled && (
+              <label
+                className={`flex cursor-pointer flex-col justify-between rounded-2xl border-2 p-5 transition ${
+                  monetizationType === 'individual_commission'
+                    ? 'border-[#B08D57] bg-white shadow-sm'
+                    : 'border-[#EFE7DA] bg-white/70 hover:border-[#CEB38F]'
+                }`}
+              >
+                <div className="flex items-start gap-3">
+                  <input
+                    type="radio"
+                    name="listing_monetization_type"
+                    value="individual_commission"
+                    checked={monetizationType === 'individual_commission'}
+                    onChange={() => setMonetizationType('individual_commission')}
+                    className="mt-1 h-4 w-4 accent-[#B08D57]"
+                  />
+                  <div>
+                    <span className="inline-block rounded-full bg-[#E8F6EF] px-2.5 py-0.5 text-[10px] font-extrabold text-[#136F48]">
+                      مجاناً الآن
+                    </span>
+                    <h4 className="mt-1.5 text-sm font-extrabold text-[#2B2B2B] tabular-nums-west">
+                      عرض مجاني بنظام العمولة عبر إدارة المنصة ({individualCfg.default_commission_rate}%)
+                    </h4>
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#5C5855]">
+                      يتم إخفاء رقمك الشخصي بالكامل عن الجمهور وتتولى إدارة منصة RESIDENZA استقبال الاستفسارات وتصفية المشترين الجادين، وتُدفع العمولة فقط عند إتمام البيع.
+                    </p>
+                  </div>
+                </div>
+              </label>
+            )}
+
+            {individualCfg.direct_fee_enabled && (
+              <label
+                className={`flex cursor-pointer flex-col justify-between rounded-2xl border-2 p-5 transition ${
+                  monetizationType === 'individual_paid'
+                    ? 'border-[#B08D57] bg-white shadow-sm'
+                    : 'border-[#EFE7DA] bg-white/70 hover:border-[#CEB38F]'
+                }`}
+              >
+                <div className="flex items-start gap-3">
+                  <input
+                    type="radio"
+                    name="listing_monetization_type"
+                    value="individual_paid"
+                    checked={monetizationType === 'individual_paid'}
+                    onChange={() => setMonetizationType('individual_paid')}
+                    className="mt-1 h-4 w-4 accent-[#B08D57]"
+                  />
+                  <div>
+                    <span className="inline-block rounded-full bg-[#EFE7DA] px-2.5 py-0.5 text-[10px] font-extrabold text-[#2B2B2B]">
+                      0% عمولة بيع
+                    </span>
+                    <h4 className="mt-1.5 text-sm font-extrabold text-[#2B2B2B] tabular-nums-west">
+                      عرض مباشر برقمك الشخصي مقابل رسوم نشر ({individualCfg.direct_listing_fee} ج.م لمدة {individualCfg.direct_listing_duration_days} يوم)
+                    </h4>
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#5C5855]">
+                      يظهر رقمك وواتسابك مباشرة للمشترين بدون أي عمولة بيع. بعد الإرسال ستظهر لك بيانات التحويل عبر فودافون كاش وInstaPay لتفعيل الإعلان فوراً.
+                    </p>
+                  </div>
+                </div>
+              </label>
+            )}
+          </div>
+
+          {monetizationType === 'individual_commission' && individualCfg.commission_enabled && (
+            <div className="rounded-2xl border border-[#CEB38F]/60 bg-white p-4 space-y-3">
+              <p className="text-xs leading-relaxed text-[#403E3D]">
+                <strong className="text-[#2B2B2B]">اتفاقية الوساطة والعمولة:</strong>{' '}
+                {individualCfg.commission_terms_text}
+              </p>
+              <label className="flex cursor-pointer items-start gap-2.5 text-xs font-extrabold text-[#2B2B2B]">
+                <input
+                  type="checkbox"
+                  checked={commissionAgreed}
+                  onChange={(e) => setCommissionAgreed(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 accent-[#B08D57]"
+                  required
+                />
+                <span>
+                  أوافق على شروط عرض العقار مجاناً بنظام العمولة ({individualCfg.default_commission_rate}%) وإخفاء رقمي الشخصي لصالح إدارة منصة RESIDENZA.
+                </span>
+              </label>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Submit Actions */}
       <div className="flex flex-wrap items-center justify-end gap-3 pt-4">

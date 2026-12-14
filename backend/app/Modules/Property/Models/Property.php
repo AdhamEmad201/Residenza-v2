@@ -129,6 +129,11 @@ class Property extends Model
         'contact_phone',
         'contact_whatsapp',
         'availability_status',
+        'listing_monetization_type',
+        'agreed_commission_rate',
+        'commission_agreed_at',
+        'payment_status',
+        'expires_at',
         'rejection_reason',
     ];
 
@@ -158,6 +163,9 @@ class Property extends Model
             'building_year' => 'integer',
             'installment_period_months' => 'integer',
             'installment_years' => 'integer',
+            'agreed_commission_rate' => 'decimal:2',
+            'commission_agreed_at' => 'datetime',
+            'expires_at' => 'datetime',
             'has_elevator' => 'boolean',
             'has_electricity_meter' => 'boolean',
             'has_water_meter' => 'boolean',

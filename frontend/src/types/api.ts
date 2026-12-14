@@ -317,6 +317,11 @@ export interface PortalProperty {
   contact_whatsapp: string;
   moderation_status: ModerationStatus;
   availability_status: AvailabilityStatus;
+  listing_monetization_type?: ListingMonetizationType;
+  agreed_commission_rate?: number | null;
+  commission_agreed_at?: string | null;
+  payment_status?: PropertyPaymentStatus;
+  expires_at?: string | null;
   rejection_reason: string | null;
   reviewed_at: string | null;
   published_at: string | null;
@@ -593,4 +598,60 @@ export interface UpdateProfilePayload {
   current_password?: string | null;
   password?: string | null;
   password_confirmation?: string | null;
+}
+
+export type ListingMonetizationType =
+  | 'company_plan'
+  | 'individual_commission'
+  | 'individual_paid';
+
+export type PropertyPaymentStatus = 'not_required' | 'pending_payment' | 'paid';
+
+export interface SubscriptionPlanItem {
+  id: number;
+  code: string;
+  name_ar: string;
+  monthly_price: number;
+  quarterly_price: number;
+  max_properties: number;
+  max_posters_per_month: number;
+  is_verified_badge: boolean;
+  is_featured_on_map: boolean;
+  hero_banner_days: number;
+  sort_order: number;
+  is_active: boolean;
+}
+
+export interface MonetizationSettingsData {
+  individual: {
+    commission_enabled: boolean;
+    default_commission_rate: number;
+    commission_terms_text: string;
+    direct_fee_enabled: boolean;
+    direct_listing_fee: number;
+    direct_listing_duration_days: number;
+    vodafone_cash_number: string;
+    instapay_handle: string;
+  };
+  founding_partner: {
+    total_slots: number;
+    used_slots: number;
+    remaining_slots: number;
+    free_days: number;
+  };
+  plans: SubscriptionPlanItem[];
+}
+
+export interface UpdateMonetizationSettingsPayload {
+  commission_enabled?: boolean;
+  default_commission_rate?: number;
+  commission_terms_text?: string;
+  direct_fee_enabled?: boolean;
+  direct_listing_fee?: number;
+  direct_listing_duration_days?: number;
+  founding_partner_total_slots?: number;
+  founding_partner_free_days?: number;
+  vodafone_cash_number?: string;
+  instapay_handle?: string;
+  plans?: Array<Partial<SubscriptionPlanItem> & { code: string }>;
 }

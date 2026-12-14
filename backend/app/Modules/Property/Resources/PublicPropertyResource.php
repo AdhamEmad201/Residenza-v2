@@ -20,14 +20,19 @@ class PublicPropertyResource extends JsonResource
     public function toArray(Request $request): array
     {
         $isPlatformManaged = PlatformPublisherConfig::isPlatformManaged($this->resource);
-        $platformName = $isPlatformManaged ? PlatformPublisherConfig::name() : null;
+        $isCommissionMasked = ($this->listing_monetization_type ?? 'company_plan') === 'individual_commission';
+        $maskContact = $isPlatformManaged || $isCommissionMasked;
+        $platformConfig = $maskContact ? PlatformPublisherConfig::get() : null;
+        $platformName = $platformConfig ? $platformConfig['name'] : null;
 
         return [
             'id' => $this->id,
             'reference_code' => $this->reference_code,
             'slug' => $this->slug,
-            'is_platform_managed' => $isPlatformManaged,
-            'publisher_name' => $isPlatformManaged
+            'is_platform_managed' => $isPlatformManaged || $isCommissionMasked,
+            'is_contact_masked' => $isCommissionMasked,
+            'listing_monetization_type' => $this->listing_monetization_type ?? 'company_plan',
+            'publisher_name' => $maskContact
                 ? $platformName
                 : ($this->company?->name ?? $this->user?->name),
             'transaction_type' => $this->transaction_type?->value ?? $this->transaction_type,
@@ -64,20 +69,18 @@ class PublicPropertyResource extends JsonResource
             'address_details_ar' => $this->address_details_ar,
             'latitude' => $this->latitude !== null ? (float) $this->latitude : null,
             'longitude' => $this->longitude !== null ? (float) $this->longitude : null,
-            'contact_phone' => $this->contact_phone,
-            'contact_whatsapp' => $this->contact_whatsapp,
+            'contact_phone' => $maskContact ? $platformConfig['phone'] : $this->contact_phone,
+            'contact_whatsapp' => $maskContact ? $platformConfig['whatsapp'] : $this->contact_whatsapp,
             'availability_status' => $this->availability_status?->value ?? $this->availability_status,
             'is_featured' => (bool) $this->is_featured,
             'published_at' => $this->published_at?->toIso8601String(),
             'category' => $this->whenLoaded('category', fn () => new CategoryResource($this->category)),
             'location' => $this->whenLoaded('location', fn () => new LocationResource($this->location)),
             'images' => $this->whenLoaded('images', fn () => PropertyImageResource::collection($this->images)),
-            'owner_display' => $isPlatformManaged
+            'owner_display' => $maskContact
                 ? [
                     'name' => $platformName,
-                    'account_type' => $this->relationLoaded('user') && $this->user
-                        ? ($this->user->account_type?->value ?? $this->user->account_type)
-                        : 'company',
+                    'account_type' => 'company',
                     'company_name' => $platformName,
                 ]
                 : $this->whenLoaded('user', fn () => [

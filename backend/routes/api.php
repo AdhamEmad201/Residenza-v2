@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Support\ApiResponse;
 use App\Modules\Admin\Controllers\AdminControlAccountsController;
 use App\Modules\Admin\Controllers\AdminControlPropertiesController;
+use App\Modules\Admin\Controllers\AdminMonetizationController;
 use App\Modules\Admin\Controllers\AdminOperationsController;
 use App\Modules\Admin\Controllers\AdminOverviewController;
 use App\Modules\Admin\Controllers\PublicEngagementController;
@@ -73,6 +74,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/companies', [CompanyController::class, 'index']);
         Route::get('/companies/{slug}', [CompanyController::class, 'show']);
         Route::get('/site-config', [PublicEngagementController::class, 'siteConfig']);
+        Route::get('/monetization-settings', [AdminMonetizationController::class, 'publicSettings']);
         Route::post('/track/click', [PublicEngagementController::class, 'trackClick']);
     });
 
@@ -161,6 +163,10 @@ Route::prefix('v1')->group(function () {
 
         Route::post('/site-settings', [AdminOperationsController::class, 'updateSiteSettings']);
         Route::post('/site-settings/reset', [AdminOperationsController::class, 'resetSiteSettings']);
+        Route::get('/monetization-settings', [AdminMonetizationController::class, 'show']);
+        Route::put('/monetization-settings', [AdminMonetizationController::class, 'update']);
+        Route::get('/monetization-listings', [AdminMonetizationController::class, 'listings']);
+        Route::post('/properties/{property}/approve-payment', [AdminMonetizationController::class, 'approvePayment']);
         Route::get('/export/{type}', [AdminOperationsController::class, 'exportCsv']);
 
         Route::get('/categories', [AdminCategoryController::class, 'index']);

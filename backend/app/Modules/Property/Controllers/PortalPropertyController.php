@@ -7,6 +7,7 @@ namespace App\Modules\Property\Controllers;
 use App\Enums\AvailabilityStatus;
 use App\Enums\ModerationStatus;
 use App\Http\Controllers\Controller;
+use App\Modules\Admin\Services\MonetizationSettingsService;
 use App\Modules\Admin\Services\PlatformPublisherConfig;
 use App\Modules\Media\Services\PropertyMediaService;
 use App\Modules\Moderation\Services\ModerationService;
@@ -69,7 +70,11 @@ class PortalPropertyController extends Controller
         $data = $request->validated();
         $shouldSubmit = filter_var($data['submit'] ?? true, FILTER_VALIDATE_BOOLEAN);
         $uploadedImages = $request->file('images', []);
-        unset($data['submit'], $data['images']);
+        $requestedMonetizationType = $data['listing_monetization_type'] ?? null;
+        $commissionAgreed = array_key_exists('commission_agreed', $data)
+            ? filter_var($data['commission_agreed'], FILTER_VALIDATE_BOOLEAN)
+            : null;
+        unset($data['submit'], $data['images'], $data['commission_agreed']);
 
         $company = $user->company()->first();
         if ($company) {
@@ -99,6 +104,52 @@ class PortalPropertyController extends Controller
 
         $isAdminPlatformListing = $user->isAdmin() && empty($data['company_id']);
         $platform = $isAdminPlatformListing ? PlatformPublisherConfig::get() : null;
+
+        // Dual Monetization assignment (B2B company_plan vs Individual commission / paid)
+        if ($company || $user->isAdmin()) {
+            $data['listing_monetization_type'] = 'company_plan';
+            $data['payment_status'] = 'not_required';
+            $data['agreed_commission_rate'] = null;
+            $data['commission_agreed_at'] = null;
+        } else {
+            $monetization = MonetizationSettingsService::get()['individual'];
+            $chosenType = in_array($requestedMonetizationType, ['individual_commission', 'individual_paid'], true)
+                ? $requestedMonetizationType
+                : 'individual_commission';
+
+            if ($chosenType === 'individual_commission') {
+                if (! ($monetization['commission_enabled'] ?? true)) {
+                    return ApiResponse::error(
+                        'نظام العرض بالعمولة غير متاح حالياً.',
+                        'COMMISSION_LISTING_DISABLED',
+                        Response::HTTP_UNPROCESSABLE_ENTITY
+                    );
+                }
+                if ($requestedMonetizationType === 'individual_commission' && $commissionAgreed === false) {
+                    return ApiResponse::error(
+                        'يجب الموافقة على شروط العمولة قبل إرسال الإعلان.',
+                        'COMMISSION_AGREEMENT_REQUIRED',
+                        Response::HTTP_UNPROCESSABLE_ENTITY
+                    );
+                }
+                $data['listing_monetization_type'] = 'individual_commission';
+                $data['agreed_commission_rate'] = (float) ($monetization['default_commission_rate'] ?? 2.0);
+                $data['commission_agreed_at'] = now();
+                $data['payment_status'] = 'not_required';
+            } else {
+                if (! ($monetization['direct_fee_enabled'] ?? true)) {
+                    return ApiResponse::error(
+                        'نظام العرض المباشر برسوم نشر غير متاح حالياً.',
+                        'DIRECT_FEE_LISTING_DISABLED',
+                        Response::HTTP_UNPROCESSABLE_ENTITY
+                    );
+                }
+                $data['listing_monetization_type'] = 'individual_paid';
+                $data['agreed_commission_rate'] = null;
+                $data['commission_agreed_at'] = null;
+                $data['payment_status'] = 'pending_payment';
+            }
+        }
 
         $defaultPhone = $isAdminPlatformListing ? $platform['phone'] : $user->phone;
         $defaultWhatsapp = $isAdminPlatformListing ? $platform['whatsapp'] : ($user->whatsapp_number ?: $user->phone);

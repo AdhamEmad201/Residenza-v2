@@ -355,3 +355,16 @@ export const LOCATION_TYPE_LABELS: Record<LocationType, string> = {
   district: 'حي / منطقة',
   village: 'قرية تابعة',
 };
+
+export async function getPublicMonetizationSettings(): Promise<
+  import('@/types/api').MonetizationSettingsData | null
+> {
+  try {
+    const res = await fetchPublicEndpoint<import('@/types/api').MonetizationSettingsData>(
+      '/monetization-settings'
+    );
+    return res.data ?? null;
+  } catch {
+    return null;
+  }
+}

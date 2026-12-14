@@ -57,6 +57,8 @@ export interface PortalPropertyPayload {
   longitude?: number | null;
   contact_phone?: string;
   contact_whatsapp?: string;
+  listing_monetization_type?: 'company_plan' | 'individual_commission' | 'individual_paid';
+  commission_agreed?: boolean;
   images?: File[];
 }
 

@@ -128,6 +128,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/pricing" className="transition hover:text-white">
+                  الباقات والأسعار (للشركات والأفراد)
+                </Link>
+              </li>
+              <li>
                 <Link href="/about" className="transition hover:text-white">
                   عن ريزيدنزا وميثاق المراجعة
                 </Link>

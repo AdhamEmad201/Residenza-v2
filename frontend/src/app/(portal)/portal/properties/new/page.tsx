@@ -3,10 +3,16 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import type { Category, Location } from '@/types/api';
+import type {
+  Category,
+  Location,
+  MonetizationSettingsData,
+  PortalProperty,
+} from '@/types/api';
 import {
   getPublicCategories,
   getPublicLocations,
+  getPublicMonetizationSettings,
   getPublicSiteConfig,
 } from '@/lib/api/public';
 import { createPortalProperty, PortalPropertyPayload } from '@/lib/api/portal';
@@ -18,25 +24,31 @@ export default function NewPortalPropertyPage() {
   const { user } = useAuth();
   const [categories, setCategories] = useState<Category[]>([]);
   const [locations, setLocations] = useState<Location[]>([]);
+  const [monetizationSettings, setMonetizationSettings] =
+    useState<MonetizationSettingsData | null>(null);
   const [platformPublisher, setPlatformPublisher] = useState<{
     name: string;
     phone: string;
     whatsapp: string;
   } | null>(null);
   const [isLoadingTaxonomy, setIsLoadingTaxonomy] = useState(true);
+  const [pendingPaymentProperty, setPendingPaymentProperty] =
+    useState<PortalProperty | null>(null);
 
   useEffect(() => {
     let active = true;
     async function loadTaxonomy() {
       setIsLoadingTaxonomy(true);
-      const [cats, locs, siteCfg] = await Promise.all([
+      const [cats, locs, siteCfg, monetizationCfg] = await Promise.all([
         getPublicCategories(),
         getPublicLocations(),
         getPublicSiteConfig(),
+        getPublicMonetizationSettings(),
       ]);
       if (active) {
         setCategories(cats);
         setLocations(locs);
+        setMonetizationSettings(monetizationCfg);
         if (siteCfg?.platform_publisher) {
           setPlatformPublisher(siteCfg.platform_publisher);
         }
@@ -51,12 +63,31 @@ export default function NewPortalPropertyPage() {
 
   const handleCreate = async (payload: PortalPropertyPayload) => {
     const res = await createPortalProperty(payload);
+    if (
+      res.data?.listing_monetization_type === 'individual_paid' &&
+      res.data?.payment_status === 'pending_payment'
+    ) {
+      setPendingPaymentProperty(res.data);
+      return;
+    }
+
     if (res.data?.id) {
       router.push(`/portal/properties/${res.data.id}/edit?created=1`);
     } else {
       router.push('/portal');
     }
   };
+
+  const isIndividualOwner =
+    user?.role !== 'admin' && user?.account_type === 'individual';
+
+  const fee = monetizationSettings?.individual.direct_listing_fee ?? 200;
+  const durationDays =
+    monetizationSettings?.individual.direct_listing_duration_days ?? 45;
+  const vfNumber =
+    monetizationSettings?.individual.vodafone_cash_number ?? '01557377655';
+  const instapayHandle =
+    monetizationSettings?.individual.instapay_handle ?? 'residenza@instapay';
 
   return (
     <div className="space-y-6">
@@ -81,7 +112,62 @@ export default function NewPortalPropertyPage() {
         </Link>
       </div>
 
-      {isLoadingTaxonomy ? (
+      {pendingPaymentProperty ? (
+        <div className="rounded-3xl border-2 border-[#B08D57] bg-white p-7 shadow-ambient-lg sm:p-10 space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span className="rounded-full bg-amber-100 px-4 py-1 text-xs font-extrabold text-amber-900">
+              بانتظار تأكيد رسوم النشر المباشر
+            </span>
+            <span className="font-mono text-xs font-extrabold text-[#B08D57] tabular-nums-west">
+              كود الإعلان: {pendingPaymentProperty.reference_code}
+            </span>
+          </div>
+
+          <div>
+            <h3 className="text-2xl font-black text-[#2B2B2B]">
+              تم استلام إعلانك بنجاح! خطوة واحدة لتفعيله فوراً
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-[#5C5855] tabular-nums-west">
+              لتفعيل ظهور إعلانك برقمك الشخصي المباشر لمدة <strong>{durationDays} يوماً</strong> بدون أي عمولة بيع، يرجى تحويل رسوم النشر بقيمة{' '}
+              <strong className="text-[#B08D57]">{fee} ج.م</strong> عبر إحدى الوسيلتين التاليتين ثم إرسال صورة الإيصال على واتساب الإدارة:
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="rounded-2xl border border-[#EFE7DA] bg-[#FAF7F2] p-5">
+              <div className="text-xs font-extrabold text-[#B08D57]">فودافون كاش (Vodafone Cash)</div>
+              <div dir="ltr" className="mt-2 text-xl font-black text-[#2B2B2B] tabular-nums-west">
+                {vfNumber}
+              </div>
+            </div>
+            <div className="rounded-2xl border border-[#EFE7DA] bg-[#FAF7F2] p-5">
+              <div className="text-xs font-extrabold text-[#B08D57]">إنستا باي (InstaPay)</div>
+              <div dir="ltr" className="mt-2 text-xl font-black text-[#2B2B2B]">
+                {instapayHandle}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 pt-2">
+            <a
+              href={`https://wa.me/2${vfNumber.replace(/\D/g, '').replace(/^2/, '')}?text=${encodeURIComponent(
+                `مرحباً إدارة ريزيدنزا، قمت بتحويل رسوم النشر المباشر (${fee} ج.م) لتفعيل إعلاني رقم: ${pendingPaymentProperty.reference_code}`
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[46px] items-center justify-center rounded-full bg-[#136F48] px-7 py-3 text-xs font-extrabold text-white transition hover:bg-[#0F5A3A]"
+            >
+              إرسال إيصال التحويل عبر واتساب الآن
+            </a>
+            <Link
+              href={`/portal/properties/${pendingPaymentProperty.id}/edit?created=1`}
+              className="inline-flex min-h-[46px] items-center justify-center rounded-full border border-[#CEB38F] bg-[#FAF7F2] px-6 py-3 text-xs font-extrabold text-[#2B2B2B] transition hover:bg-[#EFE7DA]"
+            >
+              استكمال صور ومستندات العقار ←
+            </Link>
+          </div>
+        </div>
+      ) : isLoadingTaxonomy ? (
         <div className="rounded-3xl bg-white p-12 text-center text-xs font-bold text-[#78828A] shadow-ambient">
           جارٍ تحميل شجرة التصنيفات ومناطق سوهاج...
         </div>
@@ -90,6 +176,8 @@ export default function NewPortalPropertyPage() {
           mode="portal-create"
           categories={categories}
           locations={locations}
+          isIndividualOwner={isIndividualOwner}
+          monetizationSettings={monetizationSettings}
           defaultPhone={
             user?.role === 'admin'
               ? platformPublisher?.phone || '01557377655'

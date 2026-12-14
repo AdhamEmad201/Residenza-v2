@@ -92,6 +92,8 @@ class StorePropertyRequest extends FormRequest
             'longitude' => ['nullable', 'numeric', 'between:-180,180'],
             'contact_phone' => ['nullable', 'string', 'regex:/^01[0125][0-9]{8}$/'],
             'contact_whatsapp' => ['nullable', 'string', 'regex:/^01[0125][0-9]{8}$/'],
+            'listing_monetization_type' => ['nullable', 'string', Rule::in(['company_plan', 'individual_commission', 'individual_paid'])],
+            'commission_agreed' => ['sometimes', 'boolean'],
             'images' => ['nullable', 'array', 'max:15'],
             'images.*' => ['file', 'image', 'mimes:jpeg,png,jpg,webp', 'max:10240'],
         ];
