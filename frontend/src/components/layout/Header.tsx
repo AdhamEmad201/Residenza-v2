@@ -13,7 +13,6 @@ const NAV_ITEMS = [
   { href: '/', label: 'الرئيسية' },
   { href: '/properties', label: 'العقارات' },
   { href: '/companies', label: 'الشركات والمطورون' },
-  { href: '/pricing', label: 'الباقات والأسعار' },
   { href: '/categories', label: 'التصنيفات' },
   { href: '/locations', label: 'وجهات سوهاج' },
   { href: '/contact', label: 'تواصل معنا' },
@@ -114,6 +113,17 @@ export function Header() {
 
           {/* Desktop Auth Pill Actions */}
           <div className="hidden shrink-0 items-center gap-2 lg:flex">
+            <Link
+              href="/pricing"
+              className={`whitespace-nowrap rounded-full border px-3.5 py-2 text-xs font-extrabold transition-all ${
+                pathname === '/pricing'
+                  ? 'border-[#B08D57] bg-[#B08D57] text-white shadow-xs'
+                  : 'border-[#B08D57]/40 bg-[#EFE7DA]/60 text-[#2B2B2B] hover:border-[#B08D57]'
+              }`}
+            >
+              الباقات والأسعار
+            </Link>
+
             <Link
               href="/favorites"
               aria-label="العقارات المفضلة"
@@ -252,6 +262,19 @@ export function Header() {
                   </Link>
                 );
               })}
+
+              <Link
+                href="/pricing"
+                onClick={() => setMobileMenuOpen(false)}
+                className={`flex list-none items-center justify-between rounded-2xl px-4 py-3 text-sm font-bold transition before:content-none ${
+                  pathname === '/pricing'
+                    ? 'bg-[#B08D57] text-white'
+                    : 'bg-[#EFE7DA]/50 text-[#2B2B2B] hover:bg-[#EFE7DA]'
+                }`}
+              >
+                <span>الباقات والأسعار</span>
+                <span className="text-xs text-[#9F7753]" aria-hidden="true">&#8592;</span>
+              </Link>
 
               <Link
                 href="/favorites"
