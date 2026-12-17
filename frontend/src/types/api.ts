@@ -74,6 +74,7 @@ export interface Category {
   icon?: string | null;
   is_active: boolean;
   sort_order: number;
+  properties_count?: number;
   parent?: Category | null;
   children?: Category[];
 }

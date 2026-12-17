@@ -1,5 +1,17 @@
 import React from 'react';
 import Link from 'next/link';
+import {
+  ArrowLeft,
+  Briefcase,
+  Building,
+  Building2,
+  Home,
+  LandPlot,
+  LayoutGrid,
+  Store,
+  Trees,
+  type LucideIcon,
+} from 'lucide-react';
 import { Container } from '@/components/layout/Container';
 import {
   getPublicCategories,
@@ -32,6 +44,50 @@ const DEFAULT_HERO_IMAGE =
   'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80';
 const DEFAULT_HERO_SUBTITLE =
   'اكتشف نخبة الوحدات السكنية، الفيلات، المقرات الإدارية، والأراضي المعتمدة في مدينة سوهاج ومدينة سوهاج الجديدة بشفافية مالية كاملة تفصل بين سعر الكاش وخطة التقسيط.';
+
+function getCategoryVisualMeta(category: {
+  name_ar: string;
+  slug: string;
+  property_type: string;
+}): { Icon: LucideIcon; description: string } {
+  const text = `${category.name_ar} ${category.slug} ${category.property_type}`.toLowerCase();
+
+  if (text.includes('فيلا') || text.includes('villa')) {
+    return { Icon: Home, description: 'فيلات مستقلة وتوين هاوس' };
+  }
+  if (text.includes('أرض') || text.includes('ارض') || text.includes('land')) {
+    return { Icon: LandPlot, description: 'أراضي بناء واستثمار' };
+  }
+  if (text.includes('محل') || text.includes('تجار') || text.includes('shop') || text.includes('commercial')) {
+    return { Icon: Store, description: 'محلات بمواقع حيوية' };
+  }
+  if (
+    text.includes('إداري') ||
+    text.includes('اداري') ||
+    text.includes('عياد') ||
+    text.includes('مكتب') ||
+    text.includes('office') ||
+    text.includes('clinic')
+  ) {
+    return { Icon: Briefcase, description: 'مكاتب وعيادات طبية' };
+  }
+  if (text.includes('عمارة') || text.includes('عماره') || text.includes('building')) {
+    return { Icon: Building, description: 'عمارات استثمارية كاملة' };
+  }
+  if (
+    text.includes('شاليه') ||
+    text.includes('استراح') ||
+    text.includes('chalet') ||
+    text.includes('resort')
+  ) {
+    return { Icon: Trees, description: 'استراحات ومناطق هادئة' };
+  }
+  if (text.includes('شقة') || text.includes('شقق') || text.includes('apartment')) {
+    return { Icon: Building2, description: 'شقق جاهزة وتقسيط' };
+  }
+
+  return { Icon: Building2, description: 'وحدات مختارة في سوهاج' };
+}
 
 export default async function HomePage() {
   const [propertiesResult, categories, locationRoots, companies, siteConfig] = await Promise.all([
@@ -545,7 +601,7 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      {/* Warm Sand Surface: Sculptural Architectural Categories */}
+      {/* Warm Sand Surface: Balanced 4-Column Architectural Categories */}
       <section className="section-contain bg-[#F3EDE2] py-10 sm:py-16 lg:py-20">
         <Container>
           <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
@@ -559,60 +615,95 @@ export default async function HomePage() {
             </div>
             <Link
               href="/categories"
-              className="rounded-full bg-[#131E26] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#1E2E3A]"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#131E26] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#1E2E3A]"
             >
-              عرض جميع التصنيفات &#8592;
+              <span>عرض جميع التصنيفات</span>
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
 
-          <div className="mt-6 grid grid-cols-1 gap-4 sm:mt-10 sm:gap-6 md:grid-cols-2">
-            {categories.map((category) => (
-              <div
-                key={category.id}
-                className="property-card flex flex-col justify-between rounded-3xl border border-[#131E26]/5 bg-white p-7 shadow-ambient transition-transform duration-300 ease-out hover:-translate-y-1 hover:border-[#C59B4E]/35"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="rounded-full bg-[#F7EFE0] px-3.5 py-1 text-xs font-bold text-[#8E6722]">
-                      {PROPERTY_TYPE_LABELS[category.property_type]}
-                    </span>
-                    <Link
-                      href={`/properties?category_id=${category.id}`}
-                      className="text-xs font-bold text-[#A67C33] hover:underline"
-                    >
-                      استعراض الكل &#8592;
-                    </Link>
+          <div className="mt-6 grid grid-cols-2 gap-4 sm:mt-10 md:grid-cols-3 lg:grid-cols-4">
+            {categories.slice(0, 7).map((category) => {
+              const { Icon, description } = getCategoryVisualMeta(category);
+              const count =
+                typeof category.properties_count === 'number' &&
+                category.properties_count > 0
+                  ? category.properties_count
+                  : null;
+
+              return (
+                <Link
+                  key={category.id}
+                  href={`/properties?category_id=${category.id}`}
+                  className="group flex flex-col justify-between rounded-2xl border border-[#EFE7DA] bg-white p-4 shadow-ambient transition-all duration-200 hover:-translate-y-0.5 hover:border-[#B08D57] hover:shadow-md sm:p-5"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EFE7DA]/70 text-[#B08D57] transition-colors group-hover:bg-[#B08D57] group-hover:text-white">
+                        <Icon className="h-5 w-5" aria-hidden="true" />
+                      </span>
+
+                      {count !== null ? (
+                        <span className="rounded-full bg-[#FAF7F2] px-2.5 py-1 text-[11px] font-bold text-[#8E6722] tabular-nums-west">
+                          {count} عقار
+                        </span>
+                      ) : (
+                        <span className="rounded-full bg-[#FAF7F2] px-2.5 py-1 text-[10px] font-bold text-[#78828A]">
+                          {PROPERTY_TYPE_LABELS[category.property_type]}
+                        </span>
+                      )}
+                    </div>
+
+                    <h3 className="mt-4 text-base font-extrabold text-[#131E26] transition-colors group-hover:text-[#B08D57] sm:text-lg">
+                      {category.name_ar}
+                    </h3>
+                    <p className="mt-1 text-xs leading-relaxed text-[#5C5855]">
+                      {description}
+                    </p>
                   </div>
 
-                  <h3 className="mt-4 text-2xl font-extrabold text-[#131E26]">
-                    <Link
-                      href={`/properties?category_id=${category.id}`}
-                      className="transition hover:text-[#A67C33]"
-                    >
-                      {category.name_ar}
-                    </Link>
-                  </h3>
+                  <div className="mt-4 flex items-center justify-between border-t border-[#FAF7F2] pt-3 text-[11px] font-bold text-[#A67C33]">
+                    <span>تصفح الوحدات</span>
+                    <ArrowLeft
+                      className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5"
+                      aria-hidden="true"
+                    />
+                  </div>
+                </Link>
+              );
+            })}
+
+            {/* 8th Balanced Dark Luxury CTA Card */}
+            <Link
+              href="/categories"
+              className="group flex flex-col justify-between rounded-2xl border border-[#B08D57]/40 bg-[#1F2421] p-4 text-white shadow-ambient transition-all duration-200 hover:-translate-y-0.5 hover:border-[#B08D57] hover:shadow-md sm:p-5"
+            >
+              <div>
+                <div className="flex items-start justify-between gap-2">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#B08D57]/20 text-[#B08D57] transition-colors group-hover:bg-[#B08D57] group-hover:text-white">
+                    <LayoutGrid className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <span className="rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-bold text-[#CEB38F]">
+                    دليل كامل
+                  </span>
                 </div>
 
-                <div className="mt-5 flex flex-wrap gap-2">
-                  {category.children && category.children.length > 0 ? (
-                    category.children.map((sub) => (
-                      <Link
-                        key={sub.id}
-                        href={`/properties?category_id=${sub.id}`}
-                        className="rounded-full bg-[#FAF7F2] px-4 py-2 text-xs font-bold text-[#131E26] transition-all hover:bg-[#131E26] hover:text-white"
-                      >
-                        {sub.name_ar}
-                      </Link>
-                    ))
-                  ) : (
-                    <span className="text-xs text-[#78828A]">
-                      وحدات سكنية واستثمارية معتمدة في سوهاج
-                    </span>
-                  )}
-                </div>
+                <h3 className="mt-4 text-base font-extrabold text-white sm:text-lg">
+                  استكشف جميع التصنيفات
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-[#D5CFC4]">
+                  تصفح كافة الفئات والوحدات المتاحة في سوهاج
+                </p>
               </div>
-            ))}
+
+              <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3 text-[11px] font-extrabold text-[#B08D57]">
+                <span>عرض الكل</span>
+                <ArrowLeft
+                  className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </div>
+            </Link>
           </div>
         </Container>
       </section>
