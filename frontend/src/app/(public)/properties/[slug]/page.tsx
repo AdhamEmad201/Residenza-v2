@@ -52,10 +52,10 @@ export async function generateMetadata({
       : `https://residenza.company${resolvedCover.startsWith('/') ? resolvedCover : `/${resolvedCover}`}`
     : 'https://residenza.company/images/residenza-logo.svg';
 
-  const shareTitle = `${property.title_ar} — ${priceText} | ${locationText}`;
+  const shareTitle = `${property.title_ar} (${priceText}) | ${locationText}`;
   const shareDescription = `${TRANSACTION_LABELS[property.transaction_type]} في ${locationText} بسعر ${priceText}، المساحة ${formatAreaSqm(
     property.area_sqm
-  )}. كود المرجع ${property.reference_code} — إعلان معتمد على منصة ريزيدنزا سوهاج.`;
+  )}. كود المرجع ${property.reference_code}، إعلان معتمد على منصة ريزيدنزا سوهاج.`;
 
   return {
     title: `${property.title_ar} (${property.reference_code}) - ${locationText}`,
@@ -156,7 +156,7 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E8F6EF] px-4 py-1.5 font-bold text-[#136F48]">
                 <span className="h-2 w-2 rounded-full bg-[#16A34A]" aria-hidden="true" />
-                معتمد للنشر — تمت مراجعة البيانات
+                معتمد للنشر، تمت مراجعة البيانات
               </span>
               <span className="rounded-full bg-[#403E3D] px-4 py-1.5 font-bold text-[#FAF7F2]">
                 {TRANSACTION_LABELS[property.transaction_type]}

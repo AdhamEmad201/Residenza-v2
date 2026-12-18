@@ -66,7 +66,7 @@ const COMPANY_BENEFITS = [
     badge: 'هوية مؤسسية موثقة',
     title: 'صفحة شركة رسمية موثقة',
     description:
-      'متجر عقاري مستقل بشعارك وألوانك ومشاريعك وشارة التوثيق المعتمدة (✔) لتعزيز ثقة المشترين والمغتربين.',
+      'متجر عقاري مستقل بشعارك وألوانك ومشاريعك مع شارة توثيق رسمية لتوضيح هوية شركتك للمشترين والمغتربين.',
   },
   {
     Icon: Map,
@@ -80,7 +80,7 @@ const COMPANY_BENEFITS = [
     badge: 'تسويق بضغطة زر',
     title: 'بوسترات تسويقية بباركود QR',
     description:
-      'توليد تلقائي لبوسترات ستوري وفيسبوك فاخرة بباركود QR ينقل العميل مباشرة إلى صفحة وحدتك.',
+      'إنشاء بوسترات ستوري وفيسبوك جاهزة للنشر بباركود QR ينقل المشتري مباشرة إلى صفحة وحدتك.',
   },
   {
     Icon: BarChart3,
@@ -274,7 +274,7 @@ export function PricingClient({ settings }: PricingClientProps) {
                 <Sparkles className="h-4 w-4 shrink-0 text-[#CEB38F]" aria-hidden="true" />
                 <span>
                   عرض الشريك المؤسس للشركات: اشتراك مجاني لمدة{' '}
-                  <span className="text-[#CEB38F]">{founding.free_days} يوماً</span> — المتبقي الآن
+                  <span className="text-[#CEB38F]">{founding.free_days} يوماً</span>، المتبقي الآن
                 </span>
                 <span className="rounded-full bg-[#B08D57] px-2.5 py-0.5 text-white">
                   {founding.remaining_slots} من {founding.total_slots} مقعد
@@ -413,7 +413,7 @@ export function PricingClient({ settings }: PricingClientProps) {
                         <span className={plan.is_verified_badge ? 'text-[#22C55E]' : 'text-[#9CA3AF]'}>
                           {plan.is_verified_badge ? '✓' : '—'}
                         </span>
-                        <span>شارة التوثيق الرسمية (شريك معتمد ✔)</span>
+                        <span>شارة التوثيق الرسمية (شريك معتمد)</span>
                       </li>
                       <li className="flex items-center gap-2">
                         <span className={plan.is_featured_on_map ? 'text-[#22C55E]' : 'text-[#9CA3AF]'}>
@@ -498,7 +498,7 @@ export function PricingClient({ settings }: PricingClientProps) {
                   ✓
                 </div>
                 <h3 className="mt-5 text-2xl font-black text-[#2B2B2B]">
-                  تم استلام طلب تسجيل الشركة بنجاح!
+                  تم استلام طلب تسجيل الشركة بنجاح.
                 </h3>
                 <p className="mt-3 max-w-md text-sm leading-relaxed text-[#5C5855]">
                   شكراً لثقتك في ريزيدنزا يا <strong className="text-[#2B2B2B]">{contactName}</strong>. سيتواصل معك فريقنا خلال ساعات لتفعيل حساب{' '}

@@ -30,13 +30,13 @@ export function Footer() {
               </span>
             </div>
             <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
-              ريزيدنزا — وجهتك العقارية الموثوقة في محافظة سوهاج
+              ريزيدنزا: عقارات سوهاج ببيانات واضحة
             </h2>
           </div>
 
           <div className="inline-flex items-center gap-2.5 rounded-full bg-[#E8F6EF]/15 px-5 py-2.5 text-xs font-bold text-[#86EFAC]">
             <span className="h-2 w-2 rounded-full bg-[#22C55E]" aria-hidden="true" />
-            <span>معتمد للنشر — تمت مراجعة البيانات</span>
+            <span>معتمد للنشر، تمت مراجعة البيانات</span>
           </div>
         </div>
 
@@ -47,7 +47,7 @@ export function Footer() {
               رؤية ريزيدنزا
             </span>
             <p className="text-xs leading-loose text-[#D5CFC4]">
-              منصة عقارية فاخرة مكرّسة لمحافظة سوهاج ومدينة سوهاج الجديدة. نجمع بين التصميم العصري والشفافية المالية الكاملة لأسعار الكاش والتقسيط مع مراجعة كل إعلان قبل نشره.
+              منصة عقارية متخصصة في محافظة سوهاج ومدينة سوهاج الجديدة. نراجع كل إعلان قبل نشره، ونفصل بوضوح بين سعر الكاش وخطة التقسيط، مع عرض المواقع على خريطة تفاعلية تغطي 38 منطقة.
             </p>
           </div>
 

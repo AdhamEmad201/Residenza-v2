@@ -155,7 +155,7 @@ export function BuyerRequestBanner() {
         budget_max: budgetMax.trim() ? Number(budgetMax) : null,
         notes: notes.trim() || undefined,
       });
-      setSuccessMsg(res.message || 'تم استلام طلبك العقاري بنجاح!');
+      setSuccessMsg(res.message || 'تم استلام طلبك العقاري بنجاح.');
       setName('');
       setPhone('');
       setBudgetMax('');

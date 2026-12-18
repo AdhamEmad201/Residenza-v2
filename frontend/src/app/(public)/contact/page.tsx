@@ -109,7 +109,7 @@ function ContactPageContent() {
                   نطاق العمل
                 </span>
                 <p className="mt-1 text-sm font-bold text-[#131E26]">
-                  منصة رقمية أونلاين بالكامل — نخدم جميع مدن ومراكز محافظة سوهاج
+                  منصة رقمية أونلاين بالكامل، نخدم جميع مدن ومراكز محافظة سوهاج
                 </p>
               </div>
 
@@ -118,7 +118,7 @@ function ContactPageContent() {
                   مواعيد العمل الرسمية
                 </span>
                 <p className="mt-1 text-sm font-bold text-[#131E26] tabular-nums-west">
-                  24 ساعة يومياً — طوال أيام الأسبوع
+                  24 ساعة يومياً، طوال أيام الأسبوع
                 </p>
               </div>
 

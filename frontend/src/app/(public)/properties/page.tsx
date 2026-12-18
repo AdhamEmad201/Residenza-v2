@@ -96,7 +96,7 @@ export default async function PropertiesPage({ searchParams }: PropertiesPagePro
           <div>
             <span className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1 text-xs font-bold text-[#136F48] shadow-2xs">
               <span className="h-2 w-2 rounded-full bg-[#16A34A]" aria-hidden="true" />
-              معتمد للنشر — تمت مراجعة البيانات
+              معتمد للنشر، تمت مراجعة البيانات
             </span>
             <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-[#131E26] sm:text-4xl">
               عقارات محافظة سوهاج وسوهاج الجديدة

@@ -46,7 +46,7 @@ const DESTINATION_IMAGES = [
 const DEFAULT_HERO_IMAGE =
   'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80';
 const DEFAULT_HERO_SUBTITLE =
-  'اكتشف نخبة الوحدات السكنية، الفيلات، المقرات الإدارية، والأراضي المعتمدة في مدينة سوهاج ومدينة سوهاج الجديدة بشفافية مالية كاملة تفصل بين سعر الكاش وخطة التقسيط.';
+  'عقارات سكنية وتجارية وإدارية وأراضٍ مراجَعة البيانات في سوهاج وسوهاج الجديدة، مع فصل واضح بين سعر الكاش وإجمالي التقسيط.';
 
 function getCategoryVisualMeta(category: {
   name_ar: string;
@@ -141,7 +141,7 @@ export default async function HomePage() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={heroImageSrc}
-                alt={customHeroTitle || 'إطلالة معمارية فاخرة — ريزيدنزا سوهاج'}
+                alt={customHeroTitle || 'مشروع عقاري في محافظة سوهاج، منصة RESIDENZA'}
                 decoding="async"
                 fetchPriority="high"
                 className="animate-kenburns h-full w-full object-cover opacity-65"
@@ -154,7 +154,7 @@ export default async function HomePage() {
               <div className="max-w-3xl overflow-hidden">
                 <div className="hero-enter-1 inline-flex max-w-full flex-wrap items-center gap-2 rounded-full bg-[#2B2B2B]/88 px-3.5 py-1 text-[11px] font-bold text-[#FAF7F2] sm:px-4 sm:py-1.5 sm:text-xs">
                   <span className="h-2 w-2 shrink-0 rounded-full bg-[#22C55E]" aria-hidden="true" />
-                  <span>معتمد للنشر — تمت مراجعة البيانات</span>
+                  <span>معتمد للنشر، تمت مراجعة البيانات</span>
                   <span className="hidden text-white/40 sm:inline">•</span>
                   <span className="hidden text-[#CEB38F] sm:inline">سوهاج وسوهاج الجديدة</span>
                 </div>
@@ -164,9 +164,9 @@ export default async function HomePage() {
                     customHeroTitle
                   ) : (
                     <>
-                      حيث تلتقي فخامة المعمار بصفاء الاستثمار في{' '}
+                      عقارات سوهاج وسوهاج الجديدة بأسعار واضحة وخرائط{' '}
                       <span className="inline-block border-b-2 border-[#CEB38F]/75 pb-0.5 text-[#CEB38F]">
-                        سوهاج
+                        دقيقة
                       </span>
                     </>
                   )}
@@ -755,7 +755,7 @@ export default async function HomePage() {
                   لماذا ريزيدنزا سوهاج؟
                 </span>
                 <h2 className="mt-4 text-3xl font-extrabold leading-tight text-white sm:text-4xl">
-                  تجربة عقارية راقية مبنية على الثقة والوضوح المالي
+                  بيانات مراجَعة وأسعار واضحة قبل التواصل
                 </h2>
               </div>
 
@@ -765,7 +765,7 @@ export default async function HomePage() {
                     01
                   </span>
                   <h3 className="mt-5 text-xl font-bold text-white">
-                    معتمد للنشر — تمت مراجعة البيانات
+                    معتمد للنشر، تمت مراجعة البيانات
                   </h3>
                   <p className="mt-2.5 text-sm leading-relaxed text-white/80">
                     يخضع كل إعلان جديد أو تعديل جوهري لمراجعة دقيقة من فريق المنصة للتأكد من اكتمال البيانات والصور قبل ظهوره للجمهور.

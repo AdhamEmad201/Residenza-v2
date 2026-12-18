@@ -414,7 +414,7 @@ function ComparePageContent() {
             {properties.length === 1 && (
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#B08D57]/40 bg-[#EFE7DA]/65 px-5 py-3.5 text-xs">
                 <p className="font-bold text-[#2B2B2B]">
-                  أضفت عقاراً واحداً فقط — أضف عقاراً أو عقارين آخرين للاستفادة من المقارنة وإبراز الأفضل قيمة.
+                  أضفت عقاراً واحداً فقط. أضف عقاراً أو عقارين آخرين للاستفادة من المقارنة وإبراز الأفضل قيمة.
                 </p>
                 <div className="flex items-center gap-2">
                   <Link
