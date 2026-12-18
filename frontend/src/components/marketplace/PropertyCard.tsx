@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef } from 'react';
 import Link from 'next/link';
 import type { PublicProperty } from '@/types/api';
 import { BACKEND_URL } from '@/lib/api/client';
@@ -49,33 +49,8 @@ function resolveCompanyLogoUrl(company?: {
   return null;
 }
 
-export function PropertyCard({ property, index = 0 }: PropertyCardProps) {
+export function PropertyCard({ property }: PropertyCardProps) {
   const cardRef = useRef<HTMLElement | null>(null);
-  const [isVisible, setIsVisible] = useState(false);
-  const staggerDelay = Math.min(index, 5) * 55;
-
-  useEffect(() => {
-    const node = cardRef.current;
-    if (!node) return;
-    if (typeof IntersectionObserver === 'undefined') {
-      setIsVisible(true);
-      return;
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setIsVisible(true);
-            observer.unobserve(entry.target);
-            observer.disconnect();
-          }
-        });
-      },
-      { threshold: 0.12, rootMargin: '0px 0px -30px 0px' }
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
 
   const primaryImage =
     property.images?.find((img) => img.is_primary) || property.images?.[0] || null;
@@ -121,10 +96,7 @@ export function PropertyCard({ property, index = 0 }: PropertyCardProps) {
   return (
     <article
       ref={cardRef}
-      style={isVisible && staggerDelay > 0 ? { transitionDelay: `${staggerDelay}ms` } : undefined}
-      className={`property-card group flex flex-col rounded-3xl border border-[#2B2B2B]/5 bg-white p-3 shadow-ambient transition-transform duration-300 ease-out hover:-translate-y-1.5 hover:border-[#B08D57]/45 sm:p-4 ${
-        isVisible ? 'reveal-visible' : 'reveal-up'
-      }`}
+      className="property-card group flex flex-col rounded-3xl border border-[#2B2B2B]/5 bg-white p-3 shadow-ambient transition-transform duration-300 ease-out hover:-translate-y-1 hover:border-[#B08D57]/45 sm:p-4"
     >
       {/* Borderless Rounded-2xl Photo Frame with Smooth Zoom */}
       <Link

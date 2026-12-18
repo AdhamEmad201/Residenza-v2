@@ -152,12 +152,9 @@ body {
 
 .reveal-up,
 .animate-reveal-up {
-  opacity: 0;
-  transform: translate3d(0, 24px, 0) scale(0.985);
-  will-change: transform, opacity;
-  transition:
-    opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  opacity: 1;
+  transform: none;
+  transition: transform 280ms var(--ease-out);
 }
 
 .reveal-visible {
@@ -228,8 +225,8 @@ body {
 /* Purpose-driven UI Motion Primitives (@starting-style) */
 @keyframes heroEnter {
   from {
-    opacity: 0;
-    transform: translate3d(0, 14px, 0);
+    opacity: 0.92;
+    transform: translate3d(0, 8px, 0);
   }
   to {
     opacity: 1;
@@ -238,27 +235,27 @@ body {
 }
 
 .hero-enter {
-  animation: heroEnter 420ms var(--ease-out) both;
+  animation: heroEnter 300ms var(--ease-out) both;
 }
 
 .hero-enter-1 {
-  animation: heroEnter 400ms var(--ease-out) 40ms both;
+  animation: heroEnter 280ms var(--ease-out) both;
 }
 
 .hero-enter-2 {
-  animation: heroEnter 460ms var(--ease-out) 110ms both;
+  animation: heroEnter 320ms var(--ease-out) both;
 }
 
 .hero-enter-3 {
-  animation: heroEnter 460ms var(--ease-out) 180ms both;
+  animation: heroEnter 340ms var(--ease-out) both;
 }
 
 .hero-enter-4 {
-  animation: heroEnter 480ms var(--ease-out) 240ms both;
+  animation: heroEnter 360ms var(--ease-out) both;
 }
 
 .hero-enter-capsule {
-  animation: heroEnter 520ms var(--ease-out) 260ms both;
+  animation: heroEnter 380ms var(--ease-out) both;
 }
 
 /* Subtle horizontal scroll edge hint on mobile carousels */
