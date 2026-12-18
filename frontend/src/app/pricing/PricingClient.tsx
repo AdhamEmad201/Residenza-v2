@@ -2,7 +2,9 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { BarChart3, Building2, Map, QrCode, Sparkles } from 'lucide-react';
 import { Container } from '@/components/layout/Container';
+import { ScrollReveal } from '@/components/motion/ScrollReveal';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { Button } from '@/components/ui/Button';
@@ -60,28 +62,28 @@ const UNITS_COUNT_OPTIONS = [
 
 const COMPANY_BENEFITS = [
   {
-    icon: '🏢',
+    Icon: Building2,
     badge: 'هوية مؤسسية موثقة',
     title: 'صفحة شركة رسمية موثقة',
     description:
       'متجر عقاري مستقل بشعارك وألوانك ومشاريعك وشارة التوثيق المعتمدة (✔) لتعزيز ثقة المشترين والمغتربين.',
   },
   {
-    icon: '🗺️',
+    Icon: Map,
     badge: 'رؤية مكانية دقيقة',
     title: 'ظهور على خريطة سوهاج التفاعلية',
     description:
       'تظهر مشاريعك ووحداتك بدبابيس أسعار احترافية على خريطة الأقمار الصناعية والشوارع في سوهاج وسوهاج الجديدة.',
   },
   {
-    icon: '📲',
+    Icon: QrCode,
     badge: 'تسويق بضغطة زر',
     title: 'بوسترات تسويقية بباركود QR',
     description:
       'توليد تلقائي لبوسترات ستوري وفيسبوك فاخرة بباركود QR ينقل العميل مباشرة إلى صفحة وحدتك.',
   },
   {
-    icon: '📊',
+    Icon: BarChart3,
     badge: 'تحليلات وعملاء جادون',
     title: 'تقارير المشاهدات والعملاء',
     description:
@@ -267,10 +269,13 @@ export function PricingClient({ settings }: PricingClientProps) {
 
           {/* Founding Partner Live Slots Banner */}
           {founding.total_slots > 0 && (
-            <div className="mx-auto mt-8 max-w-2xl rounded-3xl border border-[#B08D57]/50 bg-[#B08D57]/15 px-6 py-4 backdrop-blur-sm">
-              <p className="text-xs font-extrabold text-[#EFE7DA] sm:text-sm tabular-nums-west">
-                🎉 عرض الشريك المؤسس للشركات: اشتراك مجاني لمدة{' '}
-                <span className="text-[#B08D57]">{founding.free_days} يوماً</span> — المتبقي الآن{' '}
+            <div className="mx-auto mt-8 max-w-2xl rounded-3xl border border-[#B08D57]/50 bg-[#B08D57]/15 px-6 py-4">
+              <p className="inline-flex flex-wrap items-center justify-center gap-2 text-xs font-extrabold text-[#EFE7DA] sm:text-sm tabular-nums-west">
+                <Sparkles className="h-4 w-4 shrink-0 text-[#CEB38F]" aria-hidden="true" />
+                <span>
+                  عرض الشريك المؤسس للشركات: اشتراك مجاني لمدة{' '}
+                  <span className="text-[#CEB38F]">{founding.free_days} يوماً</span> — المتبقي الآن
+                </span>
                 <span className="rounded-full bg-[#B08D57] px-2.5 py-0.5 text-white">
                   {founding.remaining_slots} من {founding.total_slots} مقعد
                 </span>
@@ -309,30 +314,32 @@ export function PricingClient({ settings }: PricingClientProps) {
           </div>
 
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {COMPANY_BENEFITS.map((benefit) => (
-              <article
-                key={benefit.title}
-                className="flex flex-col rounded-3xl border border-[#EFE7DA] bg-white p-6 shadow-ambient transition-transform duration-200 hover:-translate-y-1"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span
-                    className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EFE7DA]/70 text-2xl"
-                    aria-hidden="true"
-                  >
-                    {benefit.icon}
-                  </span>
-                  <span className="rounded-full bg-[#F8F6F2] px-3 py-1 text-[11px] font-bold text-[#B08D57]">
-                    {benefit.badge}
-                  </span>
-                </div>
-                <h3 className="mt-5 text-base font-extrabold text-[#2B2B2B]">
-                  {benefit.title}
-                </h3>
-                <p className="mt-2 text-xs leading-relaxed text-[#5C5855]">
-                  {benefit.description}
-                </p>
-              </article>
-            ))}
+            {COMPANY_BENEFITS.map((benefit, idx) => {
+              const Icon = benefit.Icon;
+              return (
+                <ScrollReveal key={benefit.title} delayMs={idx * 60}>
+                  <article className="group flex h-full flex-col rounded-3xl border border-[#EFE7DA] bg-white p-6 shadow-ambient transition-transform duration-200 hover:-translate-y-1 hover:border-[#B08D57]/50">
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EFE7DA]/70 text-[#B08D57] transition-colors group-hover:bg-[#B08D57] group-hover:text-white"
+                        aria-hidden="true"
+                      >
+                        <Icon className="h-5 w-5" />
+                      </span>
+                      <span className="rounded-full bg-[#F8F6F2] px-3 py-1 text-[11px] font-bold text-[#B08D57]">
+                        {benefit.badge}
+                      </span>
+                    </div>
+                    <h3 className="mt-5 text-base font-extrabold text-[#2B2B2B]">
+                      {benefit.title}
+                    </h3>
+                    <p className="mt-2 text-xs leading-relaxed text-[#5C5855]">
+                      {benefit.description}
+                    </p>
+                  </article>
+                </ScrollReveal>
+              );
+            })}
           </div>
         </section>
 

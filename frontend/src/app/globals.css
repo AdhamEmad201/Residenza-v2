@@ -226,6 +226,60 @@ body {
 }
 
 /* Purpose-driven UI Motion Primitives (@starting-style) */
+@keyframes heroEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.hero-enter {
+  animation: heroEnter 420ms var(--ease-out) both;
+}
+
+.hero-enter-1 {
+  animation: heroEnter 400ms var(--ease-out) 40ms both;
+}
+
+.hero-enter-2 {
+  animation: heroEnter 460ms var(--ease-out) 110ms both;
+}
+
+.hero-enter-3 {
+  animation: heroEnter 460ms var(--ease-out) 180ms both;
+}
+
+.hero-enter-4 {
+  animation: heroEnter 480ms var(--ease-out) 240ms both;
+}
+
+.hero-enter-capsule {
+  animation: heroEnter 520ms var(--ease-out) 260ms both;
+}
+
+/* Subtle horizontal scroll edge hint on mobile carousels */
+@media (max-width: 767px) {
+  .mobile-scroll-fade {
+    position: relative;
+  }
+  .mobile-scroll-fade::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: 28px;
+    pointer-events: none;
+    background: linear-gradient(to left, rgba(250, 247, 242, 0.92), rgba(250, 247, 242, 0));
+  }
+  [dir="rtl"] .mobile-scroll-fade::after {
+    background: linear-gradient(to right, rgba(250, 247, 242, 0.92), rgba(250, 247, 242, 0));
+  }
+}
+
 .motion-sheet-up {
   opacity: 1;
   transform: translate3d(0, 0, 0) scale(1);
@@ -301,7 +355,13 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .animate-kenburns,
   .animate-ken-burns,
-  .animate-float-slow {
+  .animate-float-slow,
+  .hero-enter,
+  .hero-enter-1,
+  .hero-enter-2,
+  .hero-enter-3,
+  .hero-enter-4,
+  .hero-enter-capsule {
     animation: none !important;
   }
 

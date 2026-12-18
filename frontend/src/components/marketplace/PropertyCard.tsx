@@ -16,6 +16,7 @@ import {
 
 export interface PropertyCardProps {
   property: PublicProperty;
+  index?: number;
 }
 
 const resolveImageUrl = (
@@ -48,9 +49,10 @@ function resolveCompanyLogoUrl(company?: {
   return null;
 }
 
-export function PropertyCard({ property }: PropertyCardProps) {
+export function PropertyCard({ property, index = 0 }: PropertyCardProps) {
   const cardRef = useRef<HTMLElement | null>(null);
   const [isVisible, setIsVisible] = useState(false);
+  const staggerDelay = Math.min(index, 5) * 55;
 
   useEffect(() => {
     const node = cardRef.current;
@@ -119,7 +121,8 @@ export function PropertyCard({ property }: PropertyCardProps) {
   return (
     <article
       ref={cardRef}
-      className={`property-card group flex flex-col rounded-3xl border border-[#131E26]/5 bg-white p-3 shadow-ambient transition-transform duration-300 ease-out hover:-translate-y-1.5 hover:border-[#C59B4E]/35 sm:p-4 ${
+      style={isVisible && staggerDelay > 0 ? { transitionDelay: `${staggerDelay}ms` } : undefined}
+      className={`property-card group flex flex-col rounded-3xl border border-[#2B2B2B]/5 bg-white p-3 shadow-ambient transition-transform duration-300 ease-out hover:-translate-y-1.5 hover:border-[#B08D57]/45 sm:p-4 ${
         isVisible ? 'reveal-visible' : 'reveal-up'
       }`}
     >

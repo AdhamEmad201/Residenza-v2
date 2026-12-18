@@ -8,6 +8,7 @@ import { Container } from './Container';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { useFavorites } from '@/context/FavoritesContext';
 import { ACCOUNT_TYPE_LABELS } from '@/lib/api/public';
+import { ScrollProgressBar } from '@/components/motion/ScrollProgressBar';
 
 const NAV_ITEMS = [
   { href: '/', label: 'الرئيسية' },
@@ -355,6 +356,7 @@ export function Header() {
           </div>
         )}
       </Container>
+      <ScrollProgressBar />
     </header>
   );
 }
