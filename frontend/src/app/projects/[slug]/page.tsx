@@ -161,14 +161,16 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
                 </p>
               </div>
             )}
-            {(project.min_price_per_sqm || project.base_price_per_sqm) && (
-              <div>
-                <span className="text-xs font-semibold text-[#7D7772]">سعر المتر</span>
-                <p className="mt-1 text-xl font-black text-[#2B2B2B]">
-                  {formatPriceEgp(project.min_price_per_sqm || project.base_price_per_sqm!)} / م²
-                </p>
-              </div>
-            )}
+            {project.base_price_per_sqm !== null &&
+              project.base_price_per_sqm !== undefined &&
+              project.base_price_per_sqm > 0 && (
+                <div>
+                  <span className="text-xs font-semibold text-[#7D7772]">سعر المتر الأساسي</span>
+                  <p className="mt-1 text-xl font-black text-[#2B2B2B]">
+                    {formatPriceEgp(project.base_price_per_sqm)} / م²
+                  </p>
+                </div>
+              )}
             {project.default_maintenance_rate_percent !== null &&
               project.default_maintenance_rate_percent !== undefined && (
                 <div>
