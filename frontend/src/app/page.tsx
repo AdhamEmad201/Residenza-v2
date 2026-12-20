@@ -150,7 +150,7 @@ export default async function HomePage() {
             </div>
 
             {/* Hero Foreground Typography & Atmosphere */}
-            <div className="relative z-10 px-4 pt-6 pb-16 sm:px-12 sm:pt-20 sm:pb-32 lg:px-16 lg:pt-24">
+            <div className="relative z-10 px-4 pt-6 pb-16 sm:px-12 sm:pt-16 sm:pb-28 lg:px-16 lg:pt-20 lg:pb-32">
               <div className="max-w-3xl overflow-hidden">
                 <div className="hero-enter-1 inline-flex max-w-full flex-wrap items-center gap-2 rounded-full bg-[#2B2B2B]/88 px-3.5 py-1 text-[11px] font-bold text-[#FAF7F2] sm:px-4 sm:py-1.5 sm:text-xs">
                   <span className="h-2 w-2 shrink-0 rounded-full bg-[#22C55E]" aria-hidden="true" />
@@ -159,25 +159,27 @@ export default async function HomePage() {
                   <span className="hidden text-[#CEB38F] sm:inline">سوهاج وسوهاج الجديدة</span>
                 </div>
 
-                <h1 className="hero-enter-2 mt-4 max-w-full break-words pb-1 text-[1.4rem] font-extrabold leading-[1.6] tracking-tight text-white sm:mt-6 sm:text-4xl sm:leading-[1.35] lg:text-6xl lg:leading-[1.22]">
+                <h1 className="hero-enter-2 mt-5 max-w-full break-words pb-1 text-3xl font-bold leading-[1.3] tracking-tight text-white sm:text-4xl lg:text-[42px] xl:text-5xl">
                   {customHeroTitle ? (
                     customHeroTitle
                   ) : (
                     <>
-                      عقارات سوهاج وسوهاج الجديدة بأسعار واضحة وخرائط{' '}
-                      <span className="inline-block border-b-2 border-[#CEB38F]/75 pb-0.5 text-[#CEB38F]">
-                        دقيقة
+                      عقارات سوهاج وسوهاج الجديدة
+                      <br className="hidden sm:block" />{' '}
+                      بأسعار واضحة{' '}
+                      <span className="inline-block border-b-2 border-[#D4AF6A]/75 pb-0.5 text-[#D4AF6A]">
+                        وخرائط دقيقة
                       </span>
                     </>
                   )}
                 </h1>
 
-                <p className="hero-enter-3 mt-3.5 line-clamp-2 max-w-2xl text-xs leading-relaxed text-white/90 sm:mt-5 sm:line-clamp-none sm:text-lg">
+                <p className="hero-enter-3 mt-4 line-clamp-3 max-w-xl text-sm leading-relaxed text-white/90 sm:mt-5 sm:line-clamp-none sm:text-base lg:text-lg">
                   {heroSubtitle}
                 </p>
 
                 {/* Compact Single-Row Stat Strip (Mobile) */}
-                <div className="hero-enter-4 mt-4 flex items-center justify-between gap-2 rounded-2xl bg-[#2B2B2B]/88 px-3.5 py-2 text-[11px] text-white/90 tabular-nums-west sm:hidden">
+                <div className="hero-enter-4 mt-5 flex items-center justify-between gap-2 rounded-2xl bg-[#2B2B2B]/88 px-3.5 py-2.5 text-[11px] text-white/90 tabular-nums-west sm:hidden">
                   <span className="font-extrabold text-white">
                     <AnimatedCounter target={propertiesResult.meta.total} suffix="+" />{' '}
                     <span className="font-normal text-white/75">عقار</span>
@@ -192,7 +194,7 @@ export default async function HomePage() {
                 </div>
 
                 {/* Floating Stat Pills (Desktop) */}
-                <dl className="hero-enter-4 mt-8 hidden flex-wrap items-center gap-3 tabular-nums-west sm:flex">
+                <dl className="hero-enter-4 mt-6 hidden flex-wrap items-center gap-3 tabular-nums-west sm:flex">
                   <div className="rounded-2xl border border-white/10 bg-[#2B2B2B]/88 px-4 py-2.5">
                     <dt className="text-[11px] text-white/75">عقارات معتمدة</dt>
                     <dd className="text-xl font-extrabold text-white">
