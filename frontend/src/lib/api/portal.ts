@@ -31,7 +31,17 @@ export interface PortalPropertyPayload {
   rental_period?: RentalPeriod | null;
   title_ar: string;
   description_ar: string;
-  price_egp: number | string;
+  price_egp?: number | string | null;
+  pricing_mode?: 'total' | 'per_sqm';
+  base_price_per_sqm?: number | string | null;
+  applied_premium_rules?: Array<{ label: string; percent: number }>;
+  garden_area_sqm?: number | string | null;
+  garden_price_total?: number | string | null;
+  roof_area_sqm?: number | string | null;
+  roof_price_total?: number | string | null;
+  has_parking?: boolean;
+  parking_price?: number | string | null;
+  maintenance_deposit_percent?: number | string | null;
   installment_price_egp?: number | string | null;
   down_payment_egp?: number | string | null;
   installment_period_months?: number | null;
@@ -119,6 +129,8 @@ function buildPropertyFormData(
     }
     if (typeof value === 'boolean') {
       formData.append(key, value ? '1' : '0');
+    } else if (Array.isArray(value) || typeof value === 'object') {
+      formData.append(key, JSON.stringify(value));
     } else {
       formData.append(key, String(value));
     }
@@ -251,6 +263,13 @@ export async function createMyCompanyProject(
   formData: FormData
 ): Promise<ApiResponse<CompanyProject>> {
   return api.post<CompanyProject>('/my-company/projects', formData);
+}
+
+export async function updateMyCompanyProject(
+  projectId: number | string,
+  formData: FormData
+): Promise<ApiResponse<CompanyProject>> {
+  return api.post<CompanyProject>(`/my-company/projects/${projectId}`, formData);
 }
 
 export async function deleteMyCompanyProject(

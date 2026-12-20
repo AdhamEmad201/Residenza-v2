@@ -17,6 +17,8 @@ import type {
   TransactionType,
 } from '@/types/api';
 import type { PortalPropertyPayload } from '@/lib/api/portal';
+import type { CompanyProject, ProjectPremiumRule } from '@/types/company';
+import { formatPriceEgp } from '@/lib/utils/format';
 import {
   FACADE_TYPE_LABELS,
   FINISHING_TYPE_LABELS,
@@ -36,6 +38,7 @@ export interface PropertyFormProps {
   mode: 'portal-create' | 'portal-edit' | 'admin-create' | 'admin-edit';
   categories: Category[];
   locations: Location[];
+  projects?: CompanyProject[];
   initialData?: Partial<PortalProperty>;
   defaultPhone?: string;
   defaultWhatsapp?: string;
@@ -73,6 +76,7 @@ export function PropertyForm({
   mode,
   categories,
   locations,
+  projects = [],
   initialData,
   defaultPhone = '',
   defaultWhatsapp = '',
@@ -80,6 +84,75 @@ export function PropertyForm({
   monetizationSettings = null,
   onSubmit,
 }: PropertyFormProps) {
+  const [projectId, setProjectId] = useState<string>(
+    initialData?.project_id ? String(initialData.project_id) : ''
+  );
+  const [pricingMode, setPricingMode] = useState<'total' | 'per_sqm'>(
+    initialData?.pricing_mode === 'per_sqm' ? 'per_sqm' : 'total'
+  );
+  const [basePricePerSqm, setBasePricePerSqm] = useState<string>(
+    initialData?.base_price_per_sqm !== null && initialData?.base_price_per_sqm !== undefined
+      ? String(initialData.base_price_per_sqm)
+      : ''
+  );
+  const [appliedPremiumRules, setAppliedPremiumRules] = useState<ProjectPremiumRule[]>(
+    initialData?.applied_premium_rules ?? []
+  );
+  const [gardenAreaSqm, setGardenAreaSqm] = useState<string>(
+    initialData?.garden_area_sqm !== null && initialData?.garden_area_sqm !== undefined
+      ? String(initialData.garden_area_sqm)
+      : ''
+  );
+  const [roofAreaSqm, setRoofAreaSqm] = useState<string>(
+    initialData?.roof_area_sqm !== null && initialData?.roof_area_sqm !== undefined
+      ? String(initialData.roof_area_sqm)
+      : ''
+  );
+  const [hasParking, setHasParking] = useState<boolean>(Boolean(initialData?.has_parking));
+  const [parkingPrice, setParkingPrice] = useState<string>(
+    initialData?.parking_price !== null && initialData?.parking_price !== undefined
+      ? String(initialData.parking_price)
+      : ''
+  );
+  const [maintenanceDepositPercent, setMaintenanceDepositPercent] = useState<string>(
+    initialData?.maintenance_deposit_percent !== null &&
+      initialData?.maintenance_deposit_percent !== undefined
+      ? String(initialData.maintenance_deposit_percent)
+      : ''
+  );
+
+  const selectedProject = projects.find((p) => String(p.id) === projectId) ?? null;
+
+  const handleSelectProject = (newProjectId: string) => {
+    setProjectId(newProjectId);
+    const proj = projects.find((p) => String(p.id) === newProjectId) ?? null;
+    if (proj) {
+      if (proj.base_price_per_sqm && proj.base_price_per_sqm > 0) {
+        setBasePricePerSqm(String(proj.base_price_per_sqm));
+        setPricingMode('per_sqm');
+      }
+      setAppliedPremiumRules([]);
+      if (proj.default_parking_price !== null && proj.default_parking_price !== undefined) {
+        setParkingPrice(String(proj.default_parking_price));
+      }
+      if (
+        proj.default_maintenance_rate_percent !== null &&
+        proj.default_maintenance_rate_percent !== undefined
+      ) {
+        setMaintenanceDepositPercent(String(proj.default_maintenance_rate_percent));
+      }
+    }
+  };
+
+  const togglePremiumRule = (rule: ProjectPremiumRule) => {
+    setAppliedPremiumRules((prev) => {
+      const exists = prev.some((r) => r.label === rule.label);
+      if (exists) {
+        return prev.filter((r) => r.label !== rule.label);
+      }
+      return [...prev, rule];
+    });
+  };
   const individualCfg = monetizationSettings?.individual ?? {
     commission_enabled: true,
     default_commission_rate: 2.0,
@@ -329,11 +402,84 @@ export function PropertyForm({
       ? Math.round((baseInstallmentTotal - parsedDownPayment) / totalPeriods)
       : null;
 
+  const parsedAreaNum = parseFloat(areaSqm);
+  const parsedBasePerSqm = parseFloat(basePricePerSqm);
+  const livePremiumPercent = appliedPremiumRules.reduce((sum, r) => sum + (Number(r.percent) || 0), 0);
+  const liveFinalPerSqm =
+    pricingMode === 'per_sqm' && !isNaN(parsedBasePerSqm) && parsedBasePerSqm > 0
+      ? Math.round(parsedBasePerSqm * (1 + livePremiumPercent / 100))
+      : null;
+  const liveBaseUnitTotal =
+    liveFinalPerSqm !== null && !isNaN(parsedAreaNum) && parsedAreaNum > 0
+      ? Math.round(liveFinalPerSqm * parsedAreaNum)
+      : 0;
+  const parsedGardenArea = parseFloat(gardenAreaSqm);
+  const liveGardenTotal =
+    pricingMode === 'per_sqm' &&
+    liveFinalPerSqm !== null &&
+    !isNaN(parsedGardenArea) &&
+    parsedGardenArea > 0 &&
+    selectedProject?.garden_price_mode &&
+    selectedProject?.garden_price_value !== null &&
+    selectedProject?.garden_price_value !== undefined
+      ? Math.round(
+          parsedGardenArea *
+            (selectedProject.garden_price_mode === 'percent_of_unit_sqm'
+              ? liveFinalPerSqm * (selectedProject.garden_price_value / 100)
+              : selectedProject.garden_price_value)
+        )
+      : 0;
+  const parsedRoofArea = parseFloat(roofAreaSqm);
+  const liveRoofTotal =
+    pricingMode === 'per_sqm' &&
+    liveFinalPerSqm !== null &&
+    !isNaN(parsedRoofArea) &&
+    parsedRoofArea > 0 &&
+    selectedProject?.roof_price_mode &&
+    selectedProject?.roof_price_value !== null &&
+    selectedProject?.roof_price_value !== undefined
+      ? Math.round(
+          parsedRoofArea *
+            (selectedProject.roof_price_mode === 'percent_of_unit_sqm'
+              ? liveFinalPerSqm * (selectedProject.roof_price_value / 100)
+              : selectedProject.roof_price_value)
+        )
+      : 0;
+  const liveParkingTotal = hasParking
+    ? Math.max(
+        0,
+        Math.round(
+          parkingPrice !== ''
+            ? parseFloat(parkingPrice) || 0
+            : selectedProject?.default_parking_price ?? 0
+        )
+      )
+    : 0;
+  const liveComputedTotal =
+    pricingMode === 'per_sqm' && liveBaseUnitTotal > 0
+      ? liveBaseUnitTotal + liveGardenTotal + liveRoofTotal + liveParkingTotal
+      : null;
+  const effectiveMaintPct =
+    maintenanceDepositPercent !== ''
+      ? parseFloat(maintenanceDepositPercent)
+      : selectedProject?.default_maintenance_rate_percent ?? null;
+  const liveEffectivePriceForMaint =
+    pricingMode === 'per_sqm' ? liveComputedTotal : parseFloat(priceEgp);
+  const liveMaintenanceAmount =
+    effectiveMaintPct !== null &&
+    !isNaN(effectiveMaintPct) &&
+    effectiveMaintPct > 0 &&
+    liveEffectivePriceForMaint !== null &&
+    !isNaN(liveEffectivePriceForMaint) &&
+    liveEffectivePriceForMaint > 0
+      ? Math.round(liveEffectivePriceForMaint * (effectiveMaintPct / 100))
+      : null;
+
   const validateAndDispatch = async (shouldSubmitForReview: boolean) => {
     setGeneralError(null);
     setFieldErrors({});
 
-    const numPrice = parseFloat(priceEgp);
+    const numPrice = pricingMode === 'per_sqm' && liveComputedTotal ? liveComputedTotal : parseFloat(priceEgp);
     const numInstPrice = installmentPriceEgp ? parseFloat(installmentPriceEgp) : null;
     const numDownPayment = downPaymentEgp !== '' ? parseFloat(downPaymentEgp) : null;
     const numYears = installmentYears ? parseInt(installmentYears, 10) : null;
@@ -381,6 +527,7 @@ export function PropertyForm({
 
     const payload: PortalPropertyPayload = {
       submit: shouldSubmitForReview,
+      project_id: projectId ? Number(projectId) : null,
       category_id: Number(categoryId),
       location_id: Number(locationId),
       transaction_type: transactionType,
@@ -389,7 +536,17 @@ export function PropertyForm({
       rental_period: isRent ? rentalPeriod : null,
       title_ar: titleAr.trim(),
       description_ar: descriptionAr.trim(),
-      price_egp: numPrice,
+      pricing_mode: pricingMode,
+      price_egp: pricingMode === 'per_sqm' ? liveComputedTotal ?? numPrice : numPrice,
+      base_price_per_sqm:
+        pricingMode === 'per_sqm' && basePricePerSqm !== '' ? parseFloat(basePricePerSqm) : null,
+      applied_premium_rules: pricingMode === 'per_sqm' ? appliedPremiumRules : [],
+      garden_area_sqm: gardenAreaSqm !== '' ? parseFloat(gardenAreaSqm) : null,
+      roof_area_sqm: roofAreaSqm !== '' ? parseFloat(roofAreaSqm) : null,
+      has_parking: hasParking,
+      parking_price: hasParking && parkingPrice !== '' ? parseFloat(parkingPrice) : null,
+      maintenance_deposit_percent:
+        maintenanceDepositPercent !== '' ? parseFloat(maintenanceDepositPercent) : null,
       installment_price_egp:
         isDualSale ? (numInstPrice && numInstPrice > 0 ? numInstPrice : numPrice) : null,
       down_payment_egp:
@@ -526,6 +683,198 @@ export function PropertyForm({
           <h3 className="text-lg font-extrabold text-[#131E26]">
             نوع العرض، السعر، وشروط السداد
           </h3>
+        </div>
+
+        {/* Project Selector & Pricing Mode Toggle */}
+        <div className="grid grid-cols-1 gap-4 rounded-2xl border border-[#EFE7DA] bg-white p-4 sm:grid-cols-2">
+          {projects.length > 0 && (
+            <div>
+              <label className="block text-xs font-bold text-[#2B2B2B]">
+                المشروع / الكمبوند التابع له (اختياري)
+              </label>
+              <select
+                value={projectId}
+                onChange={(e) => handleSelectProject(e.target.value)}
+                className="mt-1.5 w-full rounded-xl border border-[#CEB38F]/60 bg-[#FAF7F2] px-3.5 py-2.5 text-xs font-bold text-[#2B2B2B]"
+              >
+                <option value="">وحدة مستقلة (بدون مشروع)</option>
+                {projects.map((p) => (
+                  <option key={p.id} value={String(p.id)}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          <div>
+            <span className="block text-xs font-bold text-[#2B2B2B]">طريقة التسعير</span>
+            <div className="mt-1.5 grid grid-cols-2 gap-1.5 rounded-xl bg-[#FAF7F2] p-1">
+              <button
+                type="button"
+                onClick={() => setPricingMode('total')}
+                className={`cursor-pointer rounded-lg py-2 text-xs font-bold transition ${
+                  pricingMode === 'total'
+                    ? 'bg-[#2B2B2B] text-white'
+                    : 'text-[#5C5855] hover:bg-white'
+                }`}
+              >
+                سعر إجمالي مباشر
+              </button>
+              <button
+                type="button"
+                onClick={() => setPricingMode('per_sqm')}
+                className={`cursor-pointer rounded-lg py-2 text-xs font-bold transition ${
+                  pricingMode === 'per_sqm'
+                    ? 'bg-[#B08D57] text-white'
+                    : 'text-[#5C5855] hover:bg-white'
+                }`}
+              >
+                بالمتر وقواعد التميز
+              </button>
+            </div>
+          </div>
+
+          {pricingMode === 'per_sqm' && (
+            <div className="sm:col-span-2 space-y-4 border-t border-[#EFE7DA] pt-4">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
+                <Input
+                  label="سعر المتر الأساسي (ج.م)"
+                  type="number"
+                  min="1"
+                  value={basePricePerSqm}
+                  onChange={(e) => setBasePricePerSqm(e.target.value)}
+                  placeholder="20000"
+                />
+                <Input
+                  label="مساحة الحديقة م² (اختياري)"
+                  type="number"
+                  min="0"
+                  value={gardenAreaSqm}
+                  onChange={(e) => setGardenAreaSqm(e.target.value)}
+                  placeholder="0"
+                />
+                <Input
+                  label="مساحة الرووف م² (اختياري)"
+                  type="number"
+                  min="0"
+                  value={roofAreaSqm}
+                  onChange={(e) => setRoofAreaSqm(e.target.value)}
+                  placeholder="0"
+                />
+                <Input
+                  label="وديعة الصيانة % (اختياري)"
+                  type="number"
+                  step="0.25"
+                  min="0"
+                  max="50"
+                  value={maintenanceDepositPercent}
+                  onChange={(e) => setMaintenanceDepositPercent(e.target.value)}
+                  placeholder="8"
+                />
+              </div>
+
+              {selectedProject?.premium_rules && selectedProject.premium_rules.length > 0 && (
+                <div>
+                  <span className="block text-xs font-bold text-[#2B2B2B]">
+                    بنود التميز المطبقة من مشروع {selectedProject.name}:
+                  </span>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {selectedProject.premium_rules.map((rule, idx) => {
+                      const checked = appliedPremiumRules.some((r) => r.label === rule.label);
+                      return (
+                        <label
+                          key={`${rule.label}-${idx}`}
+                          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition tabular-nums-west ${
+                            checked
+                              ? 'border-[#B08D57] bg-[#B08D57] text-white'
+                              : 'border-[#CEB38F]/60 bg-[#FAF7F2] text-[#2B2B2B]'
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => togglePremiumRule(rule)}
+                            className="hidden"
+                          />
+                          <span>{rule.label}</span>
+                          <span>(+{rule.percent}%)</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center gap-4">
+                <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-bold text-[#2B2B2B]">
+                  <input
+                    type="checkbox"
+                    checked={hasParking}
+                    onChange={(e) => setHasParking(e.target.checked)}
+                    className="h-4 w-4 accent-[#B08D57]"
+                  />
+                  <span>يشمل باركينج / جراج</span>
+                </label>
+                {hasParking && (
+                  <div className="w-48">
+                    <Input
+                      label="سعر الباركينج (ج.م)"
+                      type="number"
+                      min="0"
+                      value={parkingPrice}
+                      onChange={(e) => setParkingPrice(e.target.value)}
+                      placeholder="150000"
+                    />
+                  </div>
+                )}
+              </div>
+
+              {/* Live Pricing Breakdown Preview */}
+              {liveFinalPerSqm !== null && (
+                <div className="rounded-2xl border border-[#B08D57]/40 bg-[#FAF7F2] p-4 space-y-2 text-xs tabular-nums-west">
+                  <div className="font-extrabold text-[#9F7753]">
+                    معاينة الحساب التلقائي للوحدة:
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                    <div>
+                      سعر المتر بعد التميز: <strong>{formatPriceEgp(liveFinalPerSqm)}</strong>
+                    </div>
+                    {liveBaseUnitTotal > 0 && (
+                      <div>
+                        سعر الوحدة: <strong>{formatPriceEgp(liveBaseUnitTotal)}</strong>
+                      </div>
+                    )}
+                    {liveGardenTotal > 0 && (
+                      <div>
+                        الحديقة: <strong>{formatPriceEgp(liveGardenTotal)}</strong>
+                      </div>
+                    )}
+                    {liveRoofTotal > 0 && (
+                      <div>
+                        الرووف: <strong>{formatPriceEgp(liveRoofTotal)}</strong>
+                      </div>
+                    )}
+                    {liveParkingTotal > 0 && (
+                      <div>
+                        الباركينج: <strong>{formatPriceEgp(liveParkingTotal)}</strong>
+                      </div>
+                    )}
+                    {liveComputedTotal !== null && (
+                      <div className="font-black text-[#2B2B2B]">
+                        الإجمالي النهائي: {formatPriceEgp(liveComputedTotal)}
+                      </div>
+                    )}
+                    {liveMaintenanceAmount !== null && (
+                      <div className="text-[#8A6346]">
+                        وديعة الصيانة: <strong>{formatPriceEgp(liveMaintenanceAmount)}</strong>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">

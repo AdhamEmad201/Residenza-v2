@@ -73,6 +73,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/properties/{slug}', [PublicPropertyController::class, 'show']);
         Route::get('/companies', [CompanyController::class, 'index']);
         Route::get('/companies/{slug}', [CompanyController::class, 'show']);
+        Route::get('/projects/{slug}', [CompanyController::class, 'showProject']);
         Route::get('/site-config', [PublicEngagementController::class, 'siteConfig']);
         Route::get('/monetization-settings', [AdminMonetizationController::class, 'publicSettings']);
         Route::post('/track/click', [PublicEngagementController::class, 'trackClick']);
@@ -90,6 +91,10 @@ Route::prefix('v1')->group(function () {
         Route::post('/my-company', [MyCompanyController::class, 'upsert'])
             ->middleware('throttle:20,1');
         Route::post('/my-company/projects', [MyCompanyController::class, 'storeProject'])
+            ->middleware('throttle:20,1');
+        Route::post('/my-company/projects/{id}', [MyCompanyController::class, 'updateProject'])
+            ->middleware('throttle:20,1');
+        Route::put('/my-company/projects/{id}', [MyCompanyController::class, 'updateProject'])
             ->middleware('throttle:20,1');
         Route::delete('/my-company/projects/{id}', [MyCompanyController::class, 'destroyProject']);
     });

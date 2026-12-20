@@ -368,3 +368,17 @@ export async function getPublicMonetizationSettings(): Promise<
     return null;
   }
 }
+
+export async function getPublicProjectBySlug(
+  slug: string
+): Promise<import('@/types/company').PublicProjectResponse | null> {
+  try {
+    const encodedSlug = encodeURIComponent(slug);
+    const res = await fetchPublicEndpoint<import('@/types/company').PublicProjectResponse>(
+      `/projects/${encodedSlug}`
+    );
+    return res.data ?? null;
+  } catch {
+    return null;
+  }
+}

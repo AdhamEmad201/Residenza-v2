@@ -247,6 +247,14 @@ export default function SohagLuxuryMapClient({
   const [loadingPins, setLoadingPins] = useState<boolean>(mode === 'showcase' && !initialPins);
   const [selectedAreaId, setSelectedAreaId] = useState<number | 'all'>('all');
   const [selectedProperty, setSelectedProperty] = useState<PropertyMapPin | null>(null);
+  const [selectedProjectGroup, setSelectedProjectGroup] = useState<{
+    id: number;
+    name: string;
+    slug: string;
+    latitude: number;
+    longitude: number;
+    units: PropertyMapPin[];
+  } | null>(null);
 
   useEffect(() => {
     if (mode !== 'showcase') return;
@@ -287,6 +295,46 @@ export default function SohagLuxuryMapClient({
     if (selectedAreaId === 'all') return pins;
     return pins.filter((pin) => pin.area?.id === selectedAreaId);
   }, [pins, selectedAreaId]);
+
+  const { projectGroups, standalonePins } = useMemo(() => {
+    const groupsMap = new globalThis.Map<
+      number,
+      {
+        id: number;
+        name: string;
+        slug: string;
+        latitude: number;
+        longitude: number;
+        units: PropertyMapPin[];
+      }
+    >();
+    const standalone: PropertyMapPin[] = [];
+
+    for (const pin of filteredPins) {
+      if (pin.project?.id) {
+        const existing = groupsMap.get(pin.project.id);
+        if (existing) {
+          existing.units.push(pin);
+        } else {
+          groupsMap.set(pin.project.id, {
+            id: pin.project.id,
+            name: pin.project.name,
+            slug: pin.project.slug,
+            latitude: pin.project.latitude ?? pin.latitude,
+            longitude: pin.project.longitude ?? pin.longitude,
+            units: [pin],
+          });
+        }
+      } else {
+        standalone.push(pin);
+      }
+    }
+
+    return {
+      projectGroups: Array.from(groupsMap.values()),
+      standalonePins: standalone,
+    };
+  }, [filteredPins]);
 
   const pickerPosition: [number, number] | null =
     latitude !== null &&
@@ -687,9 +735,54 @@ export default function SohagLuxuryMapClient({
             </Marker>
           )}
 
-          {/* Showcase Mode 2-Part Architectural Price Pins */}
+          {/* Showcase Mode: Grouped Project Pins */}
           {mode === 'showcase' &&
-            filteredPins.map((pin) => {
+            projectGroups.map((group) => {
+              const isSelected = selectedProjectGroup?.id === group.id;
+              return (
+                <Marker
+                  key={`project-${group.id}`}
+                  latitude={group.latitude}
+                  longitude={group.longitude}
+                  anchor="bottom"
+                  style={{ zIndex: isSelected ? 60 : 25 }}
+                  onClick={(e) => {
+                    e.originalEvent.stopPropagation();
+                    setSelectedProperty(null);
+                    setSelectedProjectGroup(group);
+                    flyToLocation(group.latitude, group.longitude, 14);
+                  }}
+                >
+                  <div
+                    className={`flex cursor-pointer flex-col items-center transition-transform duration-200 ${
+                      isSelected ? 'z-60 scale-110' : 'hover:z-50 hover:scale-105'
+                    }`}
+                  >
+                    <div
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-extrabold leading-tight shadow-lg transition-colors duration-200 tabular-nums-west ${
+                        isSelected
+                          ? 'border border-white bg-[#2B2B2B] text-[#FAF7F2]'
+                          : 'border border-[#FAF7F2]/80 bg-[#9F7753] text-white hover:bg-[#8A6346]'
+                      }`}
+                    >
+                      <span className="max-w-[140px] truncate">{group.name}</span>
+                      <span className="opacity-70">•</span>
+                      <span>{group.units.length} وحدة</span>
+                    </div>
+                    <div
+                      className={`h-0 w-0 border-x-[5px] border-t-[6px] border-x-transparent ${
+                        isSelected ? 'border-t-[#2B2B2B]' : 'border-t-[#9F7753]'
+                      }`}
+                    />
+                    <span className="mt-0.5 h-2.5 w-2.5 rounded-full bg-[#2B2B2B] ring-2 ring-[#CEB38F]" />
+                  </div>
+                </Marker>
+              );
+            })}
+
+          {/* Showcase Mode 2-Part Architectural Price Pins (Standalone Units) */}
+          {mode === 'showcase' &&
+            standalonePins.map((pin) => {
               const isSelected = selectedProperty?.id === pin.id;
               const priceLabel = formatCompactPinPrice(pin.price_egp, pin.transaction_type);
 
@@ -702,6 +795,7 @@ export default function SohagLuxuryMapClient({
                   style={{ zIndex: isSelected ? 50 : 10 }}
                   onClick={(e) => {
                     e.originalEvent.stopPropagation();
+                    setSelectedProjectGroup(null);
                     setSelectedProperty(pin);
                     flyToLocation(pin.latitude, pin.longitude, 13.5);
                   }}
@@ -770,6 +864,65 @@ export default function SohagLuxuryMapClient({
             );
           })}
         </div>
+
+        {/* Bottom-Docked Project Units Drawer (Grouped Pin Click) */}
+        {mode === 'showcase' && selectedProjectGroup && (
+          <div className="motion-sheet-up absolute inset-x-3 bottom-3 z-30 mx-auto max-w-lg rounded-2xl border border-[#CEB38F]/70 bg-white/98 p-4 shadow-2xl backdrop-blur-md">
+            <div className="flex items-start justify-between gap-3 border-b border-[#EFE7DA] pb-3">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-full bg-[#9F7753] px-2.5 py-0.5 text-[10px] font-extrabold text-white tabular-nums-west">
+                    {selectedProjectGroup.units.length} وحدة متاحة
+                  </span>
+                  <Link
+                    href={`/projects/${selectedProjectGroup.slug}`}
+                    className="text-[11px] font-bold text-[#9F7753] hover:underline"
+                  >
+                    صفحة المشروع ←
+                  </Link>
+                </div>
+                <h4 className="mt-1 truncate text-sm font-black text-[#2B2B2B]">
+                  {selectedProjectGroup.name}
+                </h4>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setSelectedProjectGroup(null)}
+                aria-label="إغلاق قائمة وحدات المشروع"
+                className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#FAF7F2] text-xs font-bold text-[#403E3D] hover:bg-[#EFE7DA]"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="mt-3 max-h-52 space-y-2 overflow-y-auto pe-1">
+              {selectedProjectGroup.units.map((unit) => (
+                <Link
+                  key={unit.id}
+                  href={`/properties/${unit.slug}`}
+                  className="flex items-center justify-between gap-3 rounded-xl border border-[#EFE7DA] bg-[#FAF7F2]/80 px-3.5 py-2.5 transition hover:border-[#B08D57] hover:bg-white"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-extrabold text-[#2B2B2B]">
+                      {unit.title_ar}
+                    </p>
+                    <p className="mt-0.5 text-[11px] font-semibold text-[#5C5855] tabular-nums-west">
+                      {unit.area_sqm ? `${unit.area_sqm} م²` : ''}
+                      {unit.price_per_sqm
+                        ? `${unit.area_sqm ? ' • ' : ''}${formatPriceEgp(unit.price_per_sqm)} / م²`
+                        : ''}
+                    </p>
+                  </div>
+
+                  <span className="shrink-0 text-xs font-black text-[#9F7753] tabular-nums-west">
+                    {unit.price_egp !== null ? formatPriceEgp(unit.price_egp) : 'تواصل'}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Sleek Floating Horizontal Preview Card */}
         {mode === 'showcase' && selectedProperty && (

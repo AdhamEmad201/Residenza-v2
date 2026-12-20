@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Company\Models;
 
 use App\Modules\Property\Models\Property;
+use App\Modules\Taxonomy\Models\Location;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -19,10 +20,39 @@ class Project extends Model
         'company_id',
         'name',
         'slug',
+        'type',
         'location',
+        'area_id',
+        'latitude',
+        'longitude',
         'description',
         'cover_path',
+        'logo_path',
+        'masterplan_path',
+        'base_price_per_sqm',
+        'premium_rules',
+        'garden_price_mode',
+        'garden_price_value',
+        'roof_price_mode',
+        'roof_price_value',
+        'default_parking_price',
+        'default_maintenance_rate_percent',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'area_id' => 'integer',
+            'latitude' => 'float',
+            'longitude' => 'float',
+            'base_price_per_sqm' => 'decimal:2',
+            'premium_rules' => 'array',
+            'garden_price_value' => 'decimal:2',
+            'roof_price_value' => 'decimal:2',
+            'default_parking_price' => 'decimal:2',
+            'default_maintenance_rate_percent' => 'decimal:2',
+        ];
+    }
 
     protected static function booted(): void
     {
@@ -38,7 +68,6 @@ class Project extends Model
 
                 while (
                     self::query()
-                        ->where('company_id', $project->company_id)
                         ->where('slug', $candidate)
                         ->when($project->id !== null, fn ($q) => $q->where('id', '!=', $project->id))
                         ->exists()
@@ -55,6 +84,11 @@ class Project extends Model
     public function company(): BelongsTo
     {
         return $this->belongsTo(Company::class, 'company_id');
+    }
+
+    public function area(): BelongsTo
+    {
+        return $this->belongsTo(Location::class, 'area_id');
     }
 
     public function properties(): HasMany

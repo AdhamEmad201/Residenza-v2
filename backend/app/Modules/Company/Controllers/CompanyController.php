@@ -8,7 +8,9 @@ use App\Enums\TransactionType;
 use App\Enums\UserStatus;
 use App\Http\Controllers\Controller;
 use App\Modules\Company\Models\Company;
+use App\Modules\Company\Models\Project;
 use App\Modules\Company\Resources\CompanyResource;
+use App\Modules\Company\Resources\ProjectResource;
 use App\Modules\Property\Models\Property;
 use App\Modules\Property\Resources\PublicPropertyResource;
 use App\Support\ApiResponse;
@@ -124,5 +126,36 @@ class CompanyController extends Controller
                 'total' => $paginator->total(),
             ],
         ], 'تم جلب واجهة الشركة العقارية بنجاح');
+    }
+
+    public function showProject(Request $request, string $slug): JsonResponse
+    {
+        $project = Project::query()
+            ->where('slug', $slug)
+            ->with(['company'])
+            ->whereHas('company.user', fn (Builder $u) => $u->where('status', UserStatus::Active->value))
+            ->firstOrFail();
+
+        $properties = Property::query()
+            ->publicMarketplace()
+            ->where('project_id', $project->id)
+            ->with([
+                'category',
+                'location',
+                'images',
+                'user',
+                'company:id,name,slug,logo_path,is_verified,accent_color',
+                'project:id,name,slug,type,latitude,longitude',
+            ])
+            ->orderByDesc('is_featured')
+            ->orderBy('price_egp', 'asc')
+            ->orderByDesc('id')
+            ->get();
+
+        return ApiResponse::success([
+            'project' => new ProjectResource($project),
+            'company' => $project->company ? new CompanyResource($project->company) : null,
+            'properties' => PublicPropertyResource::collection($properties),
+        ], 'تم جلب تفاصيل المشروع ووحداته بنجاح');
     }
 }

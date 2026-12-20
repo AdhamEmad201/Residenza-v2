@@ -43,6 +43,13 @@ class StorePropertyRequest extends FormRequest
             $updates['installment_price_egp'] = $this->input('price_egp');
         }
 
+        if (is_string($this->input('applied_premium_rules'))) {
+            $decoded = json_decode($this->input('applied_premium_rules'), true);
+            if (is_array($decoded)) {
+                $updates['applied_premium_rules'] = $decoded;
+            }
+        }
+
         if ($updates !== []) {
             $this->merge($updates);
         }
@@ -66,7 +73,19 @@ class StorePropertyRequest extends FormRequest
             'rental_period' => ['nullable', 'string', Rule::enum(RentalPeriod::class)],
             'title_ar' => ['required', 'string', 'min:5', 'max:200'],
             'description_ar' => ['required', 'string', 'min:10', 'max:10000'],
-            'price_egp' => ['required', 'numeric', 'gt:0', 'max:999999999999.99'],
+            'price_egp' => ['required_unless:pricing_mode,per_sqm', 'nullable', 'numeric', 'gt:0', 'max:999999999999.99'],
+            'pricing_mode' => ['nullable', 'string', Rule::in(['total', 'per_sqm'])],
+            'base_price_per_sqm' => ['nullable', 'numeric', 'gt:0', 'max:99999999.99'],
+            'applied_premium_rules' => ['nullable', 'array', 'max:30'],
+            'applied_premium_rules.*.label' => ['required_with:applied_premium_rules', 'string', 'min:1', 'max:100'],
+            'applied_premium_rules.*.percent' => ['required_with:applied_premium_rules', 'numeric', 'min:-50', 'max:200'],
+            'garden_area_sqm' => ['nullable', 'numeric', 'min:0', 'max:999999.99'],
+            'garden_price_total' => ['nullable', 'numeric', 'min:0', 'max:999999999999.99'],
+            'roof_area_sqm' => ['nullable', 'numeric', 'min:0', 'max:999999.99'],
+            'roof_price_total' => ['nullable', 'numeric', 'min:0', 'max:999999999999.99'],
+            'has_parking' => ['sometimes', 'boolean'],
+            'parking_price' => ['nullable', 'numeric', 'min:0', 'max:99999999.99'],
+            'maintenance_deposit_percent' => ['nullable', 'numeric', 'min:0', 'max:50'],
             'installment_price_egp' => ['nullable', 'numeric', 'gt:0', 'max:999999999999.99'],
             'down_payment_egp' => ['nullable', 'numeric', 'min:0', 'max:999999999999.99'],
             'installment_period_months' => ['nullable', 'integer', 'min:1', 'max:360'],

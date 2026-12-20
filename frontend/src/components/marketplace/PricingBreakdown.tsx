@@ -1,4 +1,5 @@
 import React from 'react';
+import Link from 'next/link';
 import type { PublicProperty } from '@/types/api';
 import { formatPriceEgp } from '@/lib/utils/format';
 import {
@@ -163,6 +164,99 @@ export function PricingBreakdown({ property }: PricingBreakdownProps) {
           <p className="mt-2 text-3xl font-extrabold text-[#131E26] tabular-nums-west">
             {formatPriceEgp(property.price_egp)}
           </p>
+        </div>
+      )}
+
+      {/* Project Pricing, Premiums, Garden/Roof/Parking & Maintenance Breakdown (Conditional — zero empty rows) */}
+      {(property.project ||
+        (property.price_per_sqm && property.price_per_sqm > 0) ||
+        (property.applied_premium_rules && property.applied_premium_rules.length > 0) ||
+        (property.garden_price_total && property.garden_price_total > 0) ||
+        (property.roof_price_total && property.roof_price_total > 0) ||
+        (property.has_parking && property.parking_price && property.parking_price > 0) ||
+        (property.maintenance_deposit_amount && property.maintenance_deposit_amount > 0)) && (
+        <div className="mt-5 space-y-4 rounded-2xl border border-[#EFE7DA] bg-[#FAF7F2]/80 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-sm font-extrabold text-[#2B2B2B]">
+              تفاصيل التسعير والملحقات
+            </h3>
+            {property.project && (
+              <Link
+                href={`/projects/${property.project.slug}`}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#2B2B2B] px-3.5 py-1 text-[11px] font-bold text-white transition hover:bg-[#B08D57]"
+              >
+                <span>المشروع: {property.project.name}</span>
+                <span aria-hidden="true">←</span>
+              </Link>
+            )}
+          </div>
+
+          {property.applied_premium_rules && property.applied_premium_rules.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-[11px] font-bold text-[#7D7772]">بنود التميز المطبقة:</span>
+              {property.applied_premium_rules.map((rule, idx) => (
+                <span
+                  key={`${rule.label}-${idx}`}
+                  className="rounded-full bg-[#EFE7DA] px-2.5 py-0.5 text-[11px] font-bold text-[#2B2B2B] tabular-nums-west"
+                >
+                  {rule.label} (+{rule.percent}%)
+                </span>
+              ))}
+            </div>
+          )}
+
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 tabular-nums-west">
+            {property.price_per_sqm && property.price_per_sqm > 0 && (
+              <div className="rounded-xl bg-white p-3.5 shadow-2xs">
+                <span className="block text-[11px] font-bold text-[#7D7772]">سعر المتر النهائي</span>
+                <span className="mt-1 block text-sm font-extrabold text-[#2B2B2B]">
+                  {formatPriceEgp(property.price_per_sqm)} / م²
+                </span>
+              </div>
+            )}
+
+            {property.garden_price_total && property.garden_price_total > 0 && (
+              <div className="rounded-xl bg-white p-3.5 shadow-2xs">
+                <span className="block text-[11px] font-bold text-[#7D7772]">
+                  الحديقة{property.garden_area_sqm ? ` (${property.garden_area_sqm} م²)` : ''}
+                </span>
+                <span className="mt-1 block text-sm font-extrabold text-[#2B2B2B]">
+                  {formatPriceEgp(property.garden_price_total)}
+                </span>
+              </div>
+            )}
+
+            {property.roof_price_total && property.roof_price_total > 0 && (
+              <div className="rounded-xl bg-white p-3.5 shadow-2xs">
+                <span className="block text-[11px] font-bold text-[#7D7772]">
+                  الرووف{property.roof_area_sqm ? ` (${property.roof_area_sqm} م²)` : ''}
+                </span>
+                <span className="mt-1 block text-sm font-extrabold text-[#2B2B2B]">
+                  {formatPriceEgp(property.roof_price_total)}
+                </span>
+              </div>
+            )}
+
+            {property.has_parking && property.parking_price && property.parking_price > 0 && (
+              <div className="rounded-xl bg-white p-3.5 shadow-2xs">
+                <span className="block text-[11px] font-bold text-[#7D7772]">الباركينج / الجراج</span>
+                <span className="mt-1 block text-sm font-extrabold text-[#2B2B2B]">
+                  {formatPriceEgp(property.parking_price)}
+                </span>
+              </div>
+            )}
+
+            {property.maintenance_deposit_amount && property.maintenance_deposit_amount > 0 && (
+              <div className="rounded-xl border border-[#B08D57]/30 bg-[#EFE7DA]/50 p-3.5">
+                <span className="block text-[11px] font-bold text-[#8A6346]">
+                  وديعة الصيانة{property.maintenance_deposit_percent ? ` (${property.maintenance_deposit_percent}%)` : ''}
+                </span>
+                <span className="mt-1 block text-sm font-extrabold text-[#2B2B2B]">
+                  {formatPriceEgp(property.maintenance_deposit_amount)}
+                </span>
+              </div>
+            )}
+          </div>
         </div>
       )}
 

@@ -21,6 +21,7 @@ use App\Modules\Media\Models\PropertyDocument;
 use App\Modules\Media\Models\PropertyImage;
 use App\Modules\Moderation\Models\ModerationLog;
 use App\Modules\Property\Policies\PropertyPolicy;
+use App\Modules\Property\Services\PropertyPricingCalculator;
 use App\Modules\Property\Services\ReferenceCodeGenerator;
 use App\Modules\Taxonomy\Models\Category;
 use App\Modules\Taxonomy\Models\Location;
@@ -60,6 +61,11 @@ class Property extends Model
         'payment_option',
         'rental_period',
         'price_egp',
+        'pricing_mode',
+        'base_price_per_sqm',
+        'applied_premium_rules',
+        'premium_percent_total',
+        'price_per_sqm',
         'installment_price_egp',
         'down_payment_egp',
         'installment_period_months',
@@ -69,6 +75,14 @@ class Property extends Model
         'title_ar',
         'description_ar',
         'area_sqm',
+        'garden_area_sqm',
+        'garden_price_total',
+        'roof_area_sqm',
+        'roof_price_total',
+        'has_parking',
+        'parking_price',
+        'maintenance_deposit_percent',
+        'maintenance_deposit_amount',
         'bedrooms',
         'bathrooms',
         'floor_level',
@@ -101,6 +115,11 @@ class Property extends Model
         'payment_option',
         'rental_period',
         'price_egp',
+        'pricing_mode',
+        'base_price_per_sqm',
+        'applied_premium_rules',
+        'premium_percent_total',
+        'price_per_sqm',
         'installment_price_egp',
         'down_payment_egp',
         'installment_period_months',
@@ -110,6 +129,14 @@ class Property extends Model
         'title_ar',
         'description_ar',
         'area_sqm',
+        'garden_area_sqm',
+        'garden_price_total',
+        'roof_area_sqm',
+        'roof_price_total',
+        'has_parking',
+        'parking_price',
+        'maintenance_deposit_percent',
+        'maintenance_deposit_amount',
         'bedrooms',
         'bathrooms',
         'floor_level',
@@ -149,10 +176,22 @@ class Property extends Model
             'availability_status' => AvailabilityStatus::class,
             'finishing_type' => FinishingType::class,
             'price_egp' => 'decimal:2',
+            'base_price_per_sqm' => 'decimal:2',
+            'applied_premium_rules' => 'array',
+            'premium_percent_total' => 'decimal:2',
+            'price_per_sqm' => 'decimal:2',
             'installment_price_egp' => 'decimal:2',
             'down_payment_egp' => 'decimal:2',
             'insurance_deposit_egp' => 'decimal:2',
             'area_sqm' => 'decimal:2',
+            'garden_area_sqm' => 'decimal:2',
+            'garden_price_total' => 'decimal:2',
+            'roof_area_sqm' => 'decimal:2',
+            'roof_price_total' => 'decimal:2',
+            'has_parking' => 'boolean',
+            'parking_price' => 'decimal:2',
+            'maintenance_deposit_percent' => 'decimal:2',
+            'maintenance_deposit_amount' => 'decimal:2',
             'street_width_meters' => 'decimal:2',
             'latitude' => 'float',
             'longitude' => 'float',
@@ -186,6 +225,9 @@ class Property extends Model
             if ($property->exists && $property->isDirty('reference_code')) {
                 throw new LogicException('Property reference_code is immutable once assigned.');
             }
+
+            // Auto-calculate per_sqm pricing, premiums, garden, roof, parking & maintenance
+            PropertyPricingCalculator::apply($property);
 
             // Price and area validations
             if ($property->price_egp === null || (float) $property->price_egp <= 0) {

@@ -27,13 +27,19 @@ class PublicPropertyController extends Controller
         $pins = Cache::remember(Property::MAP_PINS_CACHE_KEY, 60, function (): array {
             $properties = Property::query()
                 ->publicMarketplace()
-                ->whereNotNull('latitude')
-                ->whereNotNull('longitude')
+                ->where(function (Builder $q) {
+                    $q->where(function (Builder $selfCoords) {
+                        $selfCoords->whereNotNull('latitude')->whereNotNull('longitude');
+                    })->orWhereHas('project', function (Builder $projCoords) {
+                        $projCoords->whereNotNull('latitude')->whereNotNull('longitude');
+                    });
+                })
                 ->with([
                     'user:id,name,role',
                     'location:id,name_ar',
                     'category:id,name_ar',
                     'company:id,name,is_verified',
+                    'project:id,name,slug,type,latitude,longitude',
                     'images',
                 ])
                 ->orderByDesc('is_featured')
@@ -45,6 +51,8 @@ class PublicPropertyController extends Controller
                 $primaryImage = $property->images->firstWhere('is_primary', true)
                     ?? $property->images->first();
                 $isPlatformManaged = PlatformPublisherConfig::isPlatformManaged($property);
+                $lat = $property->project?->latitude ?? $property->latitude;
+                $lng = $property->project?->longitude ?? $property->longitude;
 
                 return [
                     'id' => $property->id,
@@ -56,6 +64,8 @@ class PublicPropertyController extends Controller
                         ? PlatformPublisherConfig::name()
                         : ($property->company?->name ?? $property->user?->name),
                     'price_egp' => $property->price_egp !== null ? (float) $property->price_egp : null,
+                    'price_per_sqm' => $property->price_per_sqm !== null ? (float) $property->price_per_sqm : null,
+                    'area_sqm' => $property->area_sqm !== null ? (float) $property->area_sqm : null,
                     'transaction_type' => $property->transaction_type?->value ?? $property->transaction_type,
                     'payment_option' => $property->payment_option ?? match ($property->payment_method?->value ?? $property->payment_method) {
                         'installment' => 'installments',
@@ -65,8 +75,17 @@ class PublicPropertyController extends Controller
                     'down_payment_egp' => $property->down_payment_egp !== null ? (float) $property->down_payment_egp : null,
                     'installment_years' => $property->installment_years,
                     'installment_frequency' => $property->installment_frequency,
-                    'latitude' => (float) $property->latitude,
-                    'longitude' => (float) $property->longitude,
+                    'latitude' => (float) $lat,
+                    'longitude' => (float) $lng,
+                    'project_id' => $property->project_id,
+                    'project' => $property->project ? [
+                        'id' => $property->project->id,
+                        'name' => $property->project->name,
+                        'slug' => $property->project->slug,
+                        'type' => $property->project->type ?: 'compound',
+                        'latitude' => $property->project->latitude !== null ? (float) $property->project->latitude : null,
+                        'longitude' => $property->project->longitude !== null ? (float) $property->project->longitude : null,
+                    ] : null,
                     'area' => $property->location ? [
                         'id' => $property->location->id,
                         'name_ar' => $property->location->name_ar,

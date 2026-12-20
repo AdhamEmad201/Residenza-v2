@@ -15,7 +15,8 @@ import {
   getPublicMonetizationSettings,
   getPublicSiteConfig,
 } from '@/lib/api/public';
-import { createPortalProperty, PortalPropertyPayload } from '@/lib/api/portal';
+import { createPortalProperty, getMyCompany, PortalPropertyPayload } from '@/lib/api/portal';
+import type { CompanyProject } from '@/types/company';
 import { PropertyForm } from '@/components/dashboard/PropertyForm';
 import { useAuth } from '@/lib/auth/AuthContext';
 
@@ -24,6 +25,7 @@ export default function NewPortalPropertyPage() {
   const { user } = useAuth();
   const [categories, setCategories] = useState<Category[]>([]);
   const [locations, setLocations] = useState<Location[]>([]);
+  const [companyProjects, setCompanyProjects] = useState<CompanyProject[]>([]);
   const [monetizationSettings, setMonetizationSettings] =
     useState<MonetizationSettingsData | null>(null);
   const [platformPublisher, setPlatformPublisher] = useState<{
@@ -39,16 +41,20 @@ export default function NewPortalPropertyPage() {
     let active = true;
     async function loadTaxonomy() {
       setIsLoadingTaxonomy(true);
-      const [cats, locs, siteCfg, monetizationCfg] = await Promise.all([
+      const [cats, locs, siteCfg, monetizationCfg, myCompanyRes] = await Promise.all([
         getPublicCategories(),
         getPublicLocations(),
         getPublicSiteConfig(),
         getPublicMonetizationSettings(),
+        getMyCompany().catch(() => null),
       ]);
       if (active) {
         setCategories(cats);
         setLocations(locs);
         setMonetizationSettings(monetizationCfg);
+        if (myCompanyRes?.data?.projects) {
+          setCompanyProjects(myCompanyRes.data.projects);
+        }
         if (siteCfg?.platform_publisher) {
           setPlatformPublisher(siteCfg.platform_publisher);
         }
@@ -176,6 +182,7 @@ export default function NewPortalPropertyPage() {
           mode="portal-create"
           categories={categories}
           locations={locations}
+          projects={companyProjects}
           isIndividualOwner={isIndividualOwner}
           monetizationSettings={monetizationSettings}
           defaultPhone={

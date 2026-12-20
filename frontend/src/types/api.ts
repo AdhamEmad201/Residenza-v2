@@ -198,6 +198,7 @@ export interface PropertyMapPin {
   is_platform_managed?: boolean;
   publisher_name?: string | null;
   price_egp: number | null;
+  price_per_sqm?: number | null;
   area_sqm?: number | string | null;
   transaction_type: TransactionType;
   payment_option?: PaymentOption | null;
@@ -206,6 +207,15 @@ export interface PropertyMapPin {
   installment_frequency?: InstallmentFrequency | null;
   latitude: number;
   longitude: number;
+  project_id?: number | null;
+  project?: {
+    id: number;
+    name: string;
+    slug: string;
+    type?: string;
+    latitude?: number | null;
+    longitude?: number | null;
+  } | null;
   area: {
     id: number;
     name_ar: string;
@@ -233,6 +243,11 @@ export interface PublicProperty {
   title_ar: string;
   description_ar: string;
   price_egp: string;
+  pricing_mode?: 'total' | 'per_sqm';
+  base_price_per_sqm?: number | null;
+  applied_premium_rules?: Array<{ label: string; percent: number }>;
+  premium_percent_total?: number | null;
+  price_per_sqm?: number | null;
   installment_price_egp: string | null;
   down_payment_egp: string | null;
   installment_period_months: number | null;
@@ -240,6 +255,14 @@ export interface PublicProperty {
   installment_frequency?: InstallmentFrequency | null;
   insurance_deposit_egp: string | null;
   area_sqm: string;
+  garden_area_sqm?: number | null;
+  garden_price_total?: number | null;
+  roof_area_sqm?: number | null;
+  roof_price_total?: number | null;
+  has_parking?: boolean;
+  parking_price?: number | null;
+  maintenance_deposit_percent?: number | null;
+  maintenance_deposit_amount?: number | null;
   bedrooms: number | null;
   bathrooms: number | null;
   floor_level: number | null;
@@ -291,6 +314,11 @@ export interface PortalProperty {
   title_ar: string;
   description_ar: string;
   price_egp: string;
+  pricing_mode?: 'total' | 'per_sqm';
+  base_price_per_sqm?: number | null;
+  applied_premium_rules?: Array<{ label: string; percent: number }>;
+  premium_percent_total?: number | null;
+  price_per_sqm?: number | null;
   installment_price_egp: string | null;
   down_payment_egp: string | null;
   installment_period_months: number | null;
@@ -298,6 +326,14 @@ export interface PortalProperty {
   installment_frequency?: InstallmentFrequency | null;
   insurance_deposit_egp: string | null;
   area_sqm: string;
+  garden_area_sqm?: number | null;
+  garden_price_total?: number | null;
+  roof_area_sqm?: number | null;
+  roof_price_total?: number | null;
+  has_parking?: boolean;
+  parking_price?: number | null;
+  maintenance_deposit_percent?: number | null;
+  maintenance_deposit_amount?: number | null;
   bedrooms: number | null;
   bathrooms: number | null;
   floor_level: number | null;

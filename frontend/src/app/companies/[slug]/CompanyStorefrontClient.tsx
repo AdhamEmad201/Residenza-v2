@@ -571,7 +571,18 @@ export default function CompanyStorefrontPage() {
             ) : (
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {filteredProperties.map((property) => (
-                  <PropertyCard key={property.id} property={property} />
+                  <div key={property.id} className="flex flex-col gap-2">
+                    {property.project && (
+                      <Link
+                        href={`/projects/${property.project.slug}`}
+                        className="inline-flex w-fit items-center gap-1.5 rounded-full border border-[#B08D57]/35 bg-[#EFE7DA]/70 px-3.5 py-1 text-[11px] font-extrabold text-[#2B2B2B] transition hover:bg-[#B08D57] hover:text-white"
+                      >
+                        <span>المشروع: {property.project.name}</span>
+                        <span aria-hidden="true">←</span>
+                      </Link>
+                    )}
+                    <PropertyCard property={property} />
+                  </div>
                 ))}
               </div>
             )}
@@ -625,7 +636,12 @@ export default function CompanyStorefrontPage() {
                         </div>
 
                         <h3 className="mt-4 text-lg font-extrabold text-[#403E3D]">
-                          {project.name}
+                          <Link
+                            href={`/projects/${project.slug}`}
+                            className="transition hover:text-[#B08D57]"
+                          >
+                            {project.name}
+                          </Link>
                         </h3>
                         {project.description && (
                           <p className="mt-1.5 line-clamp-3 text-xs leading-relaxed text-[#5C5855]">
@@ -634,20 +650,18 @@ export default function CompanyStorefrontPage() {
                         )}
                       </div>
 
-                      <div className="mt-5 flex items-center justify-between border-t border-[#403E3D]/10 pt-3.5">
+                      <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#403E3D]/10 pt-3.5">
                         <span className="text-xs font-bold text-[#8A6346] tabular-nums-west">
-                          {projectPropertiesCount} وحدة متاحة
+                          {project.units_count ?? projectPropertiesCount} وحدة متاحة
                         </span>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSelectedProjectId(project.id);
-                            setActiveTab('properties');
-                          }}
-                          className="cursor-pointer rounded-full bg-[#F3EAD8] px-4 py-2 text-xs font-bold text-[#403E3D] transition hover:bg-[#9F7753] hover:text-white"
-                        >
-                          استعراض وحدات المشروع &#8592;
-                        </button>
+                        <div className="flex items-center gap-2">
+                          <Link
+                            href={`/projects/${project.slug}`}
+                            className="rounded-full bg-[#2B2B2B] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#B08D57]"
+                          >
+                            صفحة المشروع ←
+                          </Link>
+                        </div>
                       </div>
                     </div>
                   );
