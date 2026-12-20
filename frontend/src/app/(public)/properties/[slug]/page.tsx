@@ -144,31 +144,57 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
               </Link>
             </>
           )}
-          <span>/</span>
-          <span className="font-mono font-bold text-[#9F7753] tabular-nums-west">
-            {property.reference_code}
-          </span>
         </nav>
 
-        {/* Warm Luxury Title Header */}
-        <header className="mb-8 rounded-3xl bg-white p-7 shadow-ambient sm:p-9">
-          <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E8F6EF] px-4 py-1.5 font-bold text-[#136F48]">
-                <span className="h-2 w-2 rounded-full bg-[#16A34A]" aria-hidden="true" />
-                معتمد للنشر، تمت مراجعة البيانات
-              </span>
-              <span className="rounded-full bg-[#403E3D] px-4 py-1.5 font-bold text-[#FAF7F2]">
-                {TRANSACTION_LABELS[property.transaction_type]}
-              </span>
-              {property.is_featured && (
-                <span className="rounded-full bg-[#F7EFE0] px-4 py-1.5 font-bold text-[#8E6722]">
-                  وحدة مميزة
+        {/* Balanced Two-Column RTL Title Header */}
+        <header className="mb-8 rounded-3xl bg-white p-6 shadow-ambient sm:p-8 lg:p-9">
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+            {/* Right Side: Info Stack */}
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <span className="rounded-full bg-[#403E3D] px-3 py-1 font-bold text-[#FAF7F2]">
+                  {TRANSACTION_LABELS[property.transaction_type]}
                 </span>
-              )}
+                {property.is_featured && (
+                  <span className="rounded-full bg-[#F3EAD8] px-3 py-1 font-bold text-[#8A6346]">
+                    وحدة مميزة
+                  </span>
+                )}
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E8F6EF] px-3 py-1 font-bold text-[#136F48]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#16A34A]" aria-hidden="true" />
+                  موثقة
+                </span>
+              </div>
+
+              <h1 className="mt-3.5 text-2xl font-extrabold leading-snug tracking-tight text-[#2B2B2B] sm:text-3xl lg:text-4xl">
+                {property.title_ar}
+              </h1>
+
+              <p className="mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-[#5C5855] sm:text-sm tabular-nums-west">
+                <span>
+                  <strong className="font-bold text-[#9F7753]">
+                    {property.location?.name_ar || 'محافظة سوهاج'}
+                  </strong>
+                  {property.address_details_ar ? `، ${property.address_details_ar}` : ''}
+                </span>
+                <span className="text-[#CEB38F]" aria-hidden="true">•</span>
+                <span>
+                  كود المرجع:{' '}
+                  <strong className="font-mono font-bold text-[#403E3D]">
+                    {property.reference_code}
+                  </strong>
+                </span>
+                {property.published_at && (
+                  <>
+                    <span className="text-[#CEB38F]" aria-hidden="true">•</span>
+                    <span>تاريخ الاعتماد: {formatDateAr(property.published_at)}</span>
+                  </>
+                )}
+              </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 text-[#78828A] tabular-nums-west">
+            {/* Left Side: Grouped Action Buttons */}
+            <div className="flex shrink-0 flex-wrap items-center gap-2 lg:justify-end">
               <FavoriteToggleButton
                 variant="detail"
                 item={{
@@ -187,10 +213,6 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
                   category_name: property.category?.name_ar || null,
                 }}
               />
-              <PropertyPosterTriggerButton
-                property={property}
-                restrictToPrivileged
-              />
               <CompareToggleButton
                 variant="detail"
                 item={{
@@ -206,30 +228,12 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
                   transaction_type: property.transaction_type,
                 }}
               />
-              <span className="rounded-full bg-[#FAF7F2] px-3.5 py-1.5">
-                الكود المرجعي:{' '}
-                <strong className="font-mono text-[#131E26]">
-                  {property.reference_code}
-                </strong>
-              </span>
-              {property.published_at && (
-                <span className="hidden sm:inline">
-                  تاريخ الاعتماد: {formatDateAr(property.published_at)}
-                </span>
-              )}
+              <PropertyPosterTriggerButton
+                property={property}
+                restrictToPrivileged
+              />
             </div>
           </div>
-
-          <h1 className="mt-5 text-2xl font-extrabold leading-snug tracking-tight text-[#131E26] sm:text-4xl">
-            {property.title_ar}
-          </h1>
-
-          <p className="mt-3 text-sm font-medium text-[#4A555E]">
-            <strong className="text-[#A67C33]">
-              {property.location?.name_ar || 'محافظة سوهاج'}
-            </strong>{' '}
-            — {property.address_details_ar}
-          </p>
         </header>
 
         {/* Main Content Grid */}
