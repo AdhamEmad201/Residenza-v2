@@ -162,11 +162,19 @@ class PortalPropertyController extends Controller
             : $defaultWhatsapp;
         $data['slug'] = $this->generateUniqueSlug((string) $data['title_ar']);
 
-        $property = $isAdminPlatformListing && $shouldSubmit
-            ? app(ModerationService::class)->createDirectPublished($data, $user)
-            : ($shouldSubmit
-                ? Property::submitNew($data, $user)
-                : Property::createDraft($data, $user));
+        $shouldAutoPublish = $shouldSubmit
+            && ($user->isAdmin() || (bool) $user->can_auto_publish)
+            && (($data['payment_status'] ?? 'not_required') !== 'pending_payment');
+
+        if ($isAdminPlatformListing && $shouldSubmit) {
+            $property = app(ModerationService::class)->createDirectPublished($data, $user);
+        } elseif ($shouldAutoPublish) {
+            $property = Property::createAutoPublished($data, $user);
+        } elseif ($shouldSubmit) {
+            $property = Property::submitNew($data, $user);
+        } else {
+            $property = Property::createDraft($data, $user);
+        }
 
         if (is_array($uploadedImages) && count($uploadedImages) > 0) {
             $this->mediaService->uploadImages($property, $uploadedImages);
@@ -174,9 +182,13 @@ class PortalPropertyController extends Controller
 
         $property->load(['category', 'location', 'images', 'documents', 'moderationLogs']);
 
+        $responseMessage = $shouldAutoPublish
+            ? 'تم نشر العقار مباشرة بنجاح'
+            : ($shouldSubmit ? 'تم إرسال العقار للمراجعة بنجاح' : 'تم حفظ مسودة العقار بنجاح');
+
         return ApiResponse::success(
             new PortalPropertyResource($property),
-            $shouldSubmit ? 'تم إرسال العقار للمراجعة بنجاح' : 'تم حفظ مسودة العقار بنجاح',
+            $responseMessage,
             Response::HTTP_CREATED
         );
     }

@@ -6,6 +6,7 @@ import {
   getAdminExportCsvUrl,
   getAdminUsers,
   resetAdminUserPassword,
+  updateAdminUserAutoPublish,
   updateAdminUserRole,
   updateAdminUserStatus,
 } from '@/lib/api/admin';
@@ -59,6 +60,7 @@ export default function AdminUsersPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [errorText, setErrorText] = useState<string | null>(null);
+  const [togglingAutoPublishId, setTogglingAutoPublishId] = useState<number | null>(null);
 
   // Reset Password Modal state
   const [resetTarget, setResetTarget] = useState<User | null>(null);
@@ -145,6 +147,35 @@ export default function AdminUsersPage() {
       setErrorText(
         error instanceof ApiError ? error.message : 'تعذر تحديث صلاحية المستخدم.'
       );
+    }
+  };
+
+  const handleToggleAutoPublish = async (targetUser: User) => {
+    setFeedback(null);
+    setErrorText(null);
+    const nextValue = !Boolean(targetUser.can_auto_publish);
+    setTogglingAutoPublishId(targetUser.id);
+
+    try {
+      await updateAdminUserAutoPublish(targetUser.id, nextValue);
+      setUsers((prev) =>
+        prev.map((item) =>
+          item.id === targetUser.id ? { ...item, can_auto_publish: nextValue } : item
+        )
+      );
+      setFeedback(
+        nextValue
+          ? `تم تفعيل النشر المباشر لحساب (${targetUser.name}).`
+          : `تم إيقاف النشر المباشر لحساب (${targetUser.name}).`
+      );
+    } catch (error) {
+      setErrorText(
+        error instanceof ApiError
+          ? error.message
+          : 'تعذر تحديث صلاحية النشر المباشر.'
+      );
+    } finally {
+      setTogglingAutoPublishId(null);
     }
   };
 
@@ -272,6 +303,7 @@ export default function AdminUsersPage() {
                   <th className="px-5 py-3.5 text-start font-bold">البريد والهاتف</th>
                   <th className="px-5 py-3.5 text-start font-bold">النوع والدور</th>
                   <th className="px-5 py-3.5 text-start font-bold">الحالة</th>
+                  <th className="px-5 py-3.5 text-center font-bold">نشر مباشر</th>
                   <th className="px-5 py-3.5 text-end font-bold">إجراءات التحكم</th>
                 </tr>
               </thead>
@@ -330,6 +362,41 @@ export default function AdminUsersPage() {
 
                       <td className="px-5 py-4">
                         <UserStatusBadge status={u.status} />
+                      </td>
+
+                      <td className="px-5 py-4 text-center">
+                        {u.role === 'admin' ? (
+                          <span className="inline-flex items-center rounded-full bg-[#E8F6EF] px-2.5 py-0.5 text-[10px] font-bold text-[#136F48]">
+                            تلقائي (أدمن)
+                          </span>
+                        ) : (
+                          <div className="inline-flex items-center gap-2">
+                            <button
+                              type="button"
+                              role="switch"
+                              aria-checked={Boolean(u.can_auto_publish)}
+                              aria-label={`تفعيل النشر المباشر لحساب ${u.name}`}
+                              disabled={togglingAutoPublishId === u.id}
+                              onClick={() => void handleToggleAutoPublish(u)}
+                              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors duration-200 disabled:opacity-60 ${
+                                u.can_auto_publish ? 'bg-[#136F48]' : 'bg-[#D6CFC5]'
+                              }`}
+                            >
+                              <span
+                                className={`inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform duration-200 ${
+                                  u.can_auto_publish ? '-translate-x-6' : '-translate-x-1'
+                                }`}
+                              />
+                            </button>
+                            <span
+                              className={`text-[10px] font-bold ${
+                                u.can_auto_publish ? 'text-[#136F48]' : 'text-[#7D7772]'
+                              }`}
+                            >
+                              {u.can_auto_publish ? 'مفعّل' : 'مراجعة'}
+                            </span>
+                          </div>
+                        )}
                       </td>
 
                       <td className="px-5 py-4">

@@ -31,6 +31,7 @@ class User extends Authenticatable
         'company_name',
         'status',
         'is_active',
+        'can_auto_publish',
         'last_seen_at',
     ];
 
@@ -47,6 +48,7 @@ class User extends Authenticatable
             'account_type' => AccountType::class,
             'status' => UserStatus::class,
             'is_active' => 'boolean',
+            'can_auto_publish' => 'boolean',
             'last_seen_at' => 'datetime',
         ];
     }

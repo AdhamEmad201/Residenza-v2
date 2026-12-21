@@ -11,6 +11,7 @@ use App\Modules\Media\Models\PropertyDocument;
 use App\Modules\Media\Models\PropertyImage;
 use App\Modules\Media\Requests\UploadPropertyDocumentRequest;
 use App\Modules\Media\Requests\UploadPropertyImagesRequest;
+use App\Modules\Media\Requests\UploadPropertyVideoRequest;
 use App\Modules\Media\Resources\PropertyDocumentResource;
 use App\Modules\Media\Resources\PropertyImageResource;
 use App\Modules\Media\Services\PropertyMediaService;
@@ -114,5 +115,37 @@ class PropertyMediaController extends Controller
         $this->mediaService->deleteDocument($document);
 
         return ApiResponse::success(null, 'تم حذف المستند بنجاح');
+    }
+
+    public function uploadVideo(UploadPropertyVideoRequest $request, Property $property): JsonResponse
+    {
+        Gate::authorize('manageMedia', $property);
+
+        $video = $this->mediaService->uploadVideo($property, $request->file('video'));
+
+        if ($property->moderation_status === ModerationStatus::Approved) {
+            $property->resetModerationForMediaEdit(
+                $request->user(),
+                'إعادة للمراجعة تلقائياً بعد إضافة فيديو جديد للعقار'
+            );
+        }
+
+        return ApiResponse::success([
+            'video' => $video,
+            'videos' => $property->fresh()->formattedVideos(),
+            'moderation_status' => $property->moderation_status->value,
+        ], 'تم رفع فيديو العقار بنجاح', Response::HTTP_CREATED);
+    }
+
+    public function deleteVideo(Request $request, Property $property, string $videoId): JsonResponse
+    {
+        Gate::authorize('manageMedia', $property);
+
+        $videos = $this->mediaService->deleteVideo($property, $videoId);
+
+        return ApiResponse::success([
+            'videos' => $videos,
+            'moderation_status' => $property->moderation_status->value,
+        ], 'تم حذف الفيديو بنجاح');
     }
 }

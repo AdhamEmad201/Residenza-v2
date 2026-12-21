@@ -25,8 +25,15 @@ class PropertyMediaService
 
     public const MAX_IMAGES_PER_PROPERTY = 15;
     public const MAX_DOCUMENTS_PER_PROPERTY = 5;
+    public const MAX_VIDEOS_PER_PROPERTY = 2;
     public const MAX_IMAGE_SIZE_BYTES = 10485760; // 10 MB
     public const MAX_DOCUMENT_SIZE_BYTES = 10485760; // 10 MB
+    public const MAX_VIDEO_SIZE_BYTES = 20971520; // 20 MB
+
+    private const ALLOWED_VIDEO_MIMES = [
+        'video/mp4' => 'mp4',
+        'video/webm' => 'webm',
+    ];
 
     private const ALLOWED_IMAGE_MIMES = [
         'image/jpeg' => 'jpg',
@@ -226,6 +233,134 @@ class PropertyMediaService
 
         $document->delete();
         Storage::disk($disk)->delete($path);
+    }
+
+    /**
+     * Store a property video directly on the public disk (no FFmpeg required).
+     *
+     * @return array<string, mixed>
+     */
+    public function uploadVideo(Property $property, UploadedFile $file): array
+    {
+        $existing = is_array($property->videos) ? $property->videos : [];
+        if (count($existing) >= self::MAX_VIDEOS_PER_PROPERTY) {
+            throw ValidationException::withMessages([
+                'video' => ['الحد الأقصى للفيديوهات لكل عقار هو فيديوهين فقط.'],
+            ]);
+        }
+
+        $size = (int) $file->getSize();
+        if ($size <= 0 || $size > self::MAX_VIDEO_SIZE_BYTES) {
+            throw ValidationException::withMessages([
+                'video' => ['حجم الفيديو يجب ألا يتجاوز 20 ميجابايت.'],
+            ]);
+        }
+
+        $detectedMime = $this->detectValidatedVideoMime($file);
+        if ($detectedMime === null || ! isset(self::ALLOWED_VIDEO_MIMES[$detectedMime])) {
+            throw ValidationException::withMessages([
+                'video' => ['نوع ملف الفيديو غير مدعوم. يُسمح فقط بصيغ MP4 و WebM.'],
+            ]);
+        }
+
+        $ext = self::ALLOWED_VIDEO_MIMES[$detectedMime];
+        $videoId = (string) Str::uuid();
+        $directory = "properties/{$property->id}/videos";
+        $filename = "{$videoId}.{$ext}";
+
+        $path = Storage::disk('public')->putFileAs($directory, $file, $filename);
+        if (! is_string($path) || $path === '') {
+            throw ValidationException::withMessages([
+                'video' => ['تعذر حفظ ملف الفيديو على الخادم.'],
+            ]);
+        }
+
+        $entry = [
+            'id' => $videoId,
+            'path' => $path,
+            'url' => Storage::disk('public')->url($path),
+            'size_bytes' => $size,
+            'mime_type' => $detectedMime,
+            'thumbnail_url' => null,
+        ];
+
+        try {
+            $existing[] = $entry;
+            $property->videos = array_values($existing);
+            $property->save();
+
+            return $entry;
+        } catch (\Throwable $e) {
+            Storage::disk('public')->delete($path);
+            throw $e;
+        }
+    }
+
+    /**
+     * Delete a property video by ID from storage and JSON column.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function deleteVideo(Property $property, string $videoId): array
+    {
+        $existing = is_array($property->videos) ? $property->videos : [];
+        $remaining = [];
+        $deletedPath = null;
+
+        foreach ($existing as $item) {
+            if (! is_array($item)) {
+                continue;
+            }
+            $itemId = (string) ($item['id'] ?? '');
+            if ($itemId === $videoId) {
+                $deletedPath = isset($item['path']) ? (string) $item['path'] : null;
+                continue;
+            }
+            $remaining[] = $item;
+        }
+
+        if ($deletedPath === null) {
+            abort(404, 'الفيديو غير موجود.');
+        }
+
+        $property->videos = array_values($remaining);
+        $property->save();
+
+        if ($deletedPath !== '' && str_starts_with($deletedPath, "properties/{$property->id}/videos/") && ! str_contains($deletedPath, '..')) {
+            Storage::disk('public')->delete($deletedPath);
+        }
+
+        return $property->formattedVideos();
+    }
+
+    private function detectValidatedVideoMime(UploadedFile $file): ?string
+    {
+        $realPath = $file->getRealPath();
+        if ($realPath === false || ! is_file($realPath)) {
+            return null;
+        }
+
+        $header = @file_get_contents($realPath, false, null, 0, 16);
+        if (! is_string($header) || strlen($header) < 8) {
+            return null;
+        }
+
+        $finfoMime = $this->detectMimeWithFinfo($file);
+
+        // MP4 ISO Base Media File Format: bytes 4..7 == "ftyp"
+        $hasMp4Magic = substr($header, 4, 4) === 'ftyp';
+        // WebM / Matroska EBML header: 1A 45 DF A3
+        $hasWebmMagic = str_starts_with($header, "\x1A\x45\xDF\xA3");
+
+        if ($finfoMime === 'video/mp4' || ($hasMp4Magic && in_array($finfoMime, ['video/mp4', 'application/octet-stream', 'video/quicktime'], true))) {
+            return 'video/mp4';
+        }
+
+        if ($finfoMime === 'video/webm' || ($hasWebmMagic && in_array($finfoMime, ['video/webm', 'video/x-matroska', 'application/octet-stream'], true))) {
+            return 'video/webm';
+        }
+
+        return null;
     }
 
     private function detectMimeWithFinfo(UploadedFile $file): string

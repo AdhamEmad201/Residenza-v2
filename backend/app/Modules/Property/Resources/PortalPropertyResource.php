@@ -99,6 +99,7 @@ class PortalPropertyResource extends JsonResource
             'category' => $this->whenLoaded('category', fn () => new CategoryResource($this->category)),
             'location' => $this->whenLoaded('location', fn () => new LocationResource($this->location)),
             'images' => $this->whenLoaded('images', fn () => PropertyImageResource::collection($this->images)),
+            'videos' => $this->formattedVideos(),
             'documents' => $this->whenLoaded('documents', fn () => PropertyDocumentResource::collection($this->documents)),
             'moderation_logs' => $this->whenLoaded('moderationLogs', fn () => $this->moderationLogs->map(fn ($log) => [
                 'id' => $log->id,

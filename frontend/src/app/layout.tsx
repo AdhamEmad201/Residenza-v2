@@ -8,6 +8,7 @@ import { AuthProvider } from "@/lib/auth/AuthContext";
 import { CompareProvider } from "@/context/CompareContext";
 import { FavoritesProvider } from "@/context/FavoritesContext";
 import { CompareFloatingBar } from "@/components/compare/CompareFloatingBar";
+import { AnalyticsTracker } from "@/components/analytics/AnalyticsTracker";
 
 const cairo = Cairo({
   subsets: ["arabic", "latin"],
@@ -61,6 +62,7 @@ export default function RootLayout({
                 <Footer />
               </div>
               <CompareFloatingBar />
+              <AnalyticsTracker />
             </CompareProvider>
           </FavoritesProvider>
         </AuthProvider>

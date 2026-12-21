@@ -90,6 +90,7 @@ export default function NewPortalPropertyPage() {
 
   const isIndividualOwner =
     user?.role !== 'admin' && user?.account_type === 'individual';
+  const hasAutoPublish = Boolean(user?.can_auto_publish || user?.role === 'admin');
 
   const fee = monetizationSettings?.individual.direct_listing_fee ?? 200;
   const durationDays =
@@ -121,6 +122,18 @@ export default function NewPortalPropertyPage() {
           العودة إلى عقاراتي &#8592;
         </Link>
       </div>
+
+      {hasAutoPublish && !pendingPaymentProperty && (
+        <div
+          role="status"
+          className="flex items-center gap-3 rounded-2xl border border-[#136F48]/25 bg-[#E8F6EF] px-5 py-3.5 text-xs font-bold text-[#136F48]"
+        >
+          <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#136F48]" />
+          <span>
+            حسابك مفعّل للنشر المباشر — سيظهر العقار فور الحفظ دون انتظار المراجعة.
+          </span>
+        </div>
+      )}
 
       {pendingPaymentProperty ? (
         <div className="rounded-3xl border-2 border-[#B08D57] bg-white p-7 shadow-ambient-lg sm:p-10 space-y-6">
@@ -188,6 +201,7 @@ export default function NewPortalPropertyPage() {
           locations={locations}
           projects={companyProjects}
           isIndividualOwner={isIndividualOwner}
+          canAutoPublish={hasAutoPublish}
           monetizationSettings={monetizationSettings}
           defaultPhone={
             user?.role === 'admin'

@@ -1,14 +1,17 @@
 'use client';
 
 import React, { useState } from 'react';
-import type { DocumentType, PropertyDocument, PropertyImage } from '@/types/api';
+import { Film, Trash2, Upload } from 'lucide-react';
+import type { DocumentType, PropertyDocument, PropertyImage, PropertyVideo } from '@/types/api';
 import {
   deletePortalPropertyDocument,
   deletePortalPropertyImage,
+  deletePortalPropertyVideo,
   getDocumentDownloadUrl,
   setPortalPrimaryImage,
   uploadPortalPropertyDocument,
   uploadPortalPropertyImages,
+  uploadPortalPropertyVideo,
 } from '@/lib/api/portal';
 import { BACKEND_URL, ApiError } from '@/lib/api/client';
 import { DOCUMENT_TYPE_LABELS, DocumentTypeBadge } from './StatusBadges';
@@ -19,9 +22,23 @@ import { compressPropertyImages } from '@/lib/utils/imageCompression';
 export interface MediaAndDocumentsManagerProps {
   propertyId: number;
   images?: PropertyImage[];
+  videos?: PropertyVideo[];
   documents?: PropertyDocument[];
   onUpdated: () => Promise<void> | void;
   readOnlyMedia?: boolean;
+}
+
+function resolveVideoUrl(video: PropertyVideo): string {
+  if (video.url) {
+    return video.url.startsWith('http')
+      ? video.url
+      : `${BACKEND_URL}${video.url.startsWith('/') ? video.url : `/${video.url}`}`;
+  }
+  return `${BACKEND_URL}/storage/${video.path.replace(/^\/+/, '')}`;
+}
+
+function formatMb(bytes: number): string {
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
 function resolveImgUrl(img: PropertyImage): string {
@@ -36,15 +53,20 @@ function resolveImgUrl(img: PropertyImage): string {
 export function MediaAndDocumentsManager({
   propertyId,
   images = [],
+  videos = [],
   documents = [],
   onUpdated,
   readOnlyMedia = false,
 }: MediaAndDocumentsManagerProps) {
   const [selectedImages, setSelectedImages] = useState<File[]>([]);
+  const [selectedVideo, setSelectedVideo] = useState<File | null>(null);
+  const [videoUploadProgress, setVideoUploadProgress] = useState<number | null>(null);
   const [docType, setDocType] = useState<DocumentType>('ownership_proof');
   const [selectedDoc, setSelectedDoc] = useState<File | null>(null);
   const [busyMessage, setBusyMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const firstImagePosterUrl = images.length > 0 ? resolveImgUrl(images[0]) : undefined;
 
   const handleImageUpload = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -148,6 +170,86 @@ export function MediaAndDocumentsManager({
     } catch (error) {
       if (error instanceof ApiError) {
         setErrorMessage(error.message);
+      }
+    } finally {
+      setBusyMessage(null);
+    }
+  };
+
+  const handleVideoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setErrorMessage(null);
+    const file = e.target.files?.[0] || null;
+    if (!file) {
+      setSelectedVideo(null);
+      return;
+    }
+
+    const allowedTypes = ['video/mp4', 'video/webm'];
+    const lowerName = file.name.toLowerCase();
+    const hasValidExt = lowerName.endsWith('.mp4') || lowerName.endsWith('.webm');
+    if (!allowedTypes.includes(file.type) && !hasValidExt) {
+      setErrorMessage('نوع ملف الفيديو غير مدعوم. يُسمح فقط بصيغ MP4 و WebM.');
+      setSelectedVideo(null);
+      e.target.value = '';
+      return;
+    }
+
+    if (file.size > 20 * 1024 * 1024) {
+      setErrorMessage('حجم الفيديو يتجاوز الحد الأقصى المسموح (20 ميجابايت).');
+      setSelectedVideo(null);
+      e.target.value = '';
+      return;
+    }
+
+    setSelectedVideo(file);
+  };
+
+  const handleVideoUpload = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMessage(null);
+
+    if (videos.length >= 2) {
+      setErrorMessage('الحد الأقصى للفيديوهات لكل عقار هو فيديوهين فقط.');
+      return;
+    }
+
+    if (!selectedVideo) {
+      setErrorMessage('يرجى اختيار ملف فيديو (MP4 أو WebM بحد أقصى 20 ميجابايت).');
+      return;
+    }
+
+    setVideoUploadProgress(0);
+    setBusyMessage('جارٍ رفع فيديو الوحدة...');
+    try {
+      await uploadPortalPropertyVideo(propertyId, selectedVideo, (pct) => {
+        setVideoUploadProgress(pct);
+      });
+      setSelectedVideo(null);
+      setVideoUploadProgress(null);
+      await onUpdated();
+    } catch (error) {
+      if (error instanceof ApiError) {
+        setErrorMessage(error.message);
+      } else {
+        setErrorMessage('تعذر رفع الفيديو حالياً. يرجى المحاولة مرة أخرى.');
+      }
+    } finally {
+      setBusyMessage(null);
+      setVideoUploadProgress(null);
+    }
+  };
+
+  const handleDeleteVideo = async (videoId: string) => {
+    setErrorMessage(null);
+    setBusyMessage('جارٍ حذف الفيديو...');
+    try {
+      await deletePortalPropertyVideo(propertyId, videoId);
+      await onUpdated();
+    } catch (error) {
+      if (error instanceof ApiError) {
+        setErrorMessage(error.message);
+      } else {
+        setErrorMessage('تعذر حذف الفيديو حالياً.');
       }
     } finally {
       setBusyMessage(null);
@@ -266,6 +368,131 @@ export function MediaAndDocumentsManager({
             <Button type="submit" variant="primary" size="md">
               رفع الصور ({selectedImages.length})
             </Button>
+          </form>
+        )}
+      </section>
+
+      {/* Optional Property Videos Card */}
+      <section className="rounded-3xl bg-white p-6 shadow-ambient sm:p-8 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#C59B4E]">
+              <Film className="h-3.5 w-3.5" aria-hidden="true" />
+              فيديو الوحدة (اختياري)
+            </span>
+            <h3 className="text-lg font-extrabold text-[#131E26]">
+              فيديوهات الجولة الداخلية ({videos.length} / 2)
+            </h3>
+          </div>
+          <span className="text-xs font-semibold text-[#78828A]">
+            MP4 / WebM • حد أقصى 20 ميجابايت • حتى فيديوهين
+          </span>
+        </div>
+
+        {videos.length > 0 ? (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {videos.map((vid, idx) => (
+              <div
+                key={vid.id}
+                className="overflow-hidden rounded-2xl border border-[#EFE7DA] bg-[#FAF7F2] p-3"
+              >
+                <div className="aspect-video overflow-hidden rounded-xl bg-black">
+                  <video
+                    src={resolveVideoUrl(vid)}
+                    controls
+                    playsInline
+                    preload="none"
+                    poster={vid.thumbnail_url || firstImagePosterUrl}
+                    className="h-full w-full object-contain"
+                  />
+                </div>
+                <div className="mt-2.5 flex items-center justify-between gap-2 text-xs">
+                  <span className="font-bold text-[#2B2B2B] tabular-nums-west">
+                    فيديو #{idx + 1} · {formatMb(vid.size_bytes)}
+                  </span>
+                  {!readOnlyMedia && (
+                    <button
+                      type="button"
+                      onClick={() => void handleDeleteVideo(vid.id)}
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-red-50 px-3 py-1 text-[11px] font-bold text-red-700 transition hover:bg-red-700 hover:text-white"
+                    >
+                      <Trash2 className="h-3 w-3" aria-hidden="true" />
+                      <span>حذف</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="rounded-2xl bg-[#FAF7F2] p-5 text-center text-xs text-[#78828A]">
+            لم يتم إرفاق فيديو لهذا العقار بعد (اختياري — يساعد المشتري على معاينة الوحدة بوضوح).
+          </div>
+        )}
+
+        {!readOnlyMedia && videos.length < 2 && (
+          <form onSubmit={handleVideoUpload} className="space-y-3 pt-1">
+            <div className="flex flex-wrap items-end gap-4">
+              <div className="min-w-[240px] flex-1">
+                <label
+                  htmlFor="property-video-input"
+                  className="mb-1.5 block text-xs font-bold text-[#131E26]"
+                >
+                  اختيار ملف فيديو (MP4 أو WebM — حتى 20MB)
+                </label>
+                <input
+                  id="property-video-input"
+                  type="file"
+                  accept="video/mp4,video/webm,.mp4,.webm"
+                  onChange={handleVideoFileChange}
+                  disabled={videoUploadProgress !== null}
+                  className="w-full rounded-2xl bg-[#FAF7F2] px-4 py-2.5 text-xs text-[#131E26] file:me-3 file:rounded-full file:border-0 file:bg-[#131E26] file:px-3.5 file:py-1.5 file:text-xs file:font-bold file:text-white disabled:opacity-60"
+                />
+              </div>
+
+              <div className="flex items-center gap-2">
+                {selectedVideo && videoUploadProgress === null && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedVideo(null)}
+                    className="cursor-pointer rounded-full border border-[#EFE7DA] px-3.5 py-2.5 text-xs font-bold text-[#5C5855] hover:bg-[#FAF7F2]"
+                  >
+                    إلغاء الاختيار
+                  </button>
+                )}
+                <Button
+                  type="submit"
+                  variant="gold"
+                  size="md"
+                  disabled={!selectedVideo || videoUploadProgress !== null}
+                >
+                  <Upload className="me-1.5 h-3.5 w-3.5" aria-hidden="true" />
+                  <span>رفع الفيديو</span>
+                </Button>
+              </div>
+            </div>
+
+            {selectedVideo && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#FAF7F2] px-4 py-2.5 text-xs text-[#403E3D] tabular-nums-west">
+                <span className="truncate font-bold">{selectedVideo.name}</span>
+                <span className="text-[#78828A]">{formatMb(selectedVideo.size)}</span>
+              </div>
+            )}
+
+            {videoUploadProgress !== null && (
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between text-xs font-bold text-[#9F7753] tabular-nums-west">
+                  <span>جارٍ رفع الفيديو...</span>
+                  <span>{videoUploadProgress}%</span>
+                </div>
+                <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#EFE7DA]">
+                  <div
+                    className="h-full rounded-full bg-[#B08D57] transition-all duration-200"
+                    style={{ width: `${videoUploadProgress}%` }}
+                  />
+                </div>
+              </div>
+            )}
           </form>
         )}
       </section>

@@ -389,3 +389,23 @@ export async function approveAdminPropertyPayment(
 ): Promise<ApiResponse<AdminProperty>> {
   return api.post<AdminProperty>(`/admin/properties/${propertyId}/approve-payment`);
 }
+
+export async function getAdminAnalyticsSummary(params?: {
+  start_date?: string;
+  end_date?: string;
+}): Promise<ApiResponse<import('@/types/api').AdminAnalyticsSummary>> {
+  const qs = buildQuery({
+    start_date: params?.start_date,
+    end_date: params?.end_date,
+  });
+  return api.get<import('@/types/api').AdminAnalyticsSummary>(`/admin/analytics/summary${qs}`);
+}
+
+export async function updateAdminUserAutoPublish(
+  userId: number | string,
+  can_auto_publish: boolean
+): Promise<ApiResponse<User>> {
+  return api.patch<User>(`/admin/users/${userId}/auto-publish`, {
+    can_auto_publish,
+  });
+}

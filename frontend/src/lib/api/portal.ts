@@ -1,4 +1,4 @@
-import { api, API_BASE_URL } from '@/lib/api/client';
+import { api, API_BASE_URL, ApiError, ensureCsrfCookie, getCookie } from '@/lib/api/client';
 import type {
   ApiResponse,
   AvailabilityStatus,
@@ -13,6 +13,7 @@ import type {
   PortalProperty,
   PropertyDocument,
   PropertyImage,
+  PropertyVideo,
   RentalPeriod,
   TransactionType,
   UpdateProfilePayload,
@@ -240,6 +241,76 @@ export async function deletePortalPropertyDocument(
   documentId: number | string
 ): Promise<ApiResponse<null>> {
   return api.delete<null>(`/portal/properties/${propertyId}/documents/${documentId}`);
+}
+
+export async function uploadPortalPropertyVideo(
+  propertyId: number | string,
+  file: File,
+  onProgress?: (percent: number) => void
+): Promise<ApiResponse<{ video: PropertyVideo; videos: PropertyVideo[]; moderation_status: string }>> {
+  if (!getCookie('XSRF-TOKEN')) {
+    await ensureCsrfCookie();
+  }
+
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    const url = `${API_BASE_URL}/portal/properties/${propertyId}/videos`;
+
+    xhr.open('POST', url, true);
+    xhr.withCredentials = true;
+    xhr.setRequestHeader('Accept', 'application/json');
+    const xsrf = getCookie('XSRF-TOKEN');
+    if (xsrf) {
+      xhr.setRequestHeader('X-XSRF-TOKEN', xsrf);
+    }
+
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable && onProgress) {
+        const pct = Math.min(100, Math.round((event.loaded / event.total) * 100));
+        onProgress(pct);
+      }
+    };
+
+    xhr.onerror = () => {
+      reject(new ApiError('تعذر الاتصال بالخادم أثناء رفع الفيديو.', 0, 'NETWORK_ERROR'));
+    };
+
+    xhr.onload = () => {
+      let parsed: ApiResponse<{ video: PropertyVideo; videos: PropertyVideo[]; moderation_status: string }> | null = null;
+      try {
+        parsed = JSON.parse(xhr.responseText);
+      } catch {
+        parsed = null;
+      }
+
+      if (xhr.status >= 200 && xhr.status < 300 && parsed?.success) {
+        resolve(parsed);
+        return;
+      }
+
+      reject(
+        new ApiError(
+          parsed?.message || `فشل رفع الفيديو (HTTP ${xhr.status})`,
+          xhr.status,
+          parsed?.error_code || 'VIDEO_UPLOAD_FAILED',
+          parsed?.errors
+        )
+      );
+    };
+
+    const formData = new FormData();
+    formData.append('video', file);
+    xhr.send(formData);
+  });
+}
+
+export async function deletePortalPropertyVideo(
+  propertyId: number | string,
+  videoId: string
+): Promise<ApiResponse<{ videos: PropertyVideo[]; moderation_status: string }>> {
+  return api.delete<{ videos: PropertyVideo[]; moderation_status: string }>(
+    `/portal/properties/${propertyId}/videos/${encodeURIComponent(videoId)}`
+  );
 }
 
 export function getDocumentDownloadUrl(documentId: number | string): string {

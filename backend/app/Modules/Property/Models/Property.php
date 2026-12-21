@@ -162,6 +162,7 @@ class Property extends Model
         'payment_status',
         'expires_at',
         'rejection_reason',
+        'videos',
     ];
 
     protected function casts(): array
@@ -215,7 +216,34 @@ class Property extends Model
             'phone_clicks' => 'integer',
             'reviewed_at' => 'datetime',
             'published_at' => 'datetime',
+            'videos' => 'array',
         ];
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    public function formattedVideos(): array
+    {
+        $raw = is_array($this->videos) ? $this->videos : [];
+
+        return array_values(array_filter(array_map(function ($item): ?array {
+            if (! is_array($item) || empty($item['path'])) {
+                return null;
+            }
+            $path = (string) $item['path'];
+
+            return [
+                'id' => (string) ($item['id'] ?? md5($path)),
+                'path' => $path,
+                'url' => ! empty($item['url'])
+                    ? (string) $item['url']
+                    : \Illuminate\Support\Facades\Storage::disk('public')->url($path),
+                'size_bytes' => isset($item['size_bytes']) ? (int) $item['size_bytes'] : 0,
+                'mime_type' => (string) ($item['mime_type'] ?? 'video/mp4'),
+                'thumbnail_url' => $item['thumbnail_url'] ?? null,
+            ];
+        }, $raw)));
     }
 
     protected static function booted(): void
@@ -515,6 +543,46 @@ class Property extends Model
                 'to_status' => ModerationStatus::Approved->value,
                 'action' => 'admin_direct_publish',
                 'notes' => $notes ?? 'نشر مباشر بواسطة إدارة المنصة',
+            ]);
+
+            return $property;
+        });
+    }
+
+    /**
+     * Auto-publish for trusted accounts granted `can_auto_publish` permission.
+     */
+    public static function createAutoPublished(array $attributes, User $owner, ?string $notes = null): self
+    {
+        if ($owner->status !== UserStatus::Active || (! $owner->isAdmin() && ! $owner->can_auto_publish)) {
+            throw new AuthorizationException('Account is not authorized for direct auto-publish.');
+        }
+
+        return ReferenceCodeGenerator::executeCreationTransaction(function () use ($attributes, $owner, $notes) {
+            $generator = new ReferenceCodeGenerator();
+            $code = $generator->generate();
+
+            $now = Carbon::now();
+            $property = new self();
+            $property->fill($attributes);
+            $property->reference_code = $code;
+            $property->slug = $attributes['slug'] ?? (Str::slug($attributes['title_ar'] ?? 'property') . '-' . strtolower($code));
+            $property->user_id = $owner->id;
+            $property->moderation_status = ModerationStatus::Approved;
+            $property->availability_status = $attributes['availability_status'] ?? AvailabilityStatus::Available;
+            $property->reviewed_by = null;
+            $property->reviewed_at = $now;
+            $property->published_at = $now;
+            $property->rejection_reason = null;
+            $property->is_featured = false;
+            $property->save();
+
+            $property->moderationLogs()->create([
+                'actor_id' => $owner->id,
+                'from_status' => null,
+                'to_status' => ModerationStatus::Approved->value,
+                'action' => 'auto_publish',
+                'notes' => $notes ?? 'نشر مباشر تلقائي (حساب مفعّل للنشر المباشر)',
             ]);
 
             return $property;

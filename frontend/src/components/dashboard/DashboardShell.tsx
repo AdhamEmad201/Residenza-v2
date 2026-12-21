@@ -37,6 +37,7 @@ const PORTAL_NAV: NavItem[] = [
 
 const ADMIN_NAV: NavItem[] = [
   { href: '/admin', label: 'غرفة التحكم والنبض الحي', exact: true },
+  { href: '/admin/analytics', label: 'الزيارات والترافيك' },
   { href: '/admin/properties', label: 'مراجعة العقارات والتنبيهات' },
   { href: '/admin/monetization', label: 'الباقات والعمولات' },
   { href: '/admin/companies', label: 'الشركات والباقات والتوثيق' },

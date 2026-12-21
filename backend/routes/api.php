@@ -9,6 +9,7 @@ use App\Modules\Admin\Controllers\AdminMonetizationController;
 use App\Modules\Admin\Controllers\AdminOperationsController;
 use App\Modules\Admin\Controllers\AdminOverviewController;
 use App\Modules\Admin\Controllers\PublicEngagementController;
+use App\Modules\Analytics\Controllers\AnalyticsController;
 use App\Modules\Auth\Controllers\AuthController;
 use App\Modules\Company\Controllers\CompanyController;
 use App\Modules\Company\Controllers\MyCompanyController;
@@ -79,6 +80,10 @@ Route::prefix('v1')->group(function () {
         Route::post('/track/click', [PublicEngagementController::class, 'trackClick']);
     });
 
+    // First-party lightweight analytics tracker (rate-limited, non-blocking 204)
+    Route::post('/analytics/track', [AnalyticsController::class, 'track'])
+        ->middleware('throttle:120,1');
+
     // Public lead intake & property reporting (rate-limited to 10 requests per minute)
     Route::middleware('throttle:10,1')->group(function () {
         Route::post('/properties/{id}/report', [PublicEngagementController::class, 'reportProperty']);
@@ -120,6 +125,9 @@ Route::prefix('v1')->group(function () {
         Route::post('/properties/{property}/documents', [PropertyMediaController::class, 'uploadDocument'])
             ->middleware('throttle:20,1');
         Route::delete('/properties/{property}/documents/{document}', [PropertyMediaController::class, 'deleteDocument']);
+        Route::post('/properties/{property}/videos', [PropertyMediaController::class, 'uploadVideo'])
+            ->middleware('throttle:10,1');
+        Route::delete('/properties/{property}/videos/{videoId}', [PropertyMediaController::class, 'deleteVideo']);
     });
 
     // Private document download streaming (owner or active admin)
@@ -134,6 +142,7 @@ Route::prefix('v1')->group(function () {
 
         Route::get('/dashboard', [AdminDashboardController::class, 'index']);
         Route::get('/overview', [AdminOverviewController::class, 'overview']);
+        Route::get('/analytics/summary', [AnalyticsController::class, 'summary']);
         Route::get('/audit-logs', [AdminOverviewController::class, 'auditLogs']);
 
         Route::get('/properties', [AdminPropertyController::class, 'index']);
@@ -150,6 +159,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/users', [AdminControlAccountsController::class, 'usersIndex']);
         Route::patch('/users/{user}/role', [AdminControlAccountsController::class, 'updateUserRole']);
         Route::patch('/users/{user}/status', [AdminControlAccountsController::class, 'updateUserStatus']);
+        Route::patch('/users/{user}/auto-publish', [AdminControlAccountsController::class, 'updateUserAutoPublish']);
         Route::post('/users/{user}/reset-password', [AdminControlAccountsController::class, 'resetUserPassword']);
 
         Route::get('/companies', [AdminControlAccountsController::class, 'companiesIndex']);

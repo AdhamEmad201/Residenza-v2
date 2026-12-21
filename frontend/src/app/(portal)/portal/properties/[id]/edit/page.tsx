@@ -204,6 +204,7 @@ export default function EditPortalPropertyPage() {
       <MediaAndDocumentsManager
         propertyId={property.id}
         images={property.images}
+        videos={property.videos}
         documents={property.documents}
         onUpdated={loadWorkspace}
       />

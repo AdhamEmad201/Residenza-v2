@@ -90,6 +90,7 @@ class PublicPropertyResource extends JsonResource
             'category' => $this->whenLoaded('category', fn () => new CategoryResource($this->category)),
             'location' => $this->whenLoaded('location', fn () => new LocationResource($this->location)),
             'images' => $this->whenLoaded('images', fn () => PropertyImageResource::collection($this->images)),
+            'videos' => $this->formattedVideos(),
             'owner_display' => $maskContact
                 ? [
                     'name' => $platformName,

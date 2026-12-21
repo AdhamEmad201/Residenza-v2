@@ -138,6 +138,28 @@ class AdminControlAccountsController extends Controller
         return ApiResponse::success(new UserResource($user), 'تم تحديث حالة المستخدم بنجاح');
     }
 
+    public function updateUserAutoPublish(Request $request, User $user): JsonResponse
+    {
+        $validated = $request->validate([
+            'can_auto_publish' => ['required', 'boolean'],
+        ]);
+
+        $enabled = (bool) $validated['can_auto_publish'];
+        $user->can_auto_publish = $enabled;
+        $user->save();
+
+        AdminAuditLogger::log($request->user(), 'user.auto_publish.update', 'user', $user->id, [
+            'can_auto_publish' => $enabled,
+        ]);
+
+        return ApiResponse::success(
+            new UserResource($user),
+            $enabled
+                ? 'تم تفعيل صلاحية النشر المباشر لهذا الحساب بنجاح'
+                : 'تم إيقاف صلاحية النشر المباشر لهذا الحساب بنجاح'
+        );
+    }
+
     public function resetUserPassword(Request $request, User $user): JsonResponse
     {
         $targetRole = $user->role instanceof UserRole ? $user->role : UserRole::tryFrom((string) $user->role);
@@ -206,7 +228,7 @@ class AdminControlAccountsController extends Controller
     public function companiesIndex(Request $request): JsonResponse
     {
         $query = Company::query()
-            ->with('user:id,name,email,phone')
+            ->with('user:id,name,email,phone,can_auto_publish')
             ->withCount(['properties', 'projects']);
 
         if ($request->has('is_verified') && $request->query('is_verified') !== '') {

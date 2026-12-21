@@ -161,6 +161,7 @@ export default function AdminPropertyDetailPage() {
           <MediaAndDocumentsManager
             propertyId={property.id}
             images={property.images}
+            videos={property.videos}
             documents={property.documents}
             onUpdated={loadDetail}
           />

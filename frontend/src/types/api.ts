@@ -59,6 +59,7 @@ export interface User {
   company_name?: string | null;
   status: UserStatus;
   is_active?: boolean;
+  can_auto_publish?: boolean;
   last_seen_at?: string | null;
   created_at?: string;
   updated_at?: string;
@@ -102,6 +103,15 @@ export interface PropertyImage {
   file_size_bytes: number;
   is_primary: boolean;
   sort_order: number;
+}
+
+export interface PropertyVideo {
+  id: string;
+  path: string;
+  url: string;
+  size_bytes: number;
+  mime_type: string;
+  thumbnail_url?: string | null;
 }
 
 export interface PropertyDocument {
@@ -179,6 +189,7 @@ export interface Property {
   category?: Category;
   location?: Location;
   images?: PropertyImage[];
+  videos?: PropertyVideo[];
   primary_image?: PropertyImage | null;
   documents?: PropertyDocument[];
   moderation_logs?: ModerationLog[];
@@ -287,6 +298,7 @@ export interface PublicProperty {
   category?: Category;
   location?: Location;
   images?: PropertyImage[];
+  videos?: PropertyVideo[];
   owner_display?: PublicPropertyOwnerDisplay;
   company?: CompanySummary | null;
   project?: {
@@ -368,6 +380,7 @@ export interface PortalProperty {
   category?: Category;
   location?: Location;
   images?: PropertyImage[];
+  videos?: PropertyVideo[];
   documents?: PropertyDocument[];
   moderation_logs?: Array<{
     id: number;
@@ -691,4 +704,41 @@ export interface UpdateMonetizationSettingsPayload {
   vodafone_cash_number?: string;
   instapay_handle?: string;
   plans?: Array<Partial<SubscriptionPlanItem> & { code: string }>;
+}
+
+export interface AnalyticsDailyPoint {
+  date: string;
+  unique_visitors: number;
+  page_views: number;
+}
+
+export interface AnalyticsTopPage {
+  path: string;
+  page_views: number;
+  unique_visitors: number;
+}
+
+export interface AnalyticsTrafficSource {
+  source: string;
+  page_views: number;
+  unique_visitors: number;
+}
+
+export interface AdminAnalyticsSummary {
+  range: {
+    start_date: string;
+    end_date: string;
+  };
+  total_page_views: number;
+  unique_visitors: number;
+  logged_in_visitors: number;
+  anonymous_visitors: number;
+  daily_series: AnalyticsDailyPoint[];
+  top_pages: AnalyticsTopPage[];
+  traffic_sources: AnalyticsTrafficSource[];
+  device_breakdown: {
+    mobile: number;
+    desktop: number;
+    tablet: number;
+  };
 }

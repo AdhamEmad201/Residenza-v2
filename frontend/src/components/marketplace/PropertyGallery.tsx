@@ -1,14 +1,20 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import type { PropertyImage } from '@/types/api';
+import { Play } from 'lucide-react';
+import type { PropertyImage, PropertyVideo } from '@/types/api';
 import { BACKEND_URL } from '@/lib/api/client';
 
 export interface PropertyGalleryProps {
   images?: PropertyImage[];
+  videos?: PropertyVideo[];
   title: string;
   referenceCode: string;
 }
+
+type GalleryMediaItem =
+  | { type: 'image'; key: string; url: string }
+  | { type: 'video'; key: string; url: string; posterUrl?: string };
 
 function resolveFullImageUrl(img: PropertyImage): string {
   if (img.url) {
@@ -19,8 +25,18 @@ function resolveFullImageUrl(img: PropertyImage): string {
   return `${BACKEND_URL}/storage/${img.file_path.replace(/^\/+/, '')}`;
 }
 
+function resolveFullVideoUrl(vid: PropertyVideo): string {
+  if (vid.url) {
+    return vid.url.startsWith('http')
+      ? vid.url
+      : `${BACKEND_URL}${vid.url.startsWith('/') ? vid.url : `/${vid.url}`}`;
+  }
+  return `${BACKEND_URL}/storage/${vid.path.replace(/^\/+/, '')}`;
+}
+
 export function PropertyGallery({
   images = [],
+  videos = [],
   title,
   referenceCode,
 }: PropertyGalleryProps) {
@@ -30,12 +46,27 @@ export function PropertyGallery({
     return a.sort_order - b.sort_order;
   });
 
-  const galleryUrls = sortedImages.map(resolveFullImageUrl);
+  const imageUrls = sortedImages.map(resolveFullImageUrl);
+  const firstPropertyImageUrl = imageUrls[0];
+
+  const mediaItems: GalleryMediaItem[] = [
+    ...imageUrls.map((url, idx) => ({
+      type: 'image' as const,
+      key: `img-${idx}-${url}`,
+      url,
+    })),
+    ...videos.map((vid, idx) => ({
+      type: 'video' as const,
+      key: `vid-${vid.id || idx}`,
+      url: resolveFullVideoUrl(vid),
+      posterUrl: vid.thumbnail_url || firstPropertyImageUrl,
+    })),
+  ];
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
 
-  const total = galleryUrls.length;
+  const total = mediaItems.length;
 
   const handleNext = useCallback(() => {
     if (total <= 1) return;
@@ -64,9 +95,9 @@ export function PropertyGallery({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [lightboxOpen, handleNext, handlePrev]);
 
-  const currentUrl = galleryUrls[activeIndex] || galleryUrls[0];
+  const currentItem = mediaItems[activeIndex] || mediaItems[0];
 
-  if (galleryUrls.length === 0) {
+  if (mediaItems.length === 0) {
     return (
       <div className="flex aspect-16/9 w-full flex-col items-center justify-center gap-3 rounded-3xl border border-[#CEB38F]/50 bg-[#F3EAD8]/60 p-8 text-center shadow-ambient">
         <svg
@@ -97,41 +128,59 @@ export function PropertyGallery({
     <div className="space-y-4">
       {/* Rounded-3xl Living Luxury Main Gallery Stage */}
       <div className="bg-nile-luxury relative overflow-hidden rounded-3xl shadow-ambient-lg">
-        <button
-          type="button"
-          onClick={() => setLightboxOpen(true)}
-          aria-label="تكبير صورة العقار في وضع ملء الشاشة"
-          className="group relative block h-64 w-full cursor-zoom-in overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9F7753] sm:h-96 lg:h-auto lg:aspect-16/9"
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            key={currentUrl}
-            src={currentUrl}
-            alt={`${title} - صورة ${activeIndex + 1}`}
-            fetchPriority={activeIndex === 0 ? 'high' : 'auto'}
-            decoding="async"
-            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-          />
-
-          <div className="bg-card-scrim pointer-events-none absolute inset-0" />
-
-          {/* Floating Counter & Expand Pills */}
-          <div className="absolute inset-x-5 bottom-5 flex items-center justify-between gap-3">
-            <span className="rounded-full bg-white/95 px-4 py-1.5 text-xs font-bold text-[#131E26] shadow-sm tabular-nums-west">
-              صورة {activeIndex + 1} من {total} · {referenceCode}
-            </span>
-            <span className="rounded-full bg-[#131E26]/88 px-4 py-1.5 text-xs font-bold text-[#E5C378]">
-              تكبير العرض الفاخر
+        {currentItem.type === 'video' ? (
+          <div className="relative h-64 w-full bg-black sm:h-96 lg:h-auto lg:aspect-16/9">
+            <video
+              key={currentItem.url}
+              src={currentItem.url}
+              controls
+              playsInline
+              preload="none"
+              poster={currentItem.posterUrl}
+              className="h-full w-full object-contain"
+            />
+            <span className="pointer-events-none absolute start-5 top-4 inline-flex items-center gap-1.5 rounded-full bg-[#1A1A1A]/85 px-3.5 py-1 text-xs font-bold text-[#FAF7F2] backdrop-blur-sm">
+              <Play className="h-3 w-3 fill-[#B08D57] text-[#B08D57]" aria-hidden="true" />
+              <span>فيديو الوحدة · {referenceCode}</span>
             </span>
           </div>
-        </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(true)}
+            aria-label="تكبير صورة العقار في وضع ملء الشاشة"
+            className="group relative block h-64 w-full cursor-zoom-in overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9F7753] sm:h-96 lg:h-auto lg:aspect-16/9"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              key={currentItem.url}
+              src={currentItem.url}
+              alt={`${title} - صورة ${activeIndex + 1}`}
+              fetchPriority={activeIndex === 0 ? 'high' : 'auto'}
+              decoding="async"
+              className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+            />
+
+            <div className="bg-card-scrim pointer-events-none absolute inset-0" />
+
+            {/* Floating Counter & Expand Pills */}
+            <div className="absolute inset-x-5 bottom-5 flex items-center justify-between gap-3">
+              <span className="rounded-full bg-white/95 px-4 py-1.5 text-xs font-bold text-[#131E26] shadow-sm tabular-nums-west">
+                وسائط {activeIndex + 1} من {total} · {referenceCode}
+              </span>
+              <span className="rounded-full bg-[#131E26]/88 px-4 py-1.5 text-xs font-bold text-[#E5C378]">
+                تكبير العرض الفاخر
+              </span>
+            </div>
+          </button>
+        )}
 
         {total > 1 && (
           <>
             <button
               type="button"
               onClick={handlePrev}
-              aria-label="الصورة السابقة"
+              aria-label="السابق"
               className="absolute start-4 top-1/2 -translate-y-1/2 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white/95 text-[#131E26] shadow-md transition-colors hover:bg-[#131E26] hover:text-white active:scale-95"
             >
               &#8594;
@@ -139,7 +188,7 @@ export function PropertyGallery({
             <button
               type="button"
               onClick={handleNext}
-              aria-label="الصورة التالية"
+              aria-label="التالي"
               className="absolute end-4 top-1/2 -translate-y-1/2 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-white/95 text-[#131E26] shadow-md transition-colors hover:bg-[#131E26] hover:text-white active:scale-95"
             >
               &#8592;
@@ -148,40 +197,69 @@ export function PropertyGallery({
         )}
       </div>
 
-      {/* Rounded-2xl Thumbnails Strip */}
+      {/* Rounded-2xl Thumbnails Strip (Photos + Videos with Play Badge) */}
       {total > 1 && (
         <div className="flex items-center gap-3 overflow-x-auto pb-1">
-          {galleryUrls.map((thumbUrl, idx) => {
+          {mediaItems.map((item, idx) => {
             const isSelected = idx === activeIndex;
             return (
               <button
-                key={`${thumbUrl}-${idx}`}
+                key={item.key}
                 type="button"
                 onClick={() => setActiveIndex(idx)}
-                aria-label={`عرض الصورة رقم ${idx + 1}`}
+                aria-label={
+                  item.type === 'video'
+                    ? `تشغيل فيديو العقار رقم ${idx + 1}`
+                    : `عرض الصورة رقم ${idx + 1}`
+                }
                 aria-current={isSelected ? 'true' : undefined}
-                className={`relative h-20 w-32 shrink-0 cursor-pointer overflow-hidden rounded-2xl transition-opacity duration-200 ${
+                className={`relative h-20 w-32 shrink-0 cursor-pointer overflow-hidden rounded-2xl bg-[#1A1A1A] transition-opacity duration-200 ${
                   isSelected
                     ? 'ring-2 ring-[#C59B4E] scale-[1.02] shadow-sm'
-                    : 'opacity-65 hover:opacity-100'
+                    : 'opacity-70 hover:opacity-100'
                 }`}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={thumbUrl}
-                  alt={`${title} مصغرة ${idx + 1}`}
-                  loading="lazy"
-                  decoding="async"
-                  className="h-full w-full object-cover"
-                />
+                {item.type === 'video' ? (
+                  <>
+                    {item.posterUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={item.posterUrl}
+                        alt={`${title} فيديو`}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-full w-full object-cover opacity-70"
+                      />
+                    ) : (
+                      <div className="h-full w-full bg-gradient-to-br from-[#2B2B2B] to-[#1A1A1A]" />
+                    )}
+                    <span className="absolute inset-0 flex items-center justify-center bg-black/30">
+                      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#B08D57] text-white shadow-md">
+                        <Play className="h-4 w-4 fill-white ms-0.5" aria-hidden="true" />
+                      </span>
+                    </span>
+                    <span className="absolute bottom-1.5 start-1.5 rounded-full bg-black/75 px-2 py-0.5 text-[9px] font-bold text-white">
+                      فيديو
+                    </span>
+                  </>
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={item.url}
+                    alt={`${title} مصغرة ${idx + 1}`}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover"
+                  />
+                )}
               </button>
             );
           })}
         </div>
       )}
 
-      {/* Accessible Lightbox Modal */}
-      {lightboxOpen && (
+      {/* Accessible Lightbox Modal (for Images) */}
+      {lightboxOpen && currentItem.type === 'image' && (
         <div
           role="dialog"
           aria-modal="true"
@@ -209,7 +287,7 @@ export function PropertyGallery({
             <div className="relative flex max-h-[80vh] w-full items-center justify-center overflow-hidden rounded-3xl bg-black/50 p-2">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={currentUrl}
+                src={currentItem.url}
                 alt={`${title} - عرض كامل ${activeIndex + 1}`}
                 decoding="async"
                 className="max-h-[78vh] w-auto rounded-2xl object-contain"

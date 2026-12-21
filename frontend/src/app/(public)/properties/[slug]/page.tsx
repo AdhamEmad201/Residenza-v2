@@ -243,6 +243,7 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
             {/* Interactive Rounded-3xl Image Gallery */}
             <PropertyGallery
               images={property.images}
+              videos={property.videos}
               title={property.title_ar}
               referenceCode={property.reference_code}
             />

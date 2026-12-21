@@ -43,6 +43,7 @@ export interface PropertyFormProps {
   defaultPhone?: string;
   defaultWhatsapp?: string;
   isIndividualOwner?: boolean;
+  canAutoPublish?: boolean;
   monetizationSettings?: MonetizationSettingsData | null;
   onSubmit: (payload: PortalPropertyPayload) => Promise<void>;
 }
@@ -81,6 +82,7 @@ export function PropertyForm({
   defaultPhone = '',
   defaultWhatsapp = '',
   isIndividualOwner = false,
+  canAutoPublish = false,
   monetizationSettings = null,
   onSubmit,
 }: PropertyFormProps) {
@@ -1510,7 +1512,9 @@ export function PropertyForm({
 
         <Button type="submit" variant="gold" size="lg" isLoading={isSubmitting}>
           {mode === 'portal-create'
-            ? 'حفظ وإرسال للمراجعة'
+            ? canAutoPublish
+              ? 'نشر العقار الآن'
+              : 'حفظ وإرسال للمراجعة'
             : mode === 'admin-create'
               ? 'نشر العقار مباشرة الآن (OD-01)'
               : 'حفظ التعديلات'}
