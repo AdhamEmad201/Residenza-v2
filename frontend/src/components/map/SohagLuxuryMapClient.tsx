@@ -4,6 +4,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { Building2, X } from 'lucide-react';
 import Map, {
   Marker,
   NavigationControl,
@@ -657,6 +658,7 @@ export default function SohagLuxuryMapClient({
             )}
           </div>
         ) : (
+        <div className="relative z-0 h-full w-full">
         <Map
           ref={mapRef}
           initialViewState={{
@@ -735,7 +737,7 @@ export default function SohagLuxuryMapClient({
             </Marker>
           )}
 
-          {/* Showcase Mode: Grouped Project Pins */}
+          {/* Showcase Mode: Grouped Project Pins (Minimalist Luxury Charcoal + Gold Badge) */}
           {mode === 'showcase' &&
             projectGroups.map((group) => {
               const isSelected = selectedProjectGroup?.id === group.id;
@@ -745,7 +747,7 @@ export default function SohagLuxuryMapClient({
                   latitude={group.latitude}
                   longitude={group.longitude}
                   anchor="bottom"
-                  style={{ zIndex: isSelected ? 60 : 25 }}
+                  style={{ zIndex: isSelected ? 20 : 10 }}
                   onClick={(e) => {
                     e.originalEvent.stopPropagation();
                     setSelectedProperty(null);
@@ -755,32 +757,36 @@ export default function SohagLuxuryMapClient({
                 >
                   <div
                     className={`flex cursor-pointer flex-col items-center transition-transform duration-200 ${
-                      isSelected ? 'z-60 scale-110' : 'hover:z-50 hover:scale-105'
+                      isSelected ? 'z-20 scale-105' : 'z-10 hover:z-20 hover:scale-105'
                     }`}
                   >
                     <div
-                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-extrabold leading-tight shadow-lg transition-colors duration-200 tabular-nums-west ${
+                      className={`inline-flex items-center gap-1.5 rounded-full border bg-[#1A1A1A]/95 py-1 ps-2.5 pe-1 text-[11px] font-bold leading-none text-[#FAF7F2] shadow-[0_4px_14px_rgba(0,0,0,0.28)] backdrop-blur-sm transition-colors duration-200 ${
                         isSelected
-                          ? 'border border-white bg-[#2B2B2B] text-[#FAF7F2]'
-                          : 'border border-[#FAF7F2]/80 bg-[#9F7753] text-white hover:bg-[#8A6346]'
+                          ? 'border-[#B08D57] ring-2 ring-[#B08D57]/40'
+                          : 'border-white/20 hover:border-[#B08D57]/70'
                       }`}
                     >
+                      <Building2
+                        className="h-3 w-3 shrink-0 text-[#B08D57]"
+                        aria-hidden="true"
+                      />
                       <span className="max-w-[140px] truncate">{group.name}</span>
-                      <span className="opacity-70">•</span>
-                      <span>{group.units.length} وحدة</span>
+                      <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#B08D57] px-1.5 text-[10px] font-black text-white tabular-nums-west">
+                        {group.units.length}
+                      </span>
                     </div>
                     <div
                       className={`h-0 w-0 border-x-[5px] border-t-[6px] border-x-transparent ${
-                        isSelected ? 'border-t-[#2B2B2B]' : 'border-t-[#9F7753]'
+                        isSelected ? 'border-t-[#B08D57]' : 'border-t-[#1A1A1A]/95'
                       }`}
                     />
-                    <span className="mt-0.5 h-2.5 w-2.5 rounded-full bg-[#2B2B2B] ring-2 ring-[#CEB38F]" />
                   </div>
                 </Marker>
               );
             })}
 
-          {/* Showcase Mode 2-Part Architectural Price Pins (Standalone Units) */}
+          {/* Showcase Mode: Standalone Unit Pins (Crisp Ivory/White Price Pills) */}
           {mode === 'showcase' &&
             standalonePins.map((pin) => {
               const isSelected = selectedProperty?.id === pin.id;
@@ -792,7 +798,7 @@ export default function SohagLuxuryMapClient({
                   latitude={pin.latitude}
                   longitude={pin.longitude}
                   anchor="bottom"
-                  style={{ zIndex: isSelected ? 50 : 10 }}
+                  style={{ zIndex: isSelected ? 20 : 10 }}
                   onClick={(e) => {
                     e.originalEvent.stopPropagation();
                     setSelectedProjectGroup(null);
@@ -802,16 +808,16 @@ export default function SohagLuxuryMapClient({
                 >
                   <div
                     className={`flex cursor-pointer flex-col items-center transition-transform duration-200 ${
-                      isSelected ? 'z-50 scale-110' : 'hover:z-40 hover:scale-105'
+                      isSelected ? 'z-20 scale-105' : 'z-10 hover:z-20 hover:scale-105'
                     }`}
                   >
-                    {/* Compact Architectural Price Pill */}
+                    {/* Compact Ivory Price Pill */}
                     <div
                       dir="ltr"
                       className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold leading-tight tracking-tight shadow-md transition-colors duration-200 tabular-nums-west ${
                         isSelected
-                          ? 'border border-[#FAF7F2] bg-[#9F7753] text-white'
-                          : 'border border-[#CEB38F] bg-[#1C1B1A]/95 text-white hover:border-white'
+                          ? 'border border-white bg-[#B08D57] text-white ring-2 ring-[#B08D57]/35'
+                          : 'border border-[#CEB38F] bg-[#FAF7F2]/95 text-[#1A1A1A] hover:border-[#B08D57] hover:bg-white'
                       }`}
                     >
                       {priceLabel}
@@ -820,17 +826,15 @@ export default function SohagLuxuryMapClient({
                     {/* Tiny Downward Pointer Triangle */}
                     <div
                       className={`h-0 w-0 border-x-[4px] border-t-[5px] border-x-transparent transition-colors duration-200 ${
-                        isSelected ? 'border-t-[#9F7753]' : 'border-t-[#1C1B1A]/95'
+                        isSelected ? 'border-t-[#B08D57]' : 'border-t-[#FAF7F2]/95'
                       }`}
                     />
-
-                    {/* Glowing Bronze Anchor Dot */}
-                    <span className="mt-0.5 h-2 w-2 rounded-full bg-[#9F7753] ring-2 ring-[#9F7753]/35" />
                   </div>
                 </Marker>
               );
             })}
         </Map>
+        </div>
         )}
 
         {/* Subtle Inner Vignette */}
@@ -865,23 +869,24 @@ export default function SohagLuxuryMapClient({
           })}
         </div>
 
-        {/* Bottom-Docked Project Units Drawer (Grouped Pin Click) */}
+        {/* Side/Bottom-Docked Project Units Drawer (Grouped Pin Click) */}
         {mode === 'showcase' && selectedProjectGroup && (
-          <div className="motion-sheet-up absolute inset-x-3 bottom-3 z-30 mx-auto max-w-lg rounded-2xl border border-[#CEB38F]/70 bg-white/98 p-4 shadow-2xl backdrop-blur-md">
+          <div className="motion-sheet-up absolute inset-x-3 bottom-3 z-50 rounded-2xl border border-[#CEB38F]/60 bg-white/98 p-4 shadow-2xl backdrop-blur-md sm:inset-x-auto sm:start-4 sm:bottom-4 sm:w-[390px]">
             <div className="flex items-start justify-between gap-3 border-b border-[#EFE7DA] pb-3">
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1 space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full bg-[#9F7753] px-2.5 py-0.5 text-[10px] font-extrabold text-white tabular-nums-west">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#1A1A1A] px-2.5 py-0.5 text-[10px] font-extrabold text-[#FAF7F2] tabular-nums-west">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#B08D57]" />
                     {selectedProjectGroup.units.length} وحدة متاحة
                   </span>
                   <Link
                     href={`/projects/${selectedProjectGroup.slug}`}
-                    className="text-[11px] font-bold text-[#9F7753] hover:underline"
+                    className="text-[11px] font-bold text-[#9F7753] transition hover:text-[#7D5B3C] hover:underline"
                   >
                     صفحة المشروع ←
                   </Link>
                 </div>
-                <h4 className="mt-1 truncate text-sm font-black text-[#2B2B2B]">
+                <h4 className="truncate text-sm font-black leading-snug text-[#1A1A1A]">
                   {selectedProjectGroup.name}
                 </h4>
               </div>
@@ -890,13 +895,13 @@ export default function SohagLuxuryMapClient({
                 type="button"
                 onClick={() => setSelectedProjectGroup(null)}
                 aria-label="إغلاق قائمة وحدات المشروع"
-                className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#FAF7F2] text-xs font-bold text-[#403E3D] hover:bg-[#EFE7DA]"
+                className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#FAF7F2] text-[#403E3D] transition hover:bg-[#1A1A1A] hover:text-white focus-visible:outline-2 focus-visible:outline-[#B08D57]"
               >
-                ✕
+                <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
 
-            <div className="mt-3 max-h-52 space-y-2 overflow-y-auto pe-1">
+            <div className="mt-3 max-h-56 space-y-2 overflow-y-auto pe-1">
               {selectedProjectGroup.units.map((unit) => (
                 <Link
                   key={unit.id}
@@ -926,7 +931,7 @@ export default function SohagLuxuryMapClient({
 
         {/* Sleek Floating Horizontal Preview Card */}
         {mode === 'showcase' && selectedProperty && (
-          <div className="motion-sheet-up absolute inset-x-4 bottom-4 z-30 rounded-2xl border border-[#CEB38F]/30 bg-white/95 p-3 shadow-ambient-lg backdrop-blur-md sm:inset-x-auto sm:start-4 sm:w-[400px]">
+          <div className="motion-sheet-up absolute inset-x-4 bottom-4 z-50 rounded-2xl border border-[#CEB38F]/30 bg-white/95 p-3 shadow-ambient-lg backdrop-blur-md sm:inset-x-auto sm:start-4 sm:w-[400px]">
             <div className="flex items-center gap-3">
               {/* Thumbnail */}
               <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-[#F3EAD8]">
