@@ -19,6 +19,7 @@ import { createPortalProperty, getMyCompany, PortalPropertyPayload } from '@/lib
 import type { CompanyProject } from '@/types/company';
 import { PropertyForm } from '@/components/dashboard/PropertyForm';
 import { useAuth } from '@/lib/auth/AuthContext';
+import { canAccessCompanyIdentity } from '@/lib/auth/companyIdentity';
 
 export default function NewPortalPropertyPage() {
   const router = useRouter();
@@ -39,6 +40,7 @@ export default function NewPortalPropertyPage() {
 
   useEffect(() => {
     let active = true;
+    const shouldFetchCompany = canAccessCompanyIdentity(user);
     async function loadTaxonomy() {
       setIsLoadingTaxonomy(true);
       const [cats, locs, siteCfg, monetizationCfg, myCompanyRes] = await Promise.all([
@@ -46,7 +48,7 @@ export default function NewPortalPropertyPage() {
         getPublicLocations(),
         getPublicSiteConfig(),
         getPublicMonetizationSettings(),
-        getMyCompany().catch(() => null),
+        shouldFetchCompany ? getMyCompany().catch(() => null) : Promise.resolve(null),
       ]);
       if (active) {
         setCategories(cats);
@@ -54,6 +56,8 @@ export default function NewPortalPropertyPage() {
         setMonetizationSettings(monetizationCfg);
         if (myCompanyRes?.data?.projects) {
           setCompanyProjects(myCompanyRes.data.projects);
+        } else {
+          setCompanyProjects([]);
         }
         if (siteCfg?.platform_publisher) {
           setPlatformPublisher(siteCfg.platform_publisher);
@@ -65,7 +69,7 @@ export default function NewPortalPropertyPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [user]);
 
   const handleCreate = async (payload: PortalPropertyPayload) => {
     const res = await createPortalProperty(payload);

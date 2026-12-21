@@ -56,6 +56,20 @@ class User extends Authenticatable
         return $this->role === UserRole::Admin;
     }
 
+    public function canManageCompanyIdentity(): bool
+    {
+        if ($this->isAdmin()) {
+            return true;
+        }
+
+        return in_array($this->account_type?->value, [
+            AccountType::Company->value,
+            AccountType::Broker->value,
+            AccountType::Admin->value,
+            'developer',
+        ], true);
+    }
+
     public function isActive(): bool
     {
         return $this->status === UserStatus::Active && ($this->is_active ?? true);

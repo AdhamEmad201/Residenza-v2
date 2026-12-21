@@ -7,6 +7,15 @@ import { usePathname, useRouter } from 'next/navigation';
 import { Container } from '@/components/layout/Container';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { ACCOUNT_TYPE_LABELS } from '@/lib/api/public';
+import { getMyCompany } from '@/lib/api/portal';
+import {
+  BROKER_IDENTITY_EVENT,
+  getBrokerIdentityPreference,
+  isBrokerAccount,
+  isCompanyOrDeveloperAccount,
+  isIndividualAccount,
+  setBrokerIdentityPreference,
+} from '@/lib/auth/companyIdentity';
 
 export interface DashboardShellProps {
   mode: 'portal' | 'admin';
@@ -43,6 +52,46 @@ export function DashboardShell({ mode, children }: DashboardShellProps) {
   const router = useRouter();
   const { user, isAuthenticated, isLoading } = useAuth();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [brokerIdentityEnabled, setBrokerIdentityEnabled] = useState(false);
+
+  useEffect(() => {
+    if (!user || !isBrokerAccount(user)) {
+      setBrokerIdentityEnabled(false);
+      return;
+    }
+
+    const stored = getBrokerIdentityPreference(user.id);
+    setBrokerIdentityEnabled(stored);
+
+    const onPreferenceChange = (event: Event) => {
+      const custom = event as CustomEvent<{ userId: number; enabled: boolean }>;
+      if (custom.detail?.userId === user.id) {
+        setBrokerIdentityEnabled(Boolean(custom.detail.enabled));
+      }
+    };
+
+    window.addEventListener(BROKER_IDENTITY_EVENT, onPreferenceChange);
+
+    // If broker already has a saved company storefront in DB, auto-enable the nav link
+    let active = true;
+    if (!stored) {
+      void getMyCompany()
+        .then((res) => {
+          if (active && res.data) {
+            setBrokerIdentityEnabled(true);
+            setBrokerIdentityPreference(user.id, true);
+          }
+        })
+        .catch(() => {
+          // Ignore silently
+        });
+    }
+
+    return () => {
+      active = false;
+      window.removeEventListener(BROKER_IDENTITY_EVENT, onPreferenceChange);
+    };
+  }, [user]);
 
   useEffect(() => {
     if (isLoading) return;
@@ -91,7 +140,21 @@ export function DashboardShell({ mode, children }: DashboardShellProps) {
     return null;
   }
 
-  const navItems = mode === 'admin' ? ADMIN_NAV : PORTAL_NAV;
+  const showCompanyIdentityNav =
+    isCompanyOrDeveloperAccount(user) || (isBrokerAccount(user) && brokerIdentityEnabled);
+
+  const portalNavItems = PORTAL_NAV.filter((item) => {
+    if (item.href === '/dashboard/company') {
+      return showCompanyIdentityNav;
+    }
+    return true;
+  }).map((item) =>
+    item.href === '/dashboard/company' && isBrokerAccount(user)
+      ? { ...item, label: 'هوية المكتب / الشركة' }
+      : item
+  );
+
+  const navItems = mode === 'admin' ? ADMIN_NAV : portalNavItems;
 
   return (
     <div className="py-8 lg:py-12">
@@ -128,7 +191,7 @@ export function DashboardShell({ mode, children }: DashboardShellProps) {
                   ? 'لوحة الإدارة والاعتماد العقاري'
                   : `مرحباً، ${user.name}`}
               </h1>
-              {user.company_name && (
+              {user.company_name && !isIndividualAccount(user) && (
                 <p className="mt-1 text-xs text-[#CEB38F]">{user.company_name}</p>
               )}
             </div>

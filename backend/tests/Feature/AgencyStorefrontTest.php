@@ -239,4 +239,53 @@ class AgencyStorefrontTest extends TestCase
         $res->assertOk()->assertJsonPath('data.is_verified', false);
         $this->assertFalse((bool) $user->company()->firstOrFail()->is_verified);
     }
+
+    public function test_individual_account_is_blocked_from_company_identity_while_broker_and_company_are_allowed(): void
+    {
+        $individual = User::factory()->create([
+            'account_type' => AccountType::Individual,
+        ]);
+        $broker = User::factory()->broker('مكتب الصفوة للوساطة')->create();
+
+        // Individual cannot view, upsert, or add projects under /my-company
+        Sanctum::actingAs($individual);
+
+        $this->getJson('/api/v1/my-company')
+            ->assertStatus(403)
+            ->assertJsonPath('error_code', 'COMPANY_IDENTITY_FORBIDDEN');
+
+        $this->postJson('/api/v1/my-company', [
+            'name' => 'شركة غير مصرح بها',
+        ])
+            ->assertStatus(403)
+            ->assertJsonPath('error_code', 'COMPANY_IDENTITY_FORBIDDEN');
+
+        $this->postJson('/api/v1/my-company/projects', [
+            'name' => 'مشروع غير مصرح به',
+            'location' => 'سوهاج الجديدة',
+        ])
+            ->assertStatus(403)
+            ->assertJsonPath('error_code', 'COMPANY_IDENTITY_FORBIDDEN');
+
+        $this->assertDatabaseMissing('companies', ['user_id' => $individual->id]);
+
+        // Broker IS allowed to enable and upsert their office/company identity
+        Sanctum::actingAs($broker);
+
+        $this->getJson('/api/v1/my-company')
+            ->assertOk()
+            ->assertJsonPath('data', null);
+
+        $this->postJson('/api/v1/my-company', [
+            'name' => 'مكتب الصفوة للوساطة العقارية',
+            'bio' => 'وساطة وتسويق عقاري في سوهاج.',
+        ])
+            ->assertOk()
+            ->assertJsonPath('data.name', 'مكتب الصفوة للوساطة العقارية');
+
+        $this->assertDatabaseHas('companies', [
+            'user_id' => $broker->id,
+            'name' => 'مكتب الصفوة للوساطة العقارية',
+        ]);
+    }
 }

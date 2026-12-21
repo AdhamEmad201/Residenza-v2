@@ -28,8 +28,27 @@ class MyCompanyController extends Controller
         'image/png' => 'png',
         'image/webp' => 'webp',
     ];
+    private function ensureCompanyIdentityAllowed(Request $request): ?JsonResponse
+    {
+        $user = $request->user();
+
+        if (! $user || ! $user->canManageCompanyIdentity()) {
+            return ApiResponse::error(
+                'هوية الشركة متاحة فقط لحسابات الشركات والمطورين والوسطاء العقاريين.',
+                'COMPANY_IDENTITY_FORBIDDEN',
+                Response::HTTP_FORBIDDEN
+            );
+        }
+
+        return null;
+    }
+
     public function show(Request $request): JsonResponse
     {
+        if ($denied = $this->ensureCompanyIdentityAllowed($request)) {
+            return $denied;
+        }
+
         $company = $request->user()->company()->with('projects')->first();
 
         return ApiResponse::success(
@@ -40,6 +59,10 @@ class MyCompanyController extends Controller
 
     public function upsert(UpsertCompanyRequest $request): JsonResponse
     {
+        if ($denied = $this->ensureCompanyIdentityAllowed($request)) {
+            return $denied;
+        }
+
         $user = $request->user();
         $data = $request->validated();
 
@@ -86,6 +109,10 @@ class MyCompanyController extends Controller
 
     public function storeProject(StoreProjectRequest $request): JsonResponse
     {
+        if ($denied = $this->ensureCompanyIdentityAllowed($request)) {
+            return $denied;
+        }
+
         $company = $request->user()->company()->first();
 
         if (! $company) {
@@ -143,6 +170,10 @@ class MyCompanyController extends Controller
 
     public function updateProject(StoreProjectRequest $request, int $id): JsonResponse
     {
+        if ($denied = $this->ensureCompanyIdentityAllowed($request)) {
+            return $denied;
+        }
+
         $company = $request->user()->company()->first();
 
         if (! $company) {
@@ -209,6 +240,10 @@ class MyCompanyController extends Controller
 
     public function destroyProject(Request $request, int $id): JsonResponse
     {
+        if ($denied = $this->ensureCompanyIdentityAllowed($request)) {
+            return $denied;
+        }
+
         $company = $request->user()->company()->first();
 
         if (! $company) {

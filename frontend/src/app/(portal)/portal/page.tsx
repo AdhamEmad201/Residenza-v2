@@ -26,6 +26,7 @@ import { formatAreaSqm, formatPriceEgp } from '@/lib/utils/format';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ApiError } from '@/lib/api/client';
 import { useAuth } from '@/lib/auth/AuthContext';
+import { canAccessCompanyIdentity } from '@/lib/auth/companyIdentity';
 import {
   PropertyPosterModal,
   type PosterCompanyInfo,
@@ -77,6 +78,10 @@ export default function PortalDashboardPage() {
   }, [loadProperties]);
 
   useEffect(() => {
+    if (!user || !canAccessCompanyIdentity(user)) {
+      setCompanyInfo(null);
+      return;
+    }
     let active = true;
     void getMyCompany()
       .then((res) => {

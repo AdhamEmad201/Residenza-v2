@@ -2,6 +2,8 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { Building2 } from 'lucide-react';
 import { DashboardShell } from '@/components/dashboard/DashboardShell';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -15,6 +17,12 @@ import {
   upsertMyCompany,
 } from '@/lib/api/portal';
 import { useAuth } from '@/lib/auth/AuthContext';
+import {
+  getBrokerIdentityPreference,
+  isBrokerAccount,
+  isIndividualAccount,
+  setBrokerIdentityPreference,
+} from '@/lib/auth/companyIdentity';
 import type {
   AddonPriceMode,
   CompanyProfile,
@@ -46,11 +54,13 @@ function slugifyPreview(input: string): string {
 }
 
 export default function CompanyDashboardPage() {
-  const { user } = useAuth();
+  const router = useRouter();
+  const { user, isLoading: authLoading } = useAuth();
 
   const [company, setCompany] = useState<CompanyProfile | null>(null);
   const [projects, setProjects] = useState<CompanyProject[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [brokerIdentityEnabled, setBrokerIdentityEnabled] = useState(false);
 
   // Company Branding Form State
   const [name, setName] = useState('');
@@ -94,6 +104,20 @@ export default function CompanyDashboardPage() {
   const [projectError, setProjectError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (authLoading) return;
+    if (!user) return;
+
+    if (isIndividualAccount(user)) {
+      router.replace('/portal');
+      return;
+    }
+
+    if (isBrokerAccount(user)) {
+      setBrokerIdentityEnabled(getBrokerIdentityPreference(user.id));
+    } else {
+      setBrokerIdentityEnabled(true);
+    }
+
     let active = true;
     async function loadCompany() {
       setIsLoading(true);
@@ -111,6 +135,10 @@ export default function CompanyDashboardPage() {
           setPhone(data.phone || user?.phone || '');
           setWhatsapp(data.whatsapp || user?.whatsapp_number || user?.phone || '');
           setAccentColor(data.accent_color || '#9F7753');
+          if (user && isBrokerAccount(user)) {
+            setBrokerIdentityEnabled(true);
+            setBrokerIdentityPreference(user.id, true);
+          }
         } else {
           setName(user?.company_name || user?.name || '');
           setPhone(user?.phone || '');
@@ -122,11 +150,11 @@ export default function CompanyDashboardPage() {
         if (active) setIsLoading(false);
       }
     }
-    loadCompany();
+    void loadCompany();
     return () => {
       active = false;
     };
-  }, [user]);
+  }, [authLoading, user, router]);
 
   const handleLogoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0] ?? null;
@@ -353,6 +381,28 @@ export default function CompanyDashboardPage() {
   const effectiveSlugPreview =
     slug.trim() || company?.slug || slugifyPreview(name) || 'my-agency';
 
+  const isIndividual = isIndividualAccount(user);
+  const isBroker = isBrokerAccount(user);
+  const brokerNeedsActivation = isBroker && !company && !brokerIdentityEnabled;
+
+  const handleEnableBrokerIdentity = () => {
+    if (!user) return;
+    setBrokerIdentityEnabled(true);
+    setBrokerIdentityPreference(user.id, true);
+  };
+
+  if (isIndividual) {
+    return (
+      <DashboardShell mode="portal">
+        <div className="rounded-3xl bg-white p-10 text-center shadow-ambient">
+          <p className="text-sm font-bold text-[#403E3D]">
+            جارٍ تحويلك إلى لوحة عقاراتي...
+          </p>
+        </div>
+      </DashboardShell>
+    );
+  }
+
   return (
     <DashboardShell mode="portal">
       {isLoading ? (
@@ -361,6 +411,50 @@ export default function CompanyDashboardPage() {
           <p className="mt-3 text-xs font-bold text-[#403E3D]">
             جارٍ تحميل إعدادات هوية الشركة والمتجر العقاري...
           </p>
+        </div>
+      ) : brokerNeedsActivation ? (
+        <div className="mx-auto max-w-2xl rounded-3xl border border-[#EFE7DA] bg-white p-8 shadow-ambient sm:p-10">
+          <div className="flex items-start justify-between gap-4">
+            <div className="flex items-start gap-3.5">
+              <span className="mt-0.5 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EFE7DA] text-[#9F7753]">
+                <Building2 className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div>
+                <span className="inline-block rounded-full bg-[#F3EAD8] px-3 py-0.5 text-[11px] font-bold text-[#8A6346]">
+                  إعداد اختياري للوسطاء العقاريين
+                </span>
+                <h2 className="mt-2 text-xl font-extrabold text-[#1A1A1A]">
+                  تفعيل هوية مكتب / شركة باسمك
+                </h2>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#5C5855]">
+                  بصفتك وسيطاً عقارياً، يمكنك العمل باسمك الشخصي مباشرة، أو تفعيل هذا الخيار لإنشاء صفحة مكتب/شركة رسمية بشعارك الخاص ولون علامتك التجارية وإضافة مشاريعك مثل الشركات العقارية.
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              role="switch"
+              aria-checked={false}
+              aria-label="تفعيل هوية مكتب أو شركة باسمك"
+              onClick={handleEnableBrokerIdentity}
+              className="relative mt-1 inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full bg-[#D6CFC5] transition-colors duration-200 hover:bg-[#B08D57]/70 focus-visible:outline-2 focus-visible:outline-[#B08D57]"
+            >
+              <span className="inline-block h-5 w-5 -translate-x-1 rounded-full bg-white shadow-sm transition-transform duration-200" />
+            </button>
+          </div>
+
+          <div className="mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-[#EFE7DA] pt-5">
+            <Link
+              href="/portal"
+              className="rounded-full border border-[#EFE7DA] px-5 py-2.5 text-xs font-bold text-[#403E3D] transition hover:bg-[#FAF7F2]"
+            >
+              العودة إلى عقاراتي
+            </Link>
+            <Button type="button" variant="gold" size="md" onClick={handleEnableBrokerIdentity}>
+              تفعيل هوية المكتب الآن
+            </Button>
+          </div>
         </div>
       ) : (
         <div className="space-y-8">
