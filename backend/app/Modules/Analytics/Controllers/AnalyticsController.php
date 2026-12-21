@@ -100,24 +100,29 @@ class AnalyticsController extends Controller
             'end_date' => ['nullable', 'date_format:Y-m-d'],
         ]);
 
-        $endDate = isset($validated['end_date'])
-            ? Carbon::createFromFormat('Y-m-d', $validated['end_date'])->endOfDay()
-            : now()->endOfDay();
+        $tz = 'Africa/Cairo';
 
-        $startDate = isset($validated['start_date'])
-            ? Carbon::createFromFormat('Y-m-d', $validated['start_date'])->startOfDay()
-            : $endDate->copy()->subDays(29)->startOfDay();
+        $endCairo = isset($validated['end_date'])
+            ? Carbon::createFromFormat('Y-m-d', $validated['end_date'], $tz)->endOfDay()
+            : now($tz)->endOfDay();
 
-        if ($startDate->greaterThan($endDate)) {
-            [$startDate, $endDate] = [$endDate->copy()->startOfDay(), $startDate->copy()->endOfDay()];
+        $startCairo = isset($validated['start_date'])
+            ? Carbon::createFromFormat('Y-m-d', $validated['start_date'], $tz)->startOfDay()
+            : $endCairo->copy()->subDays(29)->startOfDay();
+
+        if ($startCairo->greaterThan($endCairo)) {
+            [$startCairo, $endCairo] = [$endCairo->copy()->startOfDay(), $startCairo->copy()->endOfDay()];
         }
 
         // Cap max range to 366 days to keep daily_series bounded
-        if ($startDate->diffInDays($endDate) > 366) {
-            $startDate = $endDate->copy()->subDays(365)->startOfDay();
+        if ($startCairo->diffInDays($endCairo) > 366) {
+            $startCairo = $endCairo->copy()->subDays(365)->startOfDay();
         }
 
-        $baseQuery = PageVisit::query()->whereBetween('created_at', [$startDate, $endDate]);
+        $startUtc = $startCairo->copy()->utc();
+        $endUtc = $endCairo->copy()->utc();
+
+        $baseQuery = PageVisit::query()->whereBetween('created_at', [$startUtc, $endUtc]);
 
         $totalPageViews = (clone $baseQuery)->count();
         $uniqueVisitors = (clone $baseQuery)->distinct('visitor_id')->count('visitor_id');
@@ -127,22 +132,34 @@ class AnalyticsController extends Controller
             ->count('visitor_id');
         $anonymousVisitors = max(0, $uniqueVisitors - $loggedInVisitors);
 
-        // Daily series
-        $dailyRaw = (clone $baseQuery)
-            ->selectRaw('DATE(created_at) as visit_date, COUNT(*) as page_views, COUNT(DISTINCT visitor_id) as unique_visitors')
-            ->groupBy(DB::raw('DATE(created_at)'))
-            ->orderBy('visit_date')
-            ->get()
-            ->keyBy('visit_date');
+        // Daily series bucketed in Africa/Cairo timezone
+        $dailyBuckets = [];
+        foreach (CarbonPeriod::create($startCairo->copy()->startOfDay(), $endCairo->copy()->startOfDay()) as $day) {
+            $dailyBuckets[$day->toDateString()] = [
+                'page_views' => 0,
+                'visitors' => [],
+            ];
+        }
+
+        (clone $baseQuery)
+            ->select(['visitor_id', 'created_at'])
+            ->cursor()
+            ->each(function ($visit) use (&$dailyBuckets, $tz): void {
+                $cairoDate = $visit->created_at
+                    ? Carbon::parse($visit->created_at)->setTimezone($tz)->toDateString()
+                    : null;
+                if ($cairoDate !== null && isset($dailyBuckets[$cairoDate])) {
+                    $dailyBuckets[$cairoDate]['page_views']++;
+                    $dailyBuckets[$cairoDate]['visitors'][$visit->visitor_id] = true;
+                }
+            });
 
         $dailySeries = [];
-        foreach (CarbonPeriod::create($startDate->copy()->startOfDay(), $endDate->copy()->startOfDay()) as $day) {
-            $dateKey = $day->toDateString();
-            $row = $dailyRaw->get($dateKey);
+        foreach ($dailyBuckets as $dateKey => $bucket) {
             $dailySeries[] = [
                 'date' => $dateKey,
-                'unique_visitors' => $row ? (int) $row->unique_visitors : 0,
-                'page_views' => $row ? (int) $row->page_views : 0,
+                'unique_visitors' => count($bucket['visitors']),
+                'page_views' => $bucket['page_views'],
             ];
         }
 
@@ -188,8 +205,8 @@ class AnalyticsController extends Controller
 
         return ApiResponse::success([
             'range' => [
-                'start_date' => $startDate->toDateString(),
-                'end_date' => $endDate->toDateString(),
+                'start_date' => $startCairo->toDateString(),
+                'end_date' => $endCairo->toDateString(),
             ],
             'total_page_views' => $totalPageViews,
             'unique_visitors' => $uniqueVisitors,

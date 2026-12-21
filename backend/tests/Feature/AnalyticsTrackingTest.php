@@ -17,8 +17,12 @@ class AnalyticsTrackingTest extends TestCase
 
     public function test_anonymous_and_authenticated_tracking_and_bot_filtering(): void
     {
-        // 1. Anonymous visitor tracked cleanly with 204
-        $this->withHeader('User-Agent', 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Mobile/15E148')
+        // 1. Anonymous visitor from stateful frontend Origin/Referer without CSRF token tracked cleanly with 204
+        $this->withHeaders([
+            'Origin' => 'http://localhost:3000',
+            'Referer' => 'http://localhost:3000/',
+            'User-Agent' => 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Mobile/15E148',
+        ])
             ->postJson('/api/v1/analytics/track', [
                 'visitor_id' => 'anon-visitor-1',
                 'path' => '/properties/res-2026-0001?ref=fb',
