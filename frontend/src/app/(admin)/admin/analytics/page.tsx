@@ -245,7 +245,9 @@ export default function AdminAnalyticsPage() {
           <p className="mt-3 text-3xl font-black text-[#2B2B2B]">
             {isLoading ? '—' : (data?.unique_visitors ?? 0).toLocaleString('en-US')}
           </p>
-          <p className="mt-1 text-[11px] text-[#78828A]">عدد الأجهزة / الزوار المميزين</p>
+          <p className="mt-1 text-[11px] text-[#78828A]">
+            أجهزة / أشخاص فريدون (كل جهاز يُحسب مرة واحدة)
+          </p>
         </div>
 
         <div className="rounded-3xl border border-[#EFE7DA] bg-white p-6 shadow-ambient tabular-nums-west">
@@ -258,7 +260,12 @@ export default function AdminAnalyticsPage() {
           <p className="mt-3 text-3xl font-black text-[#2B2B2B]">
             {isLoading ? '—' : (data?.total_page_views ?? 0).toLocaleString('en-US')}
           </p>
-          <p className="mt-1 text-[11px] text-[#78828A]">إجمالي فتح الصفحات خلال الفترة</p>
+          <p className="mt-1 text-[11px] text-[#78828A]">
+            مجموع الصفحات المفتوحة
+            {!isLoading && data && data.unique_visitors > 0
+              ? ` · بمعدل ${(data.total_page_views / data.unique_visitors).toFixed(1)} صفحة/زائر`
+              : ''}
+          </p>
         </div>
 
         <div className="rounded-3xl border border-[#EFE7DA] bg-white p-6 shadow-ambient tabular-nums-west">
